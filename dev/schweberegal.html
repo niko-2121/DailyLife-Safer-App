@@ -1405,6 +1405,61 @@ html.intro-on #hubs { visibility: hidden; }
 #rwin .citysel::after { right: 14px; width: 7px; height: 7px; border-width: 2.4px; }
 #rwin .citysel:active { transform: scale(.97); }
 #rwin .rw-sub { margin-top: 10px; }
+
+/* ---------- Reise-Ansicht (Entwurf 1 im Notizzettel-Stil) ---------- */
+#aform { z-index: 72; }
+.tz-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 4px 2px 10px; }
+.tz-tt { display: grid; gap: 3px; min-width: 0; }
+.tz-kick { font: 600 11px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.tz-tt h2 { margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font: 800 34px/1.05 var(--display); letter-spacing: -.02em; overflow-wrap: anywhere; }
+.tz-flag { display: inline-block; width: 36px; height: 24px; border-radius: 4px; overflow: hidden; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 2px 5px -2px rgba(0, 0, 0, .35); flex: none; }
+.tz-flag svg { display: block; width: 100%; height: 100%; }
+.tz-sub { font: 500 13.5px/1.3 var(--body); color: var(--muted); }
+.tz-stk { width: 104px; height: 104px; transform: rotate(6deg); }
+#tzBody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+#tzBody > * { min-width: 0; }
+.tz-hotel { position: relative; height: 200px; border-radius: 6px 6px 8px 6px; overflow: hidden; background: #2B3A67; box-shadow: 0 1px 2px rgba(40, 30, 10, .2), 4px 16px 20px -14px rgba(40, 30, 10, .6); transform: rotate(-.6deg); }
+.tz-hotel::before { content: ""; position: absolute; left: 50%; top: -4px; width: 92px; height: 22px; margin-left: -46px; z-index: 3; transform: rotate(-3deg);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 40%), rgba(169, 196, 242, .82); clip-path: polygon(3% 0, 97% 5%, 100% 35%, 96% 60%, 100% 88%, 95% 100%, 4% 95%, 0 68%, 4% 42%, 0 15%); }
+.tz-hotel > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.tz-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 38%, rgba(10, 14, 28, .8)); }
+.tz-pill { position: absolute; top: 12px; left: 12px; z-index: 2; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .92); color: #22314F; font: 700 11.5px/1.3 var(--body); }
+.tz-pill.tz-bk { left: auto; right: 54px; background: rgba(0, 0, 0, .45); color: #fff; }
+.tz-pill.tz-bk.ok { background: #2E9E5B; }
+.tz-cam, .tz-web { position: absolute; top: 8px; right: 10px; z-index: 2; width: 36px; height: 36px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(255, 255, 255, .9); font-size: 17px; cursor: pointer; text-decoration: none; color: #22314F; }
+.tz-web { top: auto; bottom: 64px; width: 30px; height: 30px; font: 800 15px var(--body); }
+.tz-hinfo { position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; color: #fff; }
+.tz-hinfo b { display: block; font: 800 21px/1.1 var(--display); }
+.tz-hinfo small { display: block; font: 500 12px var(--body); opacity: .85; margin-top: 2px; }
+.tz-hinfo .r { text-align: right; flex: none; } .tz-hinfo .r b { font-size: 24px; }
+.tz-fly { position: relative; padding: 14px 16px; border-radius: 16px; color: #fff; background: linear-gradient(135deg, #2F4F8F, #1D3466); box-shadow: 4px 16px 22px -16px rgba(20, 30, 60, .7); transform: rotate(.5deg); }
+.tz-fly.red { background: linear-gradient(135deg, #E30613, #B8000E); box-shadow: 4px 16px 22px -16px rgba(120, 0, 10, .7); }
+.tz-fly::before, .tz-fly::after { content: ""; position: absolute; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: var(--surface); }
+.tz-fly::before { left: -9px; } .tz-fly::after { right: -9px; }
+.tz-fhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.tz-fhead b { font: 800 15px var(--display); letter-spacing: .08em; } .tz-fhead span { font: 800 20px var(--display); }
+.tz-route { display: flex; align-items: center; gap: 10px; }
+.tz-route b { display: block; font: 800 22px/1 var(--display); } .tz-route small { display: block; font: 600 11px var(--body); opacity: .75; margin-top: 2px; }
+.tz-route .r { text-align: right; }
+.tz-line { flex: 1; display: flex; align-items: center; gap: 6px; opacity: .65; } .tz-line i { flex: 1; border-top: 2px dashed currentColor; } .tz-line em { font-style: normal; font-size: 15px; }
+.tz-when { display: flex; justify-content: space-between; align-items: baseline; margin-top: 6px; font: 600 12px var(--body); } .tz-when b { font: 800 17px var(--display); }
+.tz-perf { border-top: 1.5px dashed rgba(255, 255, 255, .45); margin: 10px -16px; }
+.tz-empty { min-height: 56px; border: 1.5px dashed rgba(38, 50, 75, .3); border-radius: 12px; background: rgba(255, 255, 255, .4); color: var(--muted); font: 600 14px var(--body); cursor: pointer; }
+.tz-asec { margin-top: 4px; }
+.tz-ahead { display: flex; align-items: center; gap: 8px; } .tz-ahead b { font: 800 18px var(--display); } .tz-ahead span { font: 600 12px var(--mono); color: var(--muted); }
+.tz-plus { margin-left: auto; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-ink); font: 700 22px/1 var(--body); cursor: pointer; box-shadow: 0 6px 12px -8px rgba(0, 0, 0, .5); }
+.tz-acts { display: flex; gap: 10px; overflow-x: auto; padding: 10px 2px 12px; margin: 0 -2px; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.tz-acts::-webkit-scrollbar { display: none; }
+.tz-act { position: relative; flex: none; width: 132px; min-height: 118px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; text-align: left; cursor: pointer; scroll-snap-align: start; border: 0; color: #22314F;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 30%), #FFF7C9; border-radius: 2px 2px 3px 2px; border-bottom-right-radius: 60% 8px; box-shadow: 0 0 0 .5px rgba(80, 60, 20, .14), 3px 10px 10px -8px rgba(40, 30, 10, .45); }
+.tz-act:nth-child(3n+2) { background-color: #FFE3EC; } .tz-act:nth-child(3n) { background-color: #E3EEFF; }
+.tz-act:nth-child(odd) { transform: rotate(-1deg); } .tz-act:nth-child(even) { transform: rotate(1deg); }
+.tz-aic { font-size: 26px; line-height: 1; } .tz-act b { font: 700 13.5px/1.2 var(--body); } .tz-act small { font: 500 11.5px var(--body); color: var(--muted); }
+.tz-amore { position: absolute; right: 8px; top: 8px; font-size: 12px; }
+.tz-addc { background: rgba(255, 255, 255, .45) !important; border: 1.5px dashed rgba(38, 50, 75, .3); color: var(--muted); }
+.pair.three { grid-template-columns: .8fr 1fr 1fr; }
+.tf-ph { display: flex; align-items: center; gap: 10px; } .tf-ph img { width: 96px; height: 64px; object-fit: cover; border-radius: 8px; }
+#afNote { width: 100%; min-height: 84px; padding: 10px 14px; font: 16px var(--body); color: var(--ink); background: var(--bg); border: 1px solid transparent; border-radius: 14px; resize: vertical; }
 </style>
 
 <div id="intro">
@@ -1749,13 +1804,35 @@ html.intro-on #hubs { visibility: hidden; }
       <span class="tdates" id="tdDates"></span>
       <div class="sheet-actions"><button type="button" class="btn sm primary" id="tdClose">Schließen</button></div>
     </div>
-    <div class="thero">
-      <img class="sticker" id="tdImg" alt="">
-      <p class="tstate" id="tdState" role="status"></p>
-      <h2 id="tdName"></h2>
+    <div class="tz-head">
+      <div class="tz-tt"><span class="tz-kick" id="tdKick"></span><h2 id="tdName"></h2><span class="tz-sub" id="tdSub"></span></div>
+      <img class="sticker tz-stk" id="tdImg" alt="">
     </div>
+    <p class="tstate" id="tdState" role="status"></p>
+    <div id="tzBody"></div>
     <dl class="tinfo" id="tdInfo"></dl>
+    <input type="file" id="tzPhotoFile" accept="image/*" hidden>
     <div class="row tact" id="tdAct"></div>
+  </div>
+</div>
+
+<div class="win ed" id="aform" hidden>
+  <div class="sheet form-sheet" role="dialog" aria-modal="true" aria-labelledby="afT">
+    <h2 id="afT">Vorhaben</h2>
+    <form class="form" id="afF" novalidate>
+      <label class="fld"><span class="lbl">Was</span><input id="afTitle" type="text" maxlength="60" autocomplete="off" placeholder="z. B. Hertha BSC im Olympiastadion"></label>
+      <label class="fld"><span class="lbl">Wann</span><input id="afWhen" type="text" maxlength="40" autocomplete="off" placeholder="z. B. Sa 15:30"></label>
+      <label class="fld"><span class="lbl">Ort / Adresse</span><input id="afPlace" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Olympiastadion Berlin"></label>
+      <label class="fld"><span class="lbl">Link</span><input id="afLink" type="url" inputmode="url" autocapitalize="off" maxlength="500" autocomplete="off" placeholder="https://…"></label>
+      <label class="fld"><span class="lbl">Notizen</span><textarea id="afNote" rows="3" maxlength="600" placeholder="Tickets, Reservierung, wer kommt mit …"></textarea></label>
+      <div class="row" id="afLinks"></div>
+      <div class="row">
+        <button type="button" class="btn" id="afDel">Löschen</button>
+        <button type="button" class="btn" id="afCancel">Abbrechen</button>
+        <button type="submit" class="btn primary" id="afSave">Speichern</button>
+      </div>
+      <p class="msg" id="afMsg" role="alert"></p>
+    </form>
   </div>
 </div>
 
@@ -1790,11 +1867,20 @@ html.intro-on #hubs { visibility: hidden; }
       </label>
       <div class="pair">
         <label class="fld"><span class="lbl">Transport</span><input id="tfTr" type="text" maxlength="60" autocomplete="off" placeholder="z. B. Zug, Flug, Auto"></label>
-        <label class="fld off"><span class="lbl">Transportkosten</span><input id="tfTrC" type="text" maxlength="30" autocomplete="off" placeholder="z. B. CHF 120"></label>
+        <label class="fld off"><span class="lbl">Transportkosten</span><input id="tfTrC" type="text" maxlength="30" autocomplete="off" placeholder="z. B. 199 €"></label>
+      </div>
+      <div class="pair three">
+        <label class="fld"><span class="lbl">Ab</span><input id="tfAp" type="text" maxlength="20" autocomplete="off" placeholder="ZRH"></label>
+        <label class="fld"><span class="lbl">Hin um</span><input id="tfOut" type="time"></label>
+        <label class="fld"><span class="lbl">Zurück um</span><input id="tfBack" type="time"></label>
       </div>
       <div class="pair">
-        <label class="fld"><span class="lbl">Unterkunft</span><input id="tfSt" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Hotel, Airbnb"></label>
+        <label class="fld"><span class="lbl">Unterkunft</span><input id="tfSt" type="text" maxlength="80" autocomplete="off" placeholder="z. B. Ritz-Carlton"></label>
         <label class="fld off"><span class="lbl">Unterkunftskosten</span><input id="tfStC" type="text" maxlength="30" autocomplete="off" placeholder="z. B. CHF 480"></label>
+      </div>
+      <div class="fld"><span class="lbl">Hotelbild</span>
+        <div class="tf-ph"><img id="tfPhPrev" alt="" hidden><button type="button" class="btn sm" id="tfPhPick">Foto wählen</button><button type="button" class="link" id="tfPhDel" hidden>Entfernen</button></div>
+        <p class="small">Ohne Foto wird das Bild automatisch aus dem Hotelnamen gezeichnet.</p>
       </div>
       <details class="more" id="tfUrlBox">
         <summary id="tfUrlSum">Link zur Hotel-Webseite</summary>
@@ -3604,7 +3690,7 @@ window.DLS_STICKERS = {"amsterdam":"<svg xmlns=\"http://www.w3.org/2000/svg\" vi
     return fmtD(f || t);
   }
   function syncLock() {
-    var any = ['#win', '#ed', '#twin', '#tdet', '#tform', '#rwin', '#rdet', '#rform', '#swin', '#amenu', '#pform', '#mapwin', '#wform', '#tcal', '#shwin', '#catsheet', '#vwin', '#vdet', '#hwin', '#hdet', '#hform', '#nhub', '#cwin', '#cform', '#lwin'].some(function (s) { return !$(s).hidden; });
+    var any = ['#win', '#ed', '#twin', '#tdet', '#tform', '#rwin', '#rdet', '#rform', '#swin', '#amenu', '#pform', '#mapwin', '#wform', '#tcal', '#shwin', '#catsheet', '#vwin', '#vdet', '#hwin', '#hdet', '#hform', '#nhub', '#cwin', '#cform', '#lwin', '#aform'].some(function (s) { return !$(s).hidden; });
     document.body.style.overflow = any ? 'hidden' : '';
   }
   function armDelete(btn, fn) {
@@ -3768,14 +3854,17 @@ window.DLS_STICKERS = {"amsterdam":"<svg xmlns=\"http://www.w3.org/2000/svg\" vi
     var dr = S.drawing.has(t.id);
     $('#tdDates').textContent = t.wish ? 'Wunschliste' : (fmtRange(t.from, t.to) || 'Reisedaten offen');
     var im = $('#tdImg'); im.src = stickerSrc(t); im.classList.toggle('drawing', dr);
-    $('#tdName').textContent = t.name;
+    var nm = $('#tdName'); nm.replaceChildren(document.createTextNode(t.name + ' ')); var fl = tripFlag(t.name); if (fl) nm.append(fl);
+    var ti = tripInfo(t);
+    var nn = t.from && t.to ? Math.round((new Date(t.to) - new Date(t.from)) / 864e5) : 0;
+    $('#tdKick').textContent = t.wish ? 'Wunschreise' : 'Reise' + (nn ? ' · ' + nn + (nn === 1 ? ' Nacht' : ' Nächte') : '');
+    $('#tdSub').textContent = [t.note, t.wish ? '' : ti.now ? 'gerade unterwegs' : ti.dated && !ti.past ? (ti.until === 0 ? 'heute geht’s los' : 'noch ' + ti.until + (ti.until === 1 ? ' Tag' : ' Tage')) : ''].filter(Boolean).join(' · ');
+    renderTz(t);
     $('#tdState').textContent = dr ? 'Claude zeichnet den Sticker, das kann etwa eine halbe Minute dauern …' : '';
     var info = $('#tdInfo'); info.replaceChildren();
     var link = t.stayUrl ? h('div', { class: 'trow' }, h('dt', null, 'Hotel-Webseite'),
       h('dd', null, h('a', { href: t.stayUrl, target: '_blank', rel: 'noopener noreferrer' }, hostOf(t.stayUrl) || t.stayUrl))) : null;
-    var rows = t.wish ? [] : [row('Buchung', BOOK[t.booked] ? BOOK[t.booked].t.charAt(0).toUpperCase() + BOOK[t.booked].t.slice(1) : ''), row('Details', t.note), row('Transport', t.transport), row('Transportkosten', t.transportCost, true), row('Unterkunft', t.stay), row('Unterkunftskosten', t.stayCost, true), link].filter(Boolean);
-    rows.forEach(function (r) { info.append(r); });
-    if (!rows.length) info.append(h('p', { class: 'small' }, t.wish ? 'Noch keine Reisedaten. Tippe auf „Reise planen“, sobald du dich entschieden hast.' : 'Keine weiteren Angaben.'));
+    if (t.wish) info.append(h('p', { class: 'small' }, 'Noch keine Reisedaten. Tippe auf „Reise planen“, sobald du dich entschieden hast.'));
     var act = $('#tdAct'); act.replaceChildren(); act.hidden = !S.canEdit;
     if (S.canEdit) {
       if (t.wish) act.append(h('button', { class: 'btn primary', type: 'button', onclick: function () { openTform(t); } }, 'Reise planen'));
@@ -3792,6 +3881,169 @@ window.DLS_STICKERS = {"amsterdam":"<svg xmlns=\"http://www.w3.org/2000/svg\" vi
   $('#tdClose').addEventListener('click', closeTdet);
   $('#tdet').addEventListener('click', function (e) { if (e.target === this) closeTdet(); });
 
+
+  /* ---------- Reise-Ansicht: Hotel, Bordkarte, Vorhaben ---------- */
+  var TRIP_PL = { berlin: ['DE', 'BER'], hamburg: ['DE', 'HAM'], muenchen: ['DE', 'MUC'], munchen: ['DE', 'MUC'], sylt: ['DE', 'GWT'], koeln: ['DE', 'CGN'], koln: ['DE', 'CGN'], budapest: ['HU', 'BUD'], prag: ['CZ', 'PRG'], stockholm: ['SE', 'ARN'],
+    amsterdam: ['NL', 'AMS'], kopenhagen: ['DK', 'CPH'], valencia: ['ES', 'VLC'], barcelona: ['ES', 'BCN'], madrid: ['ES', 'MAD'], mallorca: ['ES', 'PMI'], palma: ['ES', 'PMI'], ibiza: ['ES', 'IBZ'], nizza: ['FR', 'NCE'], paris: ['FR', 'CDG'], monaco: ['FR', 'NCE'],
+    genf: ['CH', 'GVA'], lugano: ['CH', 'LUG'], zurich: ['CH', 'ZRH'], basel: ['CH', 'BSL'], bern: ['CH', ''], engelberg: ['CH', ''], 'st. moritz': ['CH', ''], 'st moritz': ['CH', ''], zermatt: ['CH', ''], davos: ['CH', ''], luzern: ['CH', ''],
+    como: ['IT', 'MXP'], mailand: ['IT', 'MXP'], rom: ['IT', 'FCO'], venedig: ['IT', 'VCE'], florenz: ['IT', 'FLR'], neapel: ['IT', 'NAP'], sizilien: ['IT', 'CTA'], zakynthos: ['GR', 'ZTH'], athen: ['GR', 'ATH'], mykonos: ['GR', 'JMK'], kreta: ['GR', 'HER'],
+    london: ['GB', 'LHR'], dublin: ['IE', 'DUB'], wien: ['AT', 'VIE'], lissabon: ['PT', 'LIS'], porto: ['PT', 'OPO'], oslo: ['NO', 'OSL'], istanbul: ['TR', 'IST'], 'new york': ['US', 'JFK'], miami: ['US', 'MIA'], tokio: ['JP', 'HND'], bangkok: ['TH', 'BKK'], warschau: ['PL', 'WAW'], krakau: ['PL', 'KRK'], split: ['HR', 'SPU'], dubrovnik: ['HR', 'DBV'], brussel: ['BE', 'BRU'] };
+  function tripKey(n) { return String(n || '').split(/[\/,(]/)[0].trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ä/g, 'a'); }
+  function tripPl(n) { var k = tripKey(n); return TRIP_PL[k] || (FLAGS[k] ? [FLAGS[k], ''] : null); }
+  function tripFlag(n) {
+    var pl = tripPl(n), fc = pl && pl[0]; if (!fc || !FLAG_SVG[fc]) return null;
+    var f = h('span', { class: 'tz-flag', 'aria-hidden': 'true' }); f.innerHTML = '<svg viewBox="0 0 30 20" preserveAspectRatio="none">' + FLAG_SVG[fc] + '</svg>'; return f;
+  }
+  function tzHash(str) { var x = 0; for (var i = 0; i < str.length; i++) x = (x * 31 + str.charCodeAt(i)) >>> 0; return x; }
+  /* Ersatzbild: gezeichnete Hotelfassade, Farben aus dem Namen */
+  function hotelFallback(name) {
+    var hs = tzHash(String(name || 'Hotel')), skies = [['#2B3A67', '#E08A6B', '#F4C38A'], ['#1E3C72', '#6A8CC7', '#F5D6A8'], ['#3A2D5C', '#C86B85', '#F7B98B'], ['#14324A', '#4F8AA8', '#E8D3A8']], sk = skies[hs % 4];
+    var facs = [['#8E7A6A', '#C9B49C', '#7A6656'], ['#9AA3AE', '#D5DBE2', '#7C8590'], ['#A6806A', '#D8B99E', '#8A6650'], ['#6C6F78', '#B4B8C2', '#555963']], fc = facs[(hs >>> 3) % 4];
+    var cols = 4 + (hs >>> 6) % 3, rows = 6 + (hs >>> 9) % 4, bw = cols * 18 + 14, x0 = 200 - bw / 2, top = 235 - rows * 17 - 30, win = '';
+    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) win += "<rect x='" + (x0 + 10 + c * 18) + "' y='" + (top + 18 + r * 17) + "' width='10' height='11' fill='" + ((r * cols + c + hs) % 3 ? '#FFD68A' : '#4A3A30') + "' opacity='.92'/>";
+    return "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='" + sk[0] + "'/><stop offset='.6' stop-color='" + sk[1] + "'/><stop offset='1' stop-color='" + sk[2] + "'/></linearGradient><linearGradient id='f' x1='0' y1='0' x2='1' y2='0'><stop offset='0' stop-color='" + fc[0] + "'/><stop offset='.5' stop-color='" + fc[1] + "'/><stop offset='1' stop-color='" + fc[2] + "'/></linearGradient></defs>" +
+      "<rect width='400' height='260' fill='url(#s)'/><circle cx='320' cy='60' r='3' fill='#fff' opacity='.7'/><circle cx='70' cy='44' r='2' fill='#fff' opacity='.6'/><rect y='230' width='400' height='30' fill='#3A3530'/>" +
+      "<rect x='16' y='150' width='72' height='85' fill='#5E5048'/><rect x='312' y='132' width='80' height='103' fill='#4E4440'/>" +
+      "<path d='M" + x0 + " " + (top + 8) + "l" + (bw / 2) + " -22l" + (bw / 2) + " 22V235H" + x0 + "z' fill='url(#f)'/>" + win +
+      "<rect x='182' y='212' width='36' height='23' fill='#2A221C'/><rect x='176' y='206' width='48' height='6' fill='#D9B46A'/></svg>";
+  }
+  function hotelSrc(t) { return t.hotelImg || (t.hotelSvg ? svgUrl(t.hotelSvg) : svgUrl(hotelFallback(t.stay))); }
+  async function drawHotel(t) {
+    if (typeof sample !== 'function' || !t.stay) return;
+    var prompt = 'Zeichne als SVG eine stimmungsvolle Illustration des Hotels „' + t.stay + '“ in ' + t.name + ': die typische Fassade bzw. Architektur dieses Hotels so wiedererkennbar wie möglich, ' +
+      'im Vordergrund die Straße, dahinter Abendhimmel mit Verlauf, warm beleuchtete Fenster. Flacher, hochwertiger Vektorstil, ohne Kontur-Comiclook, harmonische Farben. ' +
+      "viewBox='0 0 400 260', Bild füllt die ganze Fläche (mit Hintergrund). Keine Texte, Buchstaben, Logos, Bilder, Skripte oder Schriftarten. Erlaubte Elemente: svg, g, path, rect, circle, ellipse, line, polyline, polygon, defs, linearGradient, radialGradient, stop, clipPath. " +
+      'Verwende ausschließlich einfache Anführungszeichen in Attributen. Höchstens 6000 Zeichen. Antworte nur mit dem SVG-Code.';
+    try {
+      var r = await sample(prompt, { modelTier: 'default' }); var raw = extractSvg(r && r.text), svg = raw ? cleanSvg(raw) : null;
+      if (!svg) return;
+      var cur = allTripDocs().filter(function (x) { return x.id === t.id; })[0] || t;
+      if (cur.hotelImg || cur.stay !== t.stay) return;
+      cur.hotelSvg = svg; if (db && !cur.mem) await db.doc('trips/' + cur.id).update({ hotelSvg: svg });
+      render();
+    } catch (e) {}
+  }
+  function tzPhoto(c) {
+    var k = Math.min(1, 760 / Math.max(c.width, c.height)), o = document.createElement('canvas');
+    o.width = Math.round(c.width * k); o.height = Math.round(c.height * k);
+    var x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, o.width, o.height); x.drawImage(c, 0, 0, o.width, o.height);
+    var q = .8, u = o.toDataURL('image/jpeg', q); while (u.length > 170000 && q > .45) { q -= .1; u = o.toDataURL('image/jpeg', q); }
+    return u;
+  }
+  var TZ = { target: null };
+  function tzPick(target) { TZ.target = target; $('#tzPhotoFile').click(); }
+  $('#tzPhotoFile').addEventListener('change', async function (e) {
+    var file = e.target.files && e.target.files[0]; e.target.value = ''; if (!file || !/^image\//.test(file.type)) return;
+    var tg = TZ.target; TZ.target = null;
+    try {
+      var url = tzPhoto(await blobCanvas(await fileToJpeg(file, 1600)));
+      if (tg === 'form') { if (S.tf) { S.tf.photo = url; tfPhUpdate(); } return; }
+      var t = allTripDocs().filter(function (x) { return x.id === tg; })[0]; if (!t) return;
+      var prev = t.hotelImg; t.hotelImg = url; render();
+      try { if (db && !t.mem) await db.doc('trips/' + t.id).update({ hotelImg: url }); toast('Hotelbild gespeichert.'); }
+      catch (err) { t.hotelImg = prev; render(); toast('Das Bild konnte nicht gespeichert werden.'); }
+    } catch (err) { toast('Das Foto konnte nicht gelesen werden.'); }
+  });
+  function tfPhUpdate() {
+    var f = S.tf, im = $('#tfPhPrev'), has = !!(f && f.photo);
+    im.hidden = !has; if (has) im.src = f.photo; $('#tfPhDel').hidden = !has; $('#tfPhPick').textContent = has ? 'Anderes Foto' : 'Foto wählen';
+  }
+  $('#tfPhPick').addEventListener('click', function () { tzPick('form'); });
+  $('#tfPhDel').addEventListener('click', function () { if (S.tf) { S.tf.photo = ''; tfPhUpdate(); } });
+  var ACT_IC = [[/fu(ss|ß)ball|hertha|union|stadion|spiel|match|eishockey|basketball/i, '⚽'], [/essen|restaurant|dinner|lunch|brunch|frühstück|circolo|pizza|sushi|café|cafe/i, '🍝'], [/freund|treffen|familie|geburtstag|party/i, '🥂'],
+    [/weihnacht|markt|advent/i, '🎄'], [/museum|ausstellung|galerie|schloss|kirche|dom|denkmal/i, '🏛️'], [/bar|drink|cocktail|wein|bier|club/i, '🍸'], [/konzert|oper|theater|musical|show|kino/i, '🎭'], [/shopping|einkauf|laden|outlet/i, '🛍️'],
+    [/strand|baden|see|schwimm|spa|wellness|therme/i, '🏖️'], [/wander|berg|ski|velo|fahrrad|tour/i, '🥾']];
+  function actIcon(a) { var x = (a.t || '') + ' ' + (a.place || ''); for (var i = 0; i < ACT_IC.length; i++) if (ACT_IC[i][0].test(x)) return ACT_IC[i][1]; return '📍'; }
+  function tzTicket(from, to, fromN, toN, label, time, mode) {
+    var ic = mode === 'train' ? '🚆' : mode === 'car' ? '🚗' : '✈';
+    return h('div', { class: 'tz-leg' },
+      h('div', { class: 'tz-route' }, h('div', {}, h('b', {}, from), h('small', {}, fromN)), h('span', { class: 'tz-line' }, h('i', {}), h('em', {}, ic), h('i', {})), h('div', { class: 'r' }, h('b', {}, to), h('small', {}, toN))),
+      h('div', { class: 'tz-when' }, h('span', {}, label), h('b', {}, time || '–')));
+  }
+  function fmtShort(iso) { if (!iso) return ''; var d = new Date(iso + 'T12:00:00'); return ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][d.getDay()] + ' ' + d.getDate() + '.' + (d.getMonth() + 1) + '.'; }
+  function renderTz(t) {
+    var box = $('#tzBody'); box.replaceChildren();
+    var edit = S.canEdit && !S.viewer;
+    if (!t.wish) {
+      /* Hotel */
+      var nights = t.from && t.to ? Math.round((new Date(t.to) - new Date(t.from)) / 864e5) : 0;
+      var bk = BOOK[t.booked], hotelBooked = t.booked === 'all' || t.booked === 'hotel' || t.booked === 'fh';
+      if (t.stay || t.hotelImg) {
+        var card = h('div', { class: 'tz-hotel' }, h('img', { src: hotelSrc(t), alt: '' }), h('span', { class: 'tz-shade' }),
+          h('span', { class: 'tz-pill' }, '🏨 Hotel'),
+          bk ? h('span', { class: 'tz-pill tz-bk' + (hotelBooked ? ' ok' : '') }, hotelBooked ? '✓ gebucht' : 'nicht gebucht') : null,
+          h('div', { class: 'tz-hinfo' }, h('div', {}, h('b', {}, t.stay || 'Hotel'), h('small', {}, [nights ? nights + (nights === 1 ? ' Nacht' : ' Nächte') : '', t.stayUrl ? hostOf(t.stayUrl) : ''].filter(Boolean).join(' · '))),
+            t.stayCost ? h('div', { class: 'r' }, h('b', {}, t.stayCost), h('small', {}, 'gesamt')) : null));
+        if (t.stayUrl) card.append(h('a', { class: 'tz-web', href: t.stayUrl, target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Hotel-Webseite öffnen' }, '↗'));
+        if (edit) card.append(h('button', { class: 'tz-cam', type: 'button', 'aria-label': 'Hotelbild hochladen', onclick: function () { tzPick(t.id); } }, '📷'));
+        box.append(card);
+      } else if (edit) box.append(h('button', { class: 'tz-empty', type: 'button', onclick: function () { openTform(t); } }, '🏨 Hotel eintragen'));
+      /* Anreise */
+      if (t.transport || t.outTime || t.backTime || t.transportCost) {
+        var tr = String(t.transport || ''), mode = /zug|bahn|train|sbb|ice|tgv/i.test(tr) ? 'train' : /auto|car|wagen/i.test(tr) ? 'car' : 'fly';
+        var home = (t.fromAp || 'ZRH').toUpperCase(), pl = tripPl(t.name), dest = (pl && pl[1]) || t.name.slice(0, 3).toUpperCase();
+        var homeN = { ZRH: 'Zürich', BSL: 'Basel', GVA: 'Genf', BER: 'Berlin', MUC: 'München', FRA: 'Frankfurt' }[home] || '';
+        var swiss = /swiss/i.test(tr), red = swiss || /edelweiss|easyjet/i.test(tr);
+        var fly = h('div', { class: 'tz-fly' + (red ? ' red' : '') },
+          h('div', { class: 'tz-fhead' }, h('b', {}, (tr || (mode === 'fly' ? 'Flug' : 'Anreise')).toUpperCase()), t.transportCost ? h('span', {}, t.transportCost) : null),
+          tzTicket(mode === 'fly' ? home : homeN || home, mode === 'fly' ? dest : t.name, mode === 'fly' ? homeN : '', mode === 'fly' ? t.name : '', 'Hin' + (t.from ? ' · ' + fmtShort(t.from) : ''), t.outTime, mode),
+          h('div', { class: 'tz-perf' }),
+          tzTicket(mode === 'fly' ? dest : t.name, mode === 'fly' ? home : homeN || home, mode === 'fly' ? t.name : '', mode === 'fly' ? homeN : '', 'Zurück' + (t.to ? ' · ' + fmtShort(t.to) : ''), t.backTime, mode));
+        box.append(fly);
+      } else if (edit) box.append(h('button', { class: 'tz-empty', type: 'button', onclick: function () { openTform(t); } }, '✈ Anreise eintragen'));
+    }
+    /* Vorhaben */
+    var acts = Array.isArray(t.acts) ? t.acts : [];
+    var head = h('div', { class: 'tz-ahead' }, h('b', {}, 'Vorhaben'), h('span', {}, acts.length ? String(acts.length) : ''),
+      edit ? h('button', { class: 'tz-plus', type: 'button', 'aria-label': 'Vorhaben hinzufügen', onclick: function () { openAform(t, null); } }, '+') : null);
+    var row = h('div', { class: 'tz-acts' });
+    acts.forEach(function (a) {
+      row.append(h('button', { class: 'tz-act', type: 'button', onclick: function () { openAform(t, a); } },
+        h('span', { class: 'tz-aic' }, actIcon(a)), h('b', {}, a.t), a.when ? h('small', {}, a.when) : null,
+        (a.link || a.note) ? h('span', { class: 'tz-amore' }, (a.link ? '🔗' : '') + (a.note ? '📝' : '')) : null));
+    });
+    if (edit) row.append(h('button', { class: 'tz-act tz-addc', type: 'button', onclick: function () { openAform(t, null); } }, h('span', { class: 'tz-aic' }, '＋'), h('b', {}, 'Ort oder Vorhaben')));
+    if (acts.length || edit) box.append(h('div', { class: 'tz-asec' }, head, row));
+  }
+  /* Vorhaben bearbeiten */
+  var AF = null;
+  function openAform(t, a) {
+    if (!S.canEdit || S.viewer) { if (a && a.link) window.open(a.link, '_blank', 'noopener'); return; }
+    AF = { tid: t.id, a: a };
+    $('#afT').textContent = a ? 'Vorhaben' : 'Neues Vorhaben';
+    $('#afTitle').value = a ? a.t || '' : ''; $('#afWhen').value = a ? a.when || '' : ''; $('#afPlace').value = a ? a.place || '' : '';
+    $('#afLink').value = a ? a.link || '' : ''; $('#afNote').value = a ? a.note || '' : ''; $('#afMsg').textContent = '';
+    $('#afDel').hidden = !a;
+    var lk = $('#afLinks'); lk.replaceChildren();
+    if (a && a.link) lk.append(h('a', { class: 'btn sm', href: a.link, target: '_blank', rel: 'noopener noreferrer' }, '🔗 Link öffnen'));
+    if (a && (a.place || a.t)) lk.append(h('a', { class: 'btn sm', href: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((a.place || a.t) + ' ' + t.name), target: '_blank', rel: 'noopener noreferrer' }, '📍 In Karten'));
+    lk.hidden = !lk.childNodes.length;
+    $('#aform').hidden = false; syncLock(); if (!a) $('#afTitle').focus({ preventScroll: true });
+  }
+  function closeAform() { AF = null; $('#aform').hidden = true; syncLock(); }
+  $('#afCancel').addEventListener('click', closeAform);
+  $('#aform').addEventListener('click', function (e) { if (e.target === this) closeAform(); });
+  async function saveActs(t, list) {
+    var prev = t.acts; t.acts = list; render();
+    try { if (db && !t.mem) await db.doc('trips/' + t.id).update({ acts: list }); return true; }
+    catch (e) { t.acts = prev; render(); toast('Konnte nicht gespeichert werden.'); return false; }
+  }
+  $('#afF').addEventListener('submit', async function (e) {
+    e.preventDefault(); if (!AF) return;
+    var t = allTripDocs().filter(function (x) { return x.id === AF.tid; })[0]; if (!t) { closeAform(); return; }
+    var title = $('#afTitle').value.trim().slice(0, 60); if (!title) { $('#afMsg').textContent = 'Gib an, was du vorhast.'; $('#afTitle').focus(); return; }
+    var lr = $('#afLink').value.trim(), link = '';
+    if (lr) { link = normUrl(lr); if (!link) { $('#afMsg').textContent = 'Der Link ist ungültig.'; return; } }
+    var item = { id: AF.a ? AF.a.id : 'a' + Date.now().toString(36), t: title, when: $('#afWhen').value.trim().slice(0, 40), place: $('#afPlace').value.trim().slice(0, 80), link: link.slice(0, 500), note: $('#afNote').value.trim().slice(0, 600) };
+    var list = (Array.isArray(t.acts) ? t.acts : []).slice();
+    var i = AF.a ? list.findIndex(function (x) { return x.id === AF.a.id; }) : -1;
+    if (i >= 0) list[i] = item; else list.push(item);
+    closeAform(); if (await saveActs(t, list)) toast(i >= 0 ? 'Gespeichert.' : '„' + title + '“ hinzugefügt.');
+  });
+  armDelete($('#afDel'), async function () {
+    if (!AF || !AF.a) return; var t = allTripDocs().filter(function (x) { return x.id === AF.tid; })[0], id = AF.a.id;
+    $('#afDel').disabled = false; closeAform(); if (t) { await saveActs(t, (t.acts || []).filter(function (x) { return x.id !== id; })); toast('Gelöscht.'); }
+  });
   /* ---------- Kalender: erst Start, dann Ende ---------- */
   var CAL = { y: 0, m: 0, step: 'from' };
   function p2(n) { return (n < 10 ? '0' : '') + n; }
@@ -3869,6 +4121,8 @@ window.DLS_STICKERS = {"amsterdam":"<svg xmlns=\"http://www.w3.org/2000/svg\" vi
     $('#tfStUrl').value = t ? t.stayUrl || '' : ''; $('#tfUrlBox').open = false; urlSum();
     $('#tfNote').value = t ? t.note || '' : ''; $('#tfName').value = t ? t.name : ''; $('#tfTr').value = t ? t.transport || '' : ''; $('#tfTrC').value = t ? t.transportCost || '' : '';
     $('#tfSt').value = t ? t.stay || '' : ''; $('#tfStC').value = t ? t.stayCost || '' : '';
+    $('#tfAp').value = t ? t.fromAp || '' : ''; $('#tfOut').value = t ? t.outTime || '' : ''; $('#tfBack').value = t ? t.backTime || '' : '';
+    S.tf.photo = t ? t.hotelImg || '' : ''; tfPhUpdate();
     $('#tfMsg').textContent = '';
     $('#tfHint').hidden = !!t && typeof sample !== 'function';
     $('#tform').hidden = false; syncLock(); $('#tfName').focus({ preventScroll: true });
@@ -3887,8 +4141,11 @@ window.DLS_STICKERS = {"amsterdam":"<svg xmlns=\"http://www.w3.org/2000/svg\" vi
     var data = {
       name: $('#tfName').value.trim().slice(0, 40), note: $('#tfNote').value.trim().slice(0, 80), from: $('#tfFrom').value || '', to: $('#tfTo').value || '',
       transport: $('#tfTr').value.trim().slice(0, 60), transportCost: $('#tfTrC').value.trim().slice(0, 30),
-      stay: $('#tfSt').value.trim().slice(0, 80), stayCost: $('#tfStC').value.trim().slice(0, 30), stayUrl: '', booked: f.book || ''
+      stay: $('#tfSt').value.trim().slice(0, 80), stayCost: $('#tfStC').value.trim().slice(0, 30), stayUrl: '', booked: f.book || '',
+      fromAp: $('#tfAp').value.trim().slice(0, 20), outTime: $('#tfOut').value || '', backTime: $('#tfBack').value || '', hotelImg: f.photo || ''
     };
+    var stayChanged = !f.trip || (f.trip.stay || '') !== data.stay;
+    if (stayChanged) data.hotelSvg = '';
     var su = $('#tfStUrl').value.trim();
     if (su) { var nu = normUrl(su); if (!nu) { $('#tfUrlBox').open = true; m.textContent = 'Der Hotel-Link ist ungültig.'; $('#tfStUrl').focus(); return; } data.stayUrl = nu.slice(0, 500); }
     if (!data.name) { m.textContent = 'Gib ein Reiseziel an.'; $('#tfName').focus(); return; }
@@ -3907,6 +4164,7 @@ window.DLS_STICKERS = {"amsterdam":"<svg xmlns=\"http://www.w3.org/2000/svg\" vi
         Object.assign(t, data);
         closeTform(); if (wasWish) closeTdet(); render(); toast(wasWish ? 'Als Reise gespeichert.' : 'Gespeichert.');
         if (changed) drawSticker(t);
+        if (stayChanged && data.stay && !data.hotelImg) drawHotel(t);
       } else {
         var doc = Object.assign({}, data, { svg: '', createdAt: Date.now() });
         if (db) {
@@ -3920,7 +4178,7 @@ window.DLS_STICKERS = {"amsterdam":"<svg xmlns=\"http://www.w3.org/2000/svg\" vi
           toast('Nur für diese Sitzung gespeichert.');
         }
         closeTform(); render(); if (!S.twin) openTwin();
-        drawSticker(t);
+        (data.stay && !data.hotelImg ? drawHotel(t) : 0), drawSticker(t);
       }
     } finally { resetTf(); }
   }
@@ -6537,6 +6795,7 @@ window.DLS_STICKERS = {"amsterdam":"<svg xmlns=\"http://www.w3.org/2000/svg\" vi
     if (e.key !== 'Escape') return;
     if (RO.active) { endReorder(true); return; }
     if (SEL.active && !S.cs) { selEnd(); return; }
+    if (AF) { closeAform(); return; }
     if (S.cs) closeCatSheet(); else if (S.sh) closeShare(); else if (S.pf) closePform(); else if (S.wf) closeWform(); else if (S.menu) closeMenu(); else if (S.rf) closeRform(); else if (S.rdet) closeRdet(); else if (S.map) closeMap(); else if (S.rwin) { if (S.rwin.c) { S.rwin.c = null; renderRwin(); } else closeRwin(); }
     else if (S.cf) closeCform(); else if (S.nh) closeNhub(); else if (S.cwin) closeCwin();
     else if (S.hf) closeHform(); else if (S.hdet) closeHdet(); else if (S.hwin) closeHwin();
