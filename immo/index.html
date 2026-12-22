@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Immo-Atlas Luzern Zürich</title>
+<meta name="claude:search" content="Interaktive Immobilien- und Standortanalyse auf einer Karte mit echten Gebäuden, Strassen, Haltestellen und Gemeindegrenzen. Man filtert Inserate und Neubauprojekte, klickt ein Objekt an und erhält Vergleichsobjekte, Quadratmeterpreis-Vergleich, Mikrolage-Bewertung und Marktstatistiken. Kartenoberfläche im Stil einer Landeskarte mit Seitenleiste, Detailfenster und Dashboard; ähnlich einem GIS- oder Immobilien-Intelligence-Werkzeug.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfbf2,#0d1c24);--panel:light-dark(#ffffff,#12262f);--ink:light-dark(#13242e,#e4eef1);--mute:light-dark(#566770,#95aab3);
+--line:light-dark(#d9ddd2,#24404b);--sea:light-dark(#bfe3ee,#123a4a);--brown:light-dark(#a8551b,#e0955a);--acc:light-dark(#d6127e,#ff5bb0);
+--soft:light-dark(#f1f2e8,#173039);--ok:light-dark(#1d7a46,#5fd08f);--warn:light-dark(#b25d00,#ffb15c);--bad:light-dark(#b3261e,#ff7a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Overpass,system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+h1,h2,h3{line-height:1.1;margin:0}
+a{color:var(--acc)}
+.scroll,pre{overflow-x:auto}
+
+#app{display:grid;grid-template-rows:auto 1fr;height:100dvh}
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--ink);color:var(--bg);flex-wrap:wrap}
+header h1{font-size:20px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+header h1 small{font-weight:400;opacity:.7;font-size:13px;margin-left:6px}
+.seg{display:flex;border:1px solid color-mix(in srgb,var(--bg) 35%,transparent);border-radius:8px;overflow:hidden}
+.seg button{background:none;border:0;padding:8px 12px;min-height:38px;color:inherit}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);font-weight:700}
+#search{position:relative;flex:1 1 220px;max-width:420px}
+#q{width:100%;min-height:40px;border-radius:8px;border:0;padding:8px 12px;background:var(--bg);color:var(--ink);font-size:16px}
+#qres{position:absolute;top:44px;left:0;right:0;z-index:30;background:var(--panel);color:var(--ink);border-radius:8px;box-shadow:0 8px 30px #0004;max-height:60vh;overflow:auto;display:none}
+#qres button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 12px}
+#qres button:hover,#qres button:focus{background:var(--soft)}
+#qres small{color:var(--mute);display:block}
+nav.views{display:flex;gap:2px;margin-left:auto}
+nav.views a{color:inherit;text-decoration:none;padding:8px 12px;border-radius:8px;min-height:38px;display:flex;align-items:center;gap:6px}
+nav.views a[aria-current=page]{background:var(--acc);color:#fff;font-weight:700}
+.badge{background:var(--acc);color:#fff;border-radius:10px;padding:0 7px;font-size:12px;font-weight:700}
+
+main{display:grid;grid-template-columns:330px 1fr;min-height:0;position:relative}
+aside#side{background:var(--panel);border-right:1px solid var(--line);overflow:auto;min-height:0}
+.tabs{display:flex;position:sticky;top:0;background:var(--panel);z-index:2;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;background:none;border:0;padding:11px 6px;border-bottom:3px solid transparent;font-weight:600;color:var(--mute)}
+.tabs button[aria-selected=true]{border-color:var(--acc);color:var(--ink)}
+.pane{padding:12px 14px 40px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:12px 0 6px}
+fieldset:first-child{border-top:0}
+legend{font-weight:800;font-size:13px;color:var(--brown);padding:0}
+label{display:block;font-size:13px;color:var(--mute);margin:6px 0 2px}
+.row{display:flex;gap:6px;align-items:center}
+.row>*{flex:1}
+input[type=number],input[type=text],select,textarea{width:100%;min-height:38px;border:1px solid var(--line);border-radius:6px;background:var(--bg);padding:6px 8px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:18px;padding:5px 10px;font-size:13px;background:var(--bg);min-height:34px;color:var(--ink);cursor:pointer;user-select:none}
+.chip input{margin:0;accent-color:var(--acc)}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;min-height:40px;font-weight:700}
+.btn.ghost{background:none;color:var(--ink)}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:13px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0}
+.count{font-size:13px;color:var(--mute)}
+
+#mapwrap{position:relative;min-height:0}
+#map{position:absolute;inset:0;background:var(--bg)}
+#load{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--panel);padding:16px 20px;border-radius:10px;box-shadow:0 6px 24px #0003;z-index:5;min-width:260px;text-align:center}
+#load progress{width:100%}
+#legend{position:absolute;left:10px;bottom:28px;background:color-mix(in srgb,var(--panel) 92%,transparent);border-radius:8px;padding:8px 10px;font-size:12px;z-index:3;max-width:250px;box-shadow:0 2px 10px #0002}
+#legend div{display:flex;align-items:center;gap:6px}
+#legend i{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #fff}
+#modebar{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:4;background:var(--acc);color:#fff;border-radius:8px;padding:8px 12px;display:none;font-weight:700;box-shadow:0 4px 14px #0003}
+#modebar button{margin-left:8px;background:#fff;color:var(--acc);border:0;border-radius:6px;padding:4px 10px}
+#mobbar{display:none}
+
+#detail{position:absolute;top:0;right:0;bottom:0;width:430px;max-width:100%;background:var(--panel);border-left:1px solid var(--line);overflow:auto;z-index:6;transform:translateX(105%);transition:transform .2s;box-shadow:-8px 0 30px #0002}
+#detail.open{transform:none}
+#detail .hd{position:sticky;top:0;background:var(--panel);padding:12px 14px 8px;border-bottom:1px solid var(--line);z-index:2}
+#detail .hd h2{font-size:22px;padding-right:44px}
+#detail .x{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:20px}
+#detail .bd{padding:10px 14px 60px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px;margin:6px 0}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0;font-weight:600}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+.t-ver{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.t-est{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.t-demo{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
+.t-miss{background:var(--soft);color:var(--mute)}
+section.blk{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+section.blk h3{font-size:16px;margin-bottom:6px;color:var(--brown)}
+.big{font-size:30px;font-weight:800;line-height:1.05}
+.verdict{border-radius:10px;padding:12px;margin:8px 0;background:var(--soft)}
+.verdict.up{border-left:5px solid var(--bad)}.verdict.dn{border-left:5px solid var(--ok)}.verdict.eq{border-left:5px solid var(--brown)}
+.bars{display:grid;gap:5px;margin:6px 0}
+.bar{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:8px;align-items:center;font-size:13px}
+.bar b{display:block;height:12px;border-radius:3px;background:var(--brown)}
+.bar span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar em{font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.range{position:relative;height:46px;margin:10px 4px 4px}
+.range .ln{position:absolute;top:18px;left:0;right:0;height:4px;background:var(--line);border-radius:2px}
+.range .bd2{position:absolute;top:14px;height:12px;background:color-mix(in srgb,var(--brown) 35%,transparent);border-radius:3px}
+.range .mk{position:absolute;top:8px;width:3px;height:24px;background:var(--ink);transform:translateX(-1px)}
+.range .mk.o{background:var(--acc);width:5px;transform:translateX(-2px)}
+.range .lb{position:absolute;top:32px;font-size:11px;white-space:nowrap;transform:translateX(-50%);color:var(--mute)}
+.range .lb.o{top:-8px;color:var(--acc);font-weight:700}
+.contrib{display:grid;grid-template-columns:1fr 70px 50px;gap:4px 8px;align-items:center;font-size:13px}
+.contrib .z{position:relative;height:10px;background:var(--soft)}
+.contrib .z i{position:absolute;top:0;bottom:0;background:var(--brown)}
+.contrib .z i.n{background:var(--ok)}
+.contrib em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mute);font-weight:700}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.clk{cursor:pointer}tr.clk:hover{background:var(--soft)}
+.score{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:50%;font-weight:800;font-size:20px;color:#fff;background:var(--brown)}
+
+#views>div{display:none}
+#dash,#comp,#data{position:absolute;inset:0;overflow:auto;background:var(--bg);z-index:7;padding:18px 20px 60px}
+.wrap{max-width:1240px;margin:0 auto}
+.wrap h2{font-size:clamp(26px,3.4vw,40px);font-weight:800;margin:4px 0 14px;max-width:30ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin-bottom:16px}
+.kpi{background:var(--panel);border-radius:10px;padding:12px 14px;border:1px solid var(--line)}
+.kpi b{display:block;font-size:28px;font-weight:800;line-height:1.1}
+.kpi span{font-size:13px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.card{background:var(--panel);border-radius:10px;padding:14px;border:1px solid var(--line)}
+.card h3{font-size:16px;margin-bottom:8px}
+.card h3 small{font-weight:400;color:var(--mute)}
+svg text{fill:var(--mute);font-size:11px}
+.note{font-size:13px;color:var(--mute);border-left:3px solid var(--acc);padding:4px 10px;margin:10px 0;background:var(--panel)}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center}
+.ql li{margin:4px 0}
+
+.maplibregl-popup-content{background:var(--panel);color:var(--ink);font:13px/1.4 Overpass,system-ui,sans-serif;padding:8px 10px}
+.maplibregl-popup-tip{border-top-color:var(--panel)!important}
+.maplibregl-ctrl-attrib{font-size:11px}
+
+@media (max-width:820px){
+ header{gap:6px;padding:6px 8px}
+ header h1{font-size:17px}header h1 small{display:none}
+ #search{order:5;flex-basis:100%;max-width:none}
+ nav.views{margin-left:auto}nav.views a{padding:6px 8px;font-size:14px}
+ main{grid-template-columns:1fr}
+ aside#side{position:absolute;left:0;right:0;bottom:0;max-height:72%;z-index:8;border-radius:14px 14px 0 0;transform:translateY(105%);transition:transform .2s;box-shadow:0 -8px 30px #0003}
+ aside#side.open{transform:none}
+ #mobbar{display:flex;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:4;gap:6px}
+ #mobbar .btn{box-shadow:0 4px 14px #0004}
+ #detail{top:auto;height:72%;width:100%;border-radius:14px 14px 0 0;transform:translateY(105%)}
+ #legend{display:none}
+ #dash,#comp,#data{padding:12px 12px 60px}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="app">
+<header>
+  <h1>Immo-Atlas <small>Standort &amp; Preise</small></h1>
+  <div class="seg" id="regsel" role="group" aria-label="Region">
+    <button data-r="zh" aria-pressed="true">Zürich</button>
+    <button data-r="lu" aria-pressed="false">Luzern</button>
+  </div>
+  <div id="search"><input id="q" type="search" placeholder="Adresse, Gemeinde, Haltestelle, Projekt …" autocomplete="off" aria-label="Suche"><div id="qres" role="listbox"></div></div>
+  <nav class="views" aria-label="Ansicht">
+    <a href="#karte" data-v="karte">Karte</a>
+    <a href="#dashboard" data-v="dashboard">Dashboard</a>
+    <a href="#vergleich" data-v="vergleich">Vergleich <span class="badge" id="cmpn">0</span></a>
+    <a href="#daten" data-v="daten">Daten</a>
+  </nav>
+</header>
+<main>
+  <aside id="side" aria-label="Filter und Ebenen">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-t="f">Filter</button>
+      <button role="tab" aria-selected="false" data-t="l">Ebenen</button>
+    </div>
+    <div class="pane" id="pf">
+      <p class="count" id="fcount">Lade Daten …</p>
+      <fieldset><legend>Ort</legend>
+        <label for="f_gem">Gemeinde</label><select id="f_gem"><option value="">Alle Gemeinden</option></select>
+        <div id="kreisbox"><label for="f_kreis">Stadtkreis (Stadt Zürich)</label><select id="f_kreis"><option value="">Alle Kreise</option></select></div>
+        <label for="f_plz">Postleitzahl</label><input id="f_plz" type="text" inputmode="numeric" placeholder="z. B. 8004">
+        <div class="chips">
+          <label class="chip"><input type="checkbox" id="f_view"> Nur Kartenausschnitt</label>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn ghost sm" id="b_box">Bereich wählen</button>
+          <button class="btn ghost sm" id="b_rad">Radius setzen</button>
+        </div>
+        <div id="geoinfo" class="hint"></div>
+        <label for="f_radius">Radius (m)</label><input id="f_radius" type="number" min="100" step="100" value="1000">
+      </fieldset>
+      <fieldset><legend>Erreichbarkeit (max. Fussweg)</legend>
+        <div class="row"><div><label for="f_doev">ÖV-Halt (m)</label><input id="f_doev" type="number" min="0" step="50" placeholder="egal"></div>
+        <div><label for="f_dschule">Schule (m)</label><input id="f_dschule" type="number" min="0" step="50" placeholder="egal"></div></div>
+        <div class="row"><div><label for="f_deink">Einkauf (m)</label><input id="f_deink" type="number" min="0" step="50" placeholder="egal"></div>
+        <div><label for="f_dbahn">Bahnhof (m)</label><input id="f_dbahn" type="number" min="0" step="100" placeholder="egal"></div></div>
+      </fieldset>
+      <fieldset><legend>Objekt</legend>
+        <div class="chips" id="f_typ">
+          <label class="chip"><input type="checkbox" value="ETW" checked> Eigentumswohnung</label>
+          <label class="chip"><input type="checkbox" value="EFH" checked> Einfamilienhaus</label>
+          <label class="chip"><input type="checkbox" value="MFH" checked> Mehrfamilienhaus</label>
+        </div>
+        <label for="f_neu">Neubau oder Bestand</label>
+        <select id="f_neu"><option value="">Beides</option><option value="1">Nur Neubau</option><option value="0">Nur Bestand</option></select>
+        <div class="row"><div><label for="f_bj0">Baujahr ab</label><input id="f_bj0" type="number" placeholder="1850"></div><div><label for="f_bj1">bis</label><input id="f_bj1" type="number" placeholder="2027"></div></div>
+        <div class="row"><div><label for="f_m0">Wohnfläche ab m²</label><input id="f_m0" type="number"></div><div><label for="f_m1">bis</label><input id="f_m1" type="number"></div></div>
+        <div class="row"><div><label for="f_z0">Zimmer ab</label><input id="f_z0" type="number" step="0.5"></div><div><label for="f_z1">bis</label><input id="f_z1" type="number" step="0.5"></div></div>
+        <div class="row"><div><label for="f_g0">Grundstück ab m²</label><input id="f_g0" type="number"></div><div><label for="f_g1">bis</label><input id="f_g1" type="number"></div></div>
+        <div class="row"><div><label for="f_p0">Preis ab CHF</label><input id="f_p0" type="number" step="50000"></div><div><label for="f_p1">bis</label><input id="f_p1" type="number" step="50000"></div></div>
+        <div class="row"><div><label for="f_q0">CHF/m² ab</label><input id="f_q0" type="number" step="500"></div><div><label for="f_q1">bis</label><input id="f_q1" type="number" step="500"></div></div>
+        <label>Zustand / Modernisierung</label>
+        <div class="chips" id="f_zust">
+          <label class="chip"><input type="checkbox" value="neuwertig" checked> neuwertig</label>
+          <label class="chip"><input type="checkbox" value="renoviert" checked> renoviert</label>
+          <label class="chip"><input type="checkbox" value="teilsaniert" checked> teilsaniert</label>
+          <label class="chip"><input type="checkbox" value="unsaniert" checked> unsaniert</label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Markt</legend>
+        <div class="chips" id="f_stat">
+          <label class="chip"><input type="checkbox" value="aktiv" checked> Aktuelle Angebote</label>
+          <label class="chip"><input type="checkbox" value="historisch"> Frühere Angebote</label>
+        </div>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" id="f_dup" checked> Dubletten zusammenführen</label>
+          <label class="chip"><input type="checkbox" id="f_out" checked> Ausreisser ausblenden</label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Neubauprojekte</legend>
+        <div class="chips" id="f_pst"></div>
+      </fieldset>
+      <div class="row"><button class="btn ghost" id="b_reset">Filter zurücksetzen</button></div>
+    </div>
+    <div class="pane" id="pl" hidden>
+      <fieldset><legend>Immobilien</legend><div class="chips" id="l_imm"></div></fieldset>
+      <fieldset><legend>Infrastruktur</legend><div class="chips" id="l_poi"></div></fieldset>
+      <fieldset><legend>Grundkarte</legend><div class="chips" id="l_base"></div></fieldset>
+      <fieldset><legend>Online-Ebenen (swisstopo / geo.admin.ch)</legend><div class="chips" id="l_onl"></div>
+        <p class="hint" id="onlhint">Diese Ebenen laden Kacheln direkt von geo.admin.ch. In der Claude-Vorschau sind fremde Server gesperrt; in der GitHub-Version funktionieren sie.</p>
+      </fieldset>
+    </div>
+  </aside>
+  <div id="mapwrap">
+    <div id="map" aria-label="Karte"></div>
+    <div id="load"><b id="loadt">Karte wird geladen …</b><br><progress id="loadp" max="1" value="0"></progress><div class="hint" id="loadh"></div></div>
+    <div id="modebar"><span id="modet"></span><button id="modex">Abbrechen</button></div>
+    <div id="legend"></div>
+    <div id="mobbar"><button class="btn" id="b_side">Filter &amp; Ebenen</button></div>
+    <div id="detail" aria-live="polite"><div class="hd"><h2 id="dtitle"></h2><div id="dsub" class="hint"></div><button class="x" id="dclose" aria-label="Schliessen">×</button></div><div class="bd" id="dbody"></div></div>
+    <div id="dash" hidden><div class="wrap" id="dashc"></div></div>
+    <div id="comp" hidden><div class="wrap" id="compc"></div></div>
+    <div id="data" hidden><div class="wrap" id="datac"></div></div>
+  </div>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>if(!window.maplibregl){document.write('<link rel="stylesheet" href="lib/maplibre-gl.css"><script src="lib/maplibre-gl.js"><\/script>')}</script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,258 @@
+[
+ {
+  "id": "zh-koch",
+  "region": "zh",
+  "name": "Koch-Areal",
+  "bauherr": "ABZ, Kraftwerk1, Stadt Zürich (Baurecht)",
+  "architekt": null,
+  "wohnungen": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "in_bau",
+  "fertig": "2026–2027",
+  "hinweis": "Bezugstermine je Quelle verschieden: Zeilenbau Sommer/Herbst 2026 bzw. ab März 2027, Hochhaus Anfang bzw. Juni 2027.",
+  "quellen": [
+   {
+    "t": "genossenschaftsscout.ch – Genossenschafts-Neubauten Zürich 2026",
+    "u": "https://www.genossenschaftsscout.ch/blog/genossenschafts-neubauten-zurich-2026"
+   },
+   {
+    "t": "wohnify.ch – Neubauprojekte",
+    "u": "https://wohnify.ch/neubauprojekte"
+   }
+  ],
+  "lon": 8.47642,
+  "lat": 47.38535,
+  "lageUngefaehr": true,
+  "lageText": "Rautistrasse, 8048 (Strassenmitte, geocodiert)",
+  "erhoben": "2026-12-22",
+  "gem": "Zürich",
+  "kreis": "Kreis 9"
+ },
+ {
+  "id": "zh-schaerenmoos",
+  "region": "zh",
+  "name": "Neubau Schärenmoosstrasse",
+  "bauherr": "Baugenossenschaft Luegisland",
+  "architekt": null,
+  "wohnungen": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "kurz_vor",
+  "fertig": "Herbst/Winter 2026",
+  "hinweis": "Bewerbung direkt über die Genossenschaft.",
+  "quellen": [
+   {
+    "t": "genossenschaftsscout.ch – Neubauten Zürich",
+    "u": "https://www.genossenschaftsscout.ch/neubauten-zuerich"
+   }
+  ],
+  "lon": 8.55458,
+  "lat": 47.41987,
+  "lageUngefaehr": true,
+  "lageText": "Schärenmoosstrasse, 8052 (Strassenmitte, geocodiert)",
+  "erhoben": "2026-12-22",
+  "gem": "Zürich",
+  "kreis": "Kreis 11"
+ },
+ {
+  "id": "zh-afaltra",
+  "region": "zh",
+  "name": "Siedlung Afaltra",
+  "bauherr": "Baugenossenschaft Waidmatt",
+  "architekt": null,
+  "wohnungen": 204,
+  "art": "Miete (gemeinnützig)",
+  "status": "kurz_vor",
+  "fertig": "voraussichtlich Ende 2026",
+  "hinweis": "Genaue Lage in Affoltern nicht bestätigt – Punkt nur ungefähr.",
+  "quellen": [
+   {
+    "t": "wohnmaulwurf.ch – Genossenschaftswohnungen 8046 Zürich",
+    "u": "https://wohnmaulwurf.ch/orte/8046-zuerich"
+   }
+  ],
+  "lon": 8.50981,
+  "lat": 47.41702,
+  "lageUngefaehr": true,
+  "lageText": "Wehntalerstrasse, 8046 (Strassenmitte, geocodiert)",
+  "erhoben": "2026-12-22",
+  "gem": "Zürich",
+  "kreis": "Kreis 11"
+ },
+ {
+  "id": "zh-hardau",
+  "region": "zh",
+  "name": "Wohnsiedlung Hardau I (Erneuerung)",
+  "bauherr": "Stadt Zürich, Liegenschaften",
+  "architekt": null,
+  "wohnungen": 122,
+  "art": "Miete (städtisch)",
+  "status": "in_bau",
+  "fertig": "offen",
+  "hinweis": "Quelle nennt 122 Wohnungen; Fertigstellungsdatum nicht angegeben.",
+  "quellen": [
+   {
+    "t": "Tsüri.ch – Diese Bauprojekte plant die Stadt Zürich",
+    "u": "https://tsri.ch/a/wohnraum-schulen-wachen-diese-bauprojekte-plant-die-stadt-zuerich"
+   }
+  ],
+  "lon": 8.51121,
+  "lat": 47.38132,
+  "lageUngefaehr": true,
+  "lageText": "Bullingerstrasse, 8004 (Strassenmitte, geocodiert)",
+  "erhoben": "2026-12-22",
+  "gem": "Zürich",
+  "kreis": "Kreis 4"
+ },
+ {
+  "id": "zh-birch",
+  "region": "zh",
+  "name": "Ersatzneubau Birch Seebach Nord",
+  "bauherr": "Baugenossenschaft Linth-Escher",
+  "architekt": null,
+  "wohnungen": 291,
+  "art": "Miete (gemeinnützig)",
+  "status": "in_bau",
+  "fertig": "2028 (geplant)",
+  "hinweis": "Grundsteinlegung Januar 2026 laut Quelle.",
+  "quellen": [
+   {
+    "t": "wohnmaulwurf.ch – Genossenschaftswohnungen Zürich",
+    "u": "https://wohnmaulwurf.ch/orte/8046-zuerich"
+   }
+  ],
+  "lon": 8.53915,
+  "lat": 47.42358,
+  "lageUngefaehr": true,
+  "lageText": "Birchstrasse, 8052 (Strassenmitte, geocodiert)",
+  "erhoben": "2026-12-22",
+  "gem": "Zürich",
+  "kreis": "Kreis 11"
+ },
+ {
+  "id": "zh-morning",
+  "region": "zh",
+  "name": "Morning (Wollishofen)",
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 18,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "fertig": "offen",
+  "preisVon": 1270000,
+  "preisBis": 2750000,
+  "hinweis": "Genaue Adresse nicht recherchiert – Punkt nur ungefähr im Quartier.",
+  "quellen": [
+   {
+    "t": "novanest.ch – Neubauprojekte in Zürich",
+    "u": "https://novanest.ch/de/projets-neufs/canton/zurich/zurich"
+   }
+  ],
+  "lon": 8.53032,
+  "lat": 47.3308,
+  "lageUngefaehr": true,
+  "lageText": "Albisstrasse, 8038 (Strassenmitte, geocodiert)",
+  "erhoben": "2026-12-22",
+  "gem": "Zürich",
+  "kreis": "Kreis 2"
+ },
+ {
+  "id": "lu-industrie",
+  "region": "lu",
+  "name": "Areal Industriestrasse",
+  "bauherr": "Kooperation Industriestrasse Luzern (5 Genossenschaften, u. a. abl)",
+  "architekt": null,
+  "wohnungen": 160,
+  "art": "Miete (gemeinnützig)",
+  "status": "in_bau",
+  "fertig": "Sommer 2026 – Frühling 2027",
+  "hinweis": "Bis zu 160 Wohnungen, davon 51 der abl. Bezugstermine lt. Stadt-Präsentation, nicht eindeutig je Bau.",
+  "quellen": [
+   {
+    "t": "immobilienbusiness.ch – Ja zum abl-Projekt mit 51 Wohnungen",
+    "u": "https://www.immobilienbusiness.ch/en/?p=42194"
+   },
+   {
+    "t": "Stadt Luzern – Dokument",
+    "u": "https://www.stadtluzern.ch/_doc/6870286"
+   }
+  ],
+  "lon": 8.31151,
+  "lat": 47.0414,
+  "lageUngefaehr": true,
+  "lageText": "Industriestrasse, 6005 (Strassenmitte, geocodiert)",
+  "erhoben": "2026-12-22",
+  "gem": "Luzern"
+ },
+ {
+  "id": "lu-ewl",
+  "region": "lu",
+  "name": "Areal ewl / Geissensteinring",
+  "bauherr": "Stadt Luzern, ewl, abl",
+  "architekt": null,
+  "wohnungen": null,
+  "art": "Miete / gemischt",
+  "status": "in_bau",
+  "fertig": "Bauzeit 2026–2029",
+  "hinweis": "Bauetappe Industriestrasse/Geissensteinring lt. Stadt-Präsentation.",
+  "quellen": [
+   {
+    "t": "Stadt Luzern – Dokument",
+    "u": "https://www.stadtluzern.ch/_doc/6870286"
+   }
+  ],
+  "lon": 8.3134,
+  "lat": 47.0413,
+  "lageUngefaehr": true,
+  "lageText": "Geissensteinring, 6005 (Strassenmitte, geocodiert)",
+  "erhoben": "2026-12-22",
+  "gem": "Luzern"
+ },
+ {
+  "id": "lu-gruenmatt",
+  "region": "lu",
+  "name": "Überbauung Grünmatt, 3. Etappe",
+  "bauherr": "Schmid Gruppe",
+  "architekt": null,
+  "wohnungen": null,
+  "art": "offen",
+  "status": "geplant",
+  "fertig": "offen",
+  "hinweis": "Nur in der Projektliste des Entwicklers erwähnt, Status und Termin offen.",
+  "quellen": [
+   {
+    "t": "schmid.lu – Projekte Neubau",
+    "u": "https://www.schmid.lu/projekte/neubau"
+   }
+  ],
+  "lon": 8.31317,
+  "lat": 47.08372,
+  "lageUngefaehr": true,
+  "lageText": "Grünmatt, 6032 (Strassenmitte, geocodiert)",
+  "erhoben": "2026-12-22",
+  "gem": "Emmen"
+ },
+ {
+  "id": "lu-vista",
+  "region": "lu",
+  "name": "Vista Ebikon",
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": null,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "fertig": "offen",
+  "hinweis": "Auf Neubauportal gelistet. Genaue Lage nicht recherchiert – Punkt nur ungefähr in Ebikon.",
+  "quellen": [
+   {
+    "t": "neubauprojekte.ch – Luzern",
+    "u": "https://www.neubauprojekte.ch/kaufen/?states=Luzern"
+   }
+  ],
+  "lon": 8.34247,
+  "lat": 47.0824,
+  "lageUngefaehr": true,
+  "lageText": "Zentralstrasse, 6030 (Strassenmitte, geocodiert)",
+  "erhoben": "2026-12-22",
+  "gem": "Ebikon"
+ }
+]
