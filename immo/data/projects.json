@@ -1,29 +1,54 @@
 [
  {
-  "id": "zh-koch",
+  "id": "zh-koch-abz",
   "region": "zh",
-  "name": "Koch-Areal",
-  "bauherr": "ABZ, Kraftwerk1, Stadt Zürich (Baurecht)",
+  "name": "Koch-Quartier, ABZ",
+  "bauherr": "Allgemeine Baugenossenschaft Zürich (ABZ)",
   "architekt": null,
-  "wohnungen": null,
+  "wohnungen": 204,
+  "zusaetzlich": null,
   "art": "Miete (gemeinnützig)",
   "status": "in_bau",
-  "fertig": "2026–2027",
-  "hinweis": "Bezugstermine je Quelle verschieden: Zeilenbau Sommer/Herbst 2026 bzw. ab März 2027, Hochhaus Anfang bzw. Juni 2027.",
+  "jahr": 2027,
+  "fertig": "März 2027 (Zeilenbau), Juni 2027 (Hochhaus)",
+  "hinweis": "40 Wohnungen im Zeilenbau, 164 im Hochhaus. Ein Portal nennt frühere Termine.",
   "quellen": [
    {
-    "t": "genossenschaftsscout.ch – Genossenschafts-Neubauten Zürich 2026",
-    "u": "https://www.genossenschaftsscout.ch/blog/genossenschafts-neubauten-zurich-2026"
-   },
-   {
-    "t": "wohnify.ch – Neubauprojekte",
-    "u": "https://wohnify.ch/neubauprojekte"
+    "t": "ABZ, Siedlung Koch",
+    "u": "https://www.abz.ch/bauten/bauprojekte/angebot-der-abz-im-koch-quartier/"
    }
   ],
-  "lon": 8.47642,
-  "lat": 47.38535,
-  "lageUngefaehr": true,
-  "lageText": "Rautistrasse, 8048 (Strassenmitte, geocodiert)",
+  "lon": 8.493779,
+  "lat": 47.381038,
+  "lageUngefaehr": false,
+  "lageText": "Baustelle Kochquartier (OpenStreetMap)",
+  "erhoben": "2026-12-22",
+  "gem": "Zürich",
+  "kreis": "Kreis 9"
+ },
+ {
+  "id": "zh-koch-kw1",
+  "region": "zh",
+  "name": "Koch-Quartier, Kraftwerk1",
+  "bauherr": "Kraftwerk1",
+  "architekt": null,
+  "wohnungen": 123,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "kurz_vor",
+  "jahr": 2027,
+  "fertig": "gestaffelt Ende Oktober 2026 bis Februar 2027",
+  "hinweis": "104 konventionelle Wohnungen, insgesamt 123. Vermietung laut Kraftwerk1 abgeschlossen.",
+  "quellen": [
+   {
+    "t": "Kraftwerk1, Siedlung Koch",
+    "u": "https://kraftwerk1.ch/siedlungen/koch"
+   }
+  ],
+  "lon": 8.494965,
+  "lat": 47.381038,
+  "lageUngefaehr": false,
+  "lageText": "Baustelle Kochquartier (OpenStreetMap)",
   "erhoben": "2026-12-22",
   "gem": "Zürich",
   "kreis": "Kreis 9"
@@ -35,20 +60,23 @@
   "bauherr": "Baugenossenschaft Luegisland",
   "architekt": null,
   "wohnungen": null,
+  "zusaetzlich": null,
   "art": "Miete (gemeinnützig)",
   "status": "kurz_vor",
+  "jahr": 2026,
   "fertig": "Herbst/Winter 2026",
-  "hinweis": "Bewerbung direkt über die Genossenschaft.",
+  "hinweis": "Nur eine Quelle, durch eine zweite Suche nicht bestätigt.",
   "quellen": [
    {
-    "t": "genossenschaftsscout.ch – Neubauten Zürich",
+    "t": "genossenschaftsscout.ch, Neubauten Zürich",
     "u": "https://www.genossenschaftsscout.ch/neubauten-zuerich"
    }
   ],
+  "unsicher": true,
   "lon": 8.55458,
   "lat": 47.41987,
   "lageUngefaehr": true,
-  "lageText": "Schärenmoosstrasse, 8052 (Strassenmitte, geocodiert)",
+  "lageText": "Mitte der Strasse Schärenmoosstrasse, 8052",
   "erhoben": "2026-12-22",
   "gem": "Zürich",
   "kreis": "Kreis 11"
@@ -56,24 +84,30 @@
  {
   "id": "zh-afaltra",
   "region": "zh",
-  "name": "Siedlung Afaltra",
+  "name": "Siedlung Afaltra, 3. Etappe",
   "bauherr": "Baugenossenschaft Waidmatt",
   "architekt": null,
-  "wohnungen": 204,
+  "wohnungen": null,
+  "zusaetzlich": null,
   "art": "Miete (gemeinnützig)",
   "status": "kurz_vor",
-  "fertig": "voraussichtlich Ende 2026",
-  "hinweis": "Genaue Lage in Affoltern nicht bestätigt – Punkt nur ungefähr.",
+  "jahr": 2026,
+  "fertig": "3. Etappe 2026",
+  "hinweis": "Ganze Siedlung in drei Etappen: 276 bis 278 Wohnungen statt bisher 157. Zahl der 3. Etappe nicht gefunden.",
   "quellen": [
    {
-    "t": "wohnmaulwurf.ch – Genossenschaftswohnungen 8046 Zürich",
-    "u": "https://wohnmaulwurf.ch/orte/8046-zuerich"
+    "t": "Baugenossenschaft Waidmatt",
+    "u": "https://www.waidmatt.ch/siko-afaltra"
+   },
+   {
+    "t": "DBZ, Wohnsiedlungen Waidmatt",
+    "u": "https://www.dbz.de/artikel/wohnsiedlungen-baugenossenschaft-waidmatt-4064305.html"
    }
   ],
-  "lon": 8.50981,
-  "lat": 47.41702,
-  "lageUngefaehr": true,
-  "lageText": "Wehntalerstrasse, 8046 (Strassenmitte, geocodiert)",
+  "lon": 8.510497,
+  "lat": 47.417654,
+  "lageUngefaehr": false,
+  "lageText": "Baustelle Etappe 3 (OpenStreetMap)",
   "erhoben": "2026-12-22",
   "gem": "Zürich",
   "kreis": "Kreis 11"
@@ -81,24 +115,26 @@
  {
   "id": "zh-hardau",
   "region": "zh",
-  "name": "Wohnsiedlung Hardau I (Erneuerung)",
-  "bauherr": "Stadt Zürich, Liegenschaften",
+  "name": "Wohnsiedlung Hardau I",
+  "bauherr": "Stadt Zürich",
   "architekt": null,
   "wohnungen": 122,
+  "zusaetzlich": 42,
   "art": "Miete (städtisch)",
-  "status": "in_bau",
-  "fertig": "offen",
-  "hinweis": "Quelle nennt 122 Wohnungen; Fertigstellungsdatum nicht angegeben.",
+  "status": "kurz_vor",
+  "jahr": 2026,
+  "fertig": "etappenweise ab Ende Mai 2026",
+  "hinweis": "Ersetzt 80 Wohnungen. Bauzeit 2022 bis 2026. Laut Stadt alle Wohnungen vermietet.",
   "quellen": [
    {
-    "t": "Tsüri.ch – Diese Bauprojekte plant die Stadt Zürich",
-    "u": "https://tsri.ch/a/wohnraum-schulen-wachen-diese-bauprojekte-plant-die-stadt-zuerich"
+    "t": "Stadt Zürich, Ersatzneubau Hardau I",
+    "u": "https://www.stadt-zuerich.ch/de/planen-und-bauen/projekte-und-ausschreibungen/hochbauvorhaben/planung-ausfuehrung/wohnsiedlung-hardau-1.html"
    }
   ],
   "lon": 8.51121,
   "lat": 47.38132,
   "lageUngefaehr": true,
-  "lageText": "Bullingerstrasse, 8004 (Strassenmitte, geocodiert)",
+  "lageText": "Mitte der Strasse Bullingerstrasse, 8004",
   "erhoben": "2026-12-22",
   "gem": "Zürich",
   "kreis": "Kreis 4"
@@ -106,24 +142,115 @@
  {
   "id": "zh-birch",
   "region": "zh",
-  "name": "Ersatzneubau Birch Seebach Nord",
+  "name": "Birch Seebach Nord",
   "bauherr": "Baugenossenschaft Linth-Escher",
   "architekt": null,
-  "wohnungen": 291,
+  "wohnungen": 121,
+  "zusaetzlich": null,
   "art": "Miete (gemeinnützig)",
   "status": "in_bau",
-  "fertig": "2028 (geplant)",
-  "hinweis": "Grundsteinlegung Januar 2026 laut Quelle.",
+  "jahr": 2027,
+  "fertig": "voraussichtlich Anfang 2027",
+  "hinweis": "Zweite Etappe. Das ganze Projekt umfasst 291 Wohnungen, die Etappe Süd (170) ist seit 2024 bezogen.",
   "quellen": [
    {
-    "t": "wohnmaulwurf.ch – Genossenschaftswohnungen Zürich",
-    "u": "https://wohnmaulwurf.ch/orte/8046-zuerich"
+    "t": "birch-seebach.ch, Projekt",
+    "u": "https://www.birch-seebach.ch/wohnen/projekt"
+   },
+   {
+    "t": "BG Linth-Escher, Geschichte",
+    "u": "https://www.linthescher.ch/ueber-uns/geschichte"
    }
   ],
   "lon": 8.53915,
   "lat": 47.42358,
   "lageUngefaehr": true,
-  "lageText": "Birchstrasse, 8052 (Strassenmitte, geocodiert)",
+  "lageText": "Mitte der Strasse Birchstrasse, 8052",
+  "erhoben": "2026-12-22",
+  "gem": "Zürich",
+  "kreis": "Kreis 11"
+ },
+ {
+  "id": "zh-salzweg",
+  "region": "zh",
+  "name": "Wohnsiedlung Salzweg",
+  "bauherr": "Stadt Zürich",
+  "architekt": null,
+  "wohnungen": 230,
+  "zusaetzlich": 100,
+  "art": "Miete (städtisch)",
+  "status": "in_bau",
+  "jahr": 2028,
+  "fertig": "Ende 2028",
+  "hinweis": "Ersetzt rund 130 Wohnungen.",
+  "quellen": [
+   {
+    "t": "Stadt Zürich, Wohnsiedlung Salzweg",
+    "u": "https://www.stadt-zuerich.ch/de/planen-und-bauen/projekte-und-ausschreibungen/hochbauvorhaben/planung-ausfuehrung/wohnsiedlung-salzweg.html"
+   },
+   {
+    "t": "swissinfo, Abstimmung",
+    "u": "https://www.swissinfo.ch/ger/z%C3%BCrcherinnen-und-z%C3%BCrcher-stimmen-neubau-der-salzweg-siedlung-zu/89340388"
+   }
+  ],
+  "lon": 8.472289,
+  "lat": 47.386751,
+  "lageUngefaehr": false,
+  "lageText": "Baustelle Salzweg (OpenStreetMap)",
+  "erhoben": "2026-12-22",
+  "gem": "Zürich",
+  "kreis": "Kreis 9"
+ },
+ {
+  "id": "zh-thurgauer-cd",
+  "region": "zh",
+  "name": "Thurgauerstrasse, Teilgebiete C und D",
+  "bauherr": "Baurechtsnehmer der Stadt Zürich",
+  "architekt": null,
+  "wohnungen": 287,
+  "zusaetzlich": 287,
+  "art": "Miete (gemeinnützig)",
+  "status": "geplant",
+  "jahr": 2032,
+  "fertig": "frühestens ab 2032",
+  "hinweis": "Siegerprojekte gekürt. Teilgebiet D 159, Teilgebiet C rund 128 Wohnungen. Ältere Angabe: ab 2031.",
+  "quellen": [
+   {
+    "t": "Tages-Anzeiger, 287 neue Wohnungen",
+    "u": "https://www.tagesanzeiger.ch/zuerich-seebach-287-neue-wohnungen-an-der-thurgauerstrasse-519717770640"
+   }
+  ],
+  "lon": 8.55166,
+  "lat": 47.41385,
+  "lageUngefaehr": true,
+  "lageText": "Mitte der Strasse Thurgauerstrasse, 8050",
+  "erhoben": "2026-12-22",
+  "gem": "Zürich",
+  "kreis": "Kreis 11"
+ },
+ {
+  "id": "zh-thurgauer-saw",
+  "region": "zh",
+  "name": "Thurgauerstrasse, Alterswohnungen SAW",
+  "bauherr": "Stiftung Alterswohnungen der Stadt Zürich (SAW)",
+  "architekt": null,
+  "wohnungen": 130,
+  "zusaetzlich": 130,
+  "art": "Miete (Alterswohnungen)",
+  "status": "geplant",
+  "jahr": 2032,
+  "fertig": "2032 laut Publikation der Stadt",
+  "hinweis": "Rund 130 Wohnungen.",
+  "quellen": [
+   {
+    "t": "Stadt Zürich, Bericht Grundsatzartikel",
+    "u": "https://www.stadt-zuerich.ch/content/dam/web/de/aktuell/publikationen/2024/umsetzung-wohnpolitischer-grundsatzartikel-bericht-2020-2023.pdf"
+   }
+  ],
+  "lon": 8.554032,
+  "lat": 47.41385,
+  "lageUngefaehr": true,
+  "lageText": "Mitte der Strasse Thurgauerstrasse, 8050",
   "erhoben": "2026-12-22",
   "gem": "Zürich",
   "kreis": "Kreis 11"
@@ -135,22 +262,25 @@
   "bauherr": null,
   "architekt": null,
   "wohnungen": 18,
+  "zusaetzlich": null,
   "art": "Eigentum",
   "status": "verkauf",
+  "jahr": null,
   "fertig": "offen",
-  "preisVon": 1270000,
-  "preisBis": 2750000,
-  "hinweis": "Genaue Adresse nicht recherchiert – Punkt nur ungefähr im Quartier.",
+  "hinweis": "Adresse nicht gefunden, der Punkt steht nur ungefähr im Quartier. Nur eine Quelle.",
   "quellen": [
    {
-    "t": "novanest.ch – Neubauprojekte in Zürich",
+    "t": "novanest.ch, Neubauprojekte Zürich",
     "u": "https://novanest.ch/de/projets-neufs/canton/zurich/zurich"
    }
   ],
+  "unsicher": true,
+  "preisVon": 1270000,
+  "preisBis": 2750000,
   "lon": 8.53032,
   "lat": 47.3308,
   "lageUngefaehr": true,
-  "lageText": "Albisstrasse, 8038 (Strassenmitte, geocodiert)",
+  "lageText": "Mitte der Strasse Albisstrasse, 8038",
   "erhoben": "2026-12-22",
   "gem": "Zürich",
   "kreis": "Kreis 2"
@@ -159,75 +289,111 @@
   "id": "lu-industrie",
   "region": "lu",
   "name": "Areal Industriestrasse",
-  "bauherr": "Kooperation Industriestrasse Luzern (5 Genossenschaften, u. a. abl)",
+  "bauherr": "Kooperation Industriestrasse (fünf Genossenschaften)",
   "architekt": null,
-  "wohnungen": 160,
+  "wohnungen": 151,
+  "zusaetzlich": null,
   "art": "Miete (gemeinnützig)",
   "status": "in_bau",
-  "fertig": "Sommer 2026 – Frühling 2027",
-  "hinweis": "Bis zu 160 Wohnungen, davon 51 der abl. Bezugstermine lt. Stadt-Präsentation, nicht eindeutig je Bau.",
+  "jahr": 2027,
+  "fertig": "August 2026 bis Sommer 2027, je nach Haus",
+  "hinweis": "Dazu rund 3000 m² Gewerbe. 51 Wohnungen gehören der abl, Bezug Frühjahr 2027.",
   "quellen": [
    {
-    "t": "immobilienbusiness.ch – Ja zum abl-Projekt mit 51 Wohnungen",
-    "u": "https://www.immobilienbusiness.ch/en/?p=42194"
+    "t": "abl, Industriestrasse",
+    "u": "https://www.abl.ch/projekte/industriestrasse"
    },
    {
-    "t": "Stadt Luzern – Dokument",
-    "u": "https://www.stadtluzern.ch/_doc/6870286"
+    "t": "industriestrasse-luzern.ch",
+    "u": "https://industriestrasse-luzern.ch/industriestrasse"
    }
   ],
-  "lon": 8.31151,
-  "lat": 47.0414,
-  "lageUngefaehr": true,
-  "lageText": "Industriestrasse, 6005 (Strassenmitte, geocodiert)",
+  "lon": 8.312184,
+  "lat": 47.041115,
+  "lageUngefaehr": false,
+  "lageText": "Baufeld Industriestrasse (OpenStreetMap)",
   "erhoben": "2026-12-22",
   "gem": "Luzern"
  },
  {
   "id": "lu-ewl",
   "region": "lu",
-  "name": "Areal ewl / Geissensteinring",
-  "bauherr": "Stadt Luzern, ewl, abl",
+  "name": "ewl-Areal",
+  "bauherr": "ewl Areal AG (Stadt Luzern, ewl, abl)",
   "architekt": null,
-  "wohnungen": null,
-  "art": "Miete / gemischt",
-  "status": "in_bau",
-  "fertig": "Bauzeit 2026–2029",
-  "hinweis": "Bauetappe Industriestrasse/Geissensteinring lt. Stadt-Präsentation.",
+  "wohnungen": 149,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "baugesuch",
+  "jahr": 2029,
+  "fertig": "1. Etappe um 2029, 2. Etappe um 2032",
+  "hinweis": "92 Wohnungen der abl und 57 altersgerechte Wohnungen. Eine andere abl-Seite nennt 85. Baustart war für Mitte 2026 angekündigt, eine Bestätigung habe ich nicht gefunden.",
   "quellen": [
    {
-    "t": "Stadt Luzern – Dokument",
-    "u": "https://www.stadtluzern.ch/_doc/6870286"
+    "t": "ewl-areal.ch, Fragen und Antworten",
+    "u": "https://ewl-areal.ch/die-10-wichtigsten-fragen-und-antworten-zum-ewl-areal/"
+   },
+   {
+    "t": "zentralplus, Pläne liegen auf",
+    "u": "https://www.zentralplus.ch/wohnen-bauen/plaene-fuer-luzerns-maechtiges-neues-ewl-areal-liegen-auf-2819504/"
    }
   ],
   "lon": 8.3134,
   "lat": 47.0413,
   "lageUngefaehr": true,
-  "lageText": "Geissensteinring, 6005 (Strassenmitte, geocodiert)",
+  "lageText": "Mitte der Strasse Geissensteinring, 6005",
   "erhoben": "2026-12-22",
   "gem": "Luzern"
  },
  {
-  "id": "lu-gruenmatt",
+  "id": "lu-emmenbaum",
   "region": "lu",
-  "name": "Überbauung Grünmatt, 3. Etappe",
-  "bauherr": "Schmid Gruppe",
+  "name": "Emmenbaum-Areal",
+  "bauherr": null,
   "architekt": null,
-  "wohnungen": null,
+  "wohnungen": 80,
+  "zusaetzlich": 80,
   "art": "offen",
-  "status": "geplant",
-  "fertig": "offen",
-  "hinweis": "Nur in der Projektliste des Entwicklers erwähnt, Status und Termin offen.",
+  "status": "in_bau",
+  "jahr": 2030,
+  "fertig": "bis 2030",
+  "hinweis": "Baustart 1. Oktober 2026. Dazu Hotel und Gewerbe.",
   "quellen": [
    {
-    "t": "schmid.lu – Projekte Neubau",
-    "u": "https://www.schmid.lu/projekte/neubau"
+    "t": "nau.ch, Emmenbaum-Areal",
+    "u": "https://www.nau.ch/ort/emmen/emmenbrucke-lu-mikrostadt-beim-bahnhof-baustart-fur-90-millionen-projekt-67182501"
    }
   ],
-  "lon": 8.31317,
-  "lat": 47.08372,
+  "lon": 8.280709,
+  "lat": 47.071303,
+  "lageUngefaehr": false,
+  "lageText": "Baustelle Emmenbaum-Areal (OpenStreetMap)",
+  "erhoben": "2026-12-22",
+  "gem": "Emmen"
+ },
+ {
+  "id": "lu-sonne",
+  "region": "lu",
+  "name": "Areal Sonne, Baubereiche A bis D",
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 201,
+  "zusaetzlich": null,
+  "art": "offen",
+  "status": "baugesuch",
+  "jahr": null,
+  "fertig": "offen, Baustart frühestens Ende 2026",
+  "hinweis": "Ganzes Areal rund 275 Wohnungen. Baueingabe 2025, Bewilligung 2026 erwartet.",
+  "quellen": [
+   {
+    "t": "sonne-emmen.ch",
+    "u": "https://www.sonne-emmen.ch/"
+   }
+  ],
+  "lon": 8.27687,
+  "lat": 47.08019,
   "lageUngefaehr": true,
-  "lageText": "Grünmatt, 6032 (Strassenmitte, geocodiert)",
+  "lageText": "Mitte der Strasse Gersagstrasse, 6020",
   "erhoben": "2026-12-22",
   "gem": "Emmen"
  },
@@ -237,22 +403,51 @@
   "name": "Vista Ebikon",
   "bauherr": null,
   "architekt": null,
-  "wohnungen": null,
+  "wohnungen": 6,
+  "zusaetzlich": null,
   "art": "Eigentum",
-  "status": "verkauf",
-  "fertig": "offen",
-  "hinweis": "Auf Neubauportal gelistet. Genaue Lage nicht recherchiert – Punkt nur ungefähr in Ebikon.",
+  "status": "bewilligt",
+  "jahr": 2028,
+  "fertig": "Übergabe Mai 2028",
+  "hinweis": "Mühleweg 30 und 32. Baustart war für November 2026 angekündigt.",
   "quellen": [
    {
-    "t": "neubauprojekte.ch – Luzern",
-    "u": "https://www.neubauprojekte.ch/kaufen/?states=Luzern"
+    "t": "intellimmo.ch, Vista Ebikon",
+    "u": "https://www.intellimmo.ch/immobilien/1788762de-vista-ebikon-neubau-eigentumswohnungen-an-attraktiver-lage/"
    }
   ],
-  "lon": 8.34247,
-  "lat": 47.0824,
-  "lageUngefaehr": true,
-  "lageText": "Zentralstrasse, 6030 (Strassenmitte, geocodiert)",
+  "lon": 8.33882,
+  "lat": 47.07446,
+  "lageUngefaehr": false,
+  "lageText": "Mühleweg 30, 6030",
   "erhoben": "2026-12-22",
   "gem": "Ebikon"
+ },
+ {
+  "id": "lu-gruenmatt",
+  "region": "lu",
+  "name": "Überbauung Grünmatt, 3. Etappe",
+  "bauherr": "Schmid Gruppe",
+  "architekt": null,
+  "wohnungen": null,
+  "zusaetzlich": null,
+  "art": "offen",
+  "status": "geplant",
+  "jahr": null,
+  "fertig": "offen",
+  "hinweis": "Nur in der Projektliste des Entwicklers erwähnt.",
+  "quellen": [
+   {
+    "t": "schmid.lu, Projekte Neubau",
+    "u": "https://www.schmid.lu/projekte/neubau"
+   }
+  ],
+  "unsicher": true,
+  "lon": 8.31317,
+  "lat": 47.08372,
+  "lageUngefaehr": true,
+  "lageText": "Mitte der Strasse Grünmatt, 6032",
+  "erhoben": "2026-12-22",
+  "gem": "Emmen"
  }
 ]

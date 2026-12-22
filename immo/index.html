@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
+html,body{overflow:clip}
 :root{color-scheme:light dark;
 --bg:light-dark(#fbfbf2,#0d1c24);--panel:light-dark(#ffffff,#12262f);--ink:light-dark(#13242e,#e4eef1);--mute:light-dark(#566770,#95aab3);
 --line:light-dark(#d9ddd2,#24404b);--sea:light-dark(#bfe3ee,#123a4a);--brown:light-dark(#a8551b,#e0955a);--acc:light-dark(#d6127e,#ff5bb0);
@@ -70,7 +71,20 @@ input[type=number],input[type=text],select,textarea{width:100%;min-height:38px;b
 #map{position:absolute;inset:0;background:var(--bg)}
 #load{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:var(--panel);padding:16px 20px;border-radius:10px;box-shadow:0 6px 24px #0003;z-index:5;min-width:260px;text-align:center}
 #load progress{width:100%}
-#legend{position:absolute;left:10px;bottom:28px;background:color-mix(in srgb,var(--panel) 92%,transparent);border-radius:8px;padding:8px 10px;font-size:12px;z-index:3;max-width:250px;box-shadow:0 2px 10px #0002}
+#legbox{position:absolute;left:10px;bottom:28px;z-index:3;max-width:250px;display:grid;gap:6px}
+#legend,#heatleg{background:color-mix(in srgb,var(--panel) 94%,transparent);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 2px 10px #0002}
+#heatleg[hidden]{display:none}#heatleg small{color:var(--mute);display:block;line-height:1.35}
+.hl{display:grid;gap:1px;margin:4px 0}.hl span{display:flex;align-items:center;gap:7px}.hl i{width:22px;height:13px;display:block}
+.heatsel{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}.heatsel button{flex:1;border:0;background:var(--bg);min-height:40px;padding:4px 6px;font-size:14px}.heatsel button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+details summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:40px}
+.wgrid{display:grid;grid-template-columns:auto 1fr 1.5em;gap:4px 10px;align-items:center;margin-bottom:8px}.wgrid label{margin:0}.wgrid input{accent-color:var(--acc);width:100%;min-height:32px}
+.cmpt td:first-child{width:62%}
+:root{--s1:#257de0;--s2:#f47230}@media(prefers-color-scheme:dark){:root:where(:not([data-theme=light])){--s1:#338ced;--s2:#e76624}}:root[data-theme=dark]{--s1:#338ced;--s2:#e76624}
+.s1{background:var(--s1)}.s2{background:var(--s2)}
+.bars.wide .bar{grid-template-columns:minmax(0,12em) 1fr auto}
+.lgd{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}.lgd i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.ybars{display:flex;gap:6px;align-items:flex-end;margin-top:10px;min-height:195px;border-bottom:0}.ycol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;font-size:12px;font-variant-numeric:tabular-nums}.ycol em{font-style:normal;font-weight:700}.ycol>span{border-top:1px solid var(--line);width:100%;text-align:center;padding-top:3px;color:var(--mute)}
+.yst{width:min(100%,34px);display:flex;flex-direction:column;gap:2px}.yst i{display:block;min-height:2px}.yst i:first-child{border-radius:4px 4px 0 0}
 #legend div{display:flex;align-items:center;gap:6px}
 #legend i{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #fff}
 #modebar{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:4;background:var(--acc);color:#fff;border-radius:8px;padding:8px 12px;display:none;font-weight:700;box-shadow:0 4px 14px #0003}
@@ -121,7 +135,7 @@ tr.clk{cursor:pointer}tr.clk:hover{background:var(--soft)}
 .score{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:50%;font-weight:800;font-size:20px;color:#fff;background:var(--brown)}
 
 #views>div{display:none}
-#dash,#comp,#data{position:absolute;inset:0;overflow:auto;background:var(--bg);z-index:7;padding:18px 20px 60px}
+#dash,#pipe,#comp,#data{position:absolute;inset:0;overflow:auto;background:var(--bg);z-index:7;padding:18px 20px 60px}
 .wrap{max-width:1240px;margin:0 auto}
 .wrap h2{font-size:clamp(26px,3.4vw,40px);font-weight:800;margin:4px 0 14px;max-width:30ch}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin-bottom:16px}
@@ -152,8 +166,8 @@ svg text{fill:var(--mute);font-size:11px}
  #mobbar{display:flex;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:4;gap:6px}
  #mobbar .btn{box-shadow:0 4px 14px #0004}
  #detail{top:auto;height:72%;width:100%;border-radius:14px 14px 0 0;transform:translateY(105%)}
- #legend{display:none}
- #dash,#comp,#data{padding:12px 12px 60px}
+ #legend{display:none}#legbox{bottom:74px;max-width:min(230px,60vw)}
+ #dash,#pipe,#comp,#data{padding:12px 12px 60px}
 }
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -172,6 +186,7 @@ svg text{fill:var(--mute);font-size:11px}
   <nav class="views" aria-label="Ansicht">
     <a href="#karte" data-v="karte">Karte</a>
     <a href="#dashboard" data-v="dashboard">Dashboard</a>
+    <a href="#pipeline" data-v="pipeline">Neubau</a>
     <a href="#vergleich" data-v="vergleich">Vergleich <span class="badge" id="cmpn">0</span></a>
     <a href="#daten" data-v="daten">Daten</a>
   </nav>
@@ -194,6 +209,7 @@ svg text{fill:var(--mute);font-size:11px}
         <div class="row" style="margin-top:8px">
           <button class="btn ghost sm" id="b_box">Bereich wählen</button>
           <button class="btn ghost sm" id="b_rad">Radius setzen</button>
+          <button class="btn ghost sm" id="b_poly">Fläche zeichnen</button>
         </div>
         <div id="geoinfo" class="hint"></div>
         <label for="f_radius">Radius (m)</label><input id="f_radius" type="number" min="100" step="100" value="1000">
@@ -242,6 +258,11 @@ svg text{fill:var(--mute);font-size:11px}
       <div class="row"><button class="btn ghost" id="b_reset">Filter zurücksetzen</button></div>
     </div>
     <div class="pane" id="pl" hidden>
+      <fieldset id="heatbar"><legend>Preis-Heatmap</legend>
+        <div class="heatsel" role="group" aria-label="Preis-Heatmap"><button data-heat="aus" aria-pressed="true">Aus</button><button data-heat="gebiet" aria-pressed="false">Kreis / Gemeinde</button><button data-heat="raster" aria-pressed="false">Raster</button></div>
+        <label class="chip" style="margin-top:8px"><input type="checkbox" id="heatadj" checked> Auf gleiche Wohnung umrechnen</label>
+        <p class="hint">Umgerechnet zeigt die Karte nur den Einfluss der Lage. Ohne Umrechnung wirken teure Neubauten wie eine teure Lage.</p>
+      </fieldset>
       <fieldset><legend>Immobilien</legend><div class="chips" id="l_imm"></div></fieldset>
       <fieldset><legend>Infrastruktur</legend><div class="chips" id="l_poi"></div></fieldset>
       <fieldset><legend>Grundkarte</legend><div class="chips" id="l_base"></div></fieldset>
@@ -253,11 +274,12 @@ svg text{fill:var(--mute);font-size:11px}
   <div id="mapwrap">
     <div id="map" aria-label="Karte"></div>
     <div id="load"><b id="loadt">Karte wird geladen …</b><br><progress id="loadp" max="1" value="0"></progress><div class="hint" id="loadh"></div></div>
-    <div id="modebar"><span id="modet"></span><button id="modex">Abbrechen</button></div>
-    <div id="legend"></div>
+    <div id="modebar"><span id="modet"></span><button id="modeok" hidden>Fertig</button><button id="modex">Abbrechen</button></div>
+    <div id="legbox"><div id="heatleg" hidden></div><div id="legend"></div></div>
     <div id="mobbar"><button class="btn" id="b_side">Filter &amp; Ebenen</button></div>
     <div id="detail" aria-live="polite"><div class="hd"><h2 id="dtitle"></h2><div id="dsub" class="hint"></div><button class="x" id="dclose" aria-label="Schliessen">×</button></div><div class="bd" id="dbody"></div></div>
     <div id="dash" hidden><div class="wrap" id="dashc"></div></div>
+    <div id="pipe" hidden><div class="wrap" id="pipec"></div></div>
     <div id="comp" hidden><div class="wrap" id="compc"></div></div>
     <div id="data" hidden><div class="wrap" id="datac"></div></div>
   </div>

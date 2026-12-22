@@ -1,0 +1,152 @@
+[
+ {
+  "id": "tram-affoltern",
+  "region": "zh",
+  "name": "Tram Affoltern",
+  "art": "Tramlinie",
+  "stand": "beschlossen",
+  "jahr": 2031,
+  "text": "Stadt Zürich stimmte am 14. Juni 2026 mit 68 % zu. Baustart ab 2028. Kantonaler Kredit und Baubewilligung stehen laut Stadt noch aus. Punkte: heutige Haltestellen entlang der Strecke, ungefähr.",
+  "radius": 600,
+  "quellen": [
+   {
+    "t": "nau.ch, Ja zum Tram Affoltern",
+    "u": "https://www.nau.ch/politik/regional/tram-affoltern-durfte-an-der-urne-angenommen-werden-67138767"
+   },
+   {
+    "t": "VBZ, Tram Affoltern",
+    "u": "https://www.stadt-zuerich.ch/vbz/de/mobilitaet-im-wandel/netzentwicklung/tram-affoltern.html"
+   }
+  ],
+  "pts": [
+   [
+    8.52542,
+    47.41159
+   ],
+   [
+    8.51926,
+    47.41417
+   ],
+   [
+    8.51118,
+    47.42398
+   ],
+   [
+    8.49679,
+    47.42368
+   ]
+  ]
+ },
+ {
+  "id": "glattalbahn",
+  "region": "zh",
+  "name": "Glattalbahn bis Kloten Industrie",
+  "art": "Stadtbahn",
+  "stand": "beschlossen",
+  "jahr": 2033,
+  "text": "Kantonsrat genehmigte den Kredit am 15. Juni 2026. Baustart 2027 oder 2028, Betrieb frühestens Ende 2033. 73 Einsprachen gingen ein. Genaue Haltestellen nicht geprüft, der Punkt steht beim Bahnhof Kloten.",
+  "radius": 600,
+  "quellen": [
+   {
+    "t": "glattalbahn.ch, Termine",
+    "u": "https://glattalbahn.ch/termine-bauablauf/"
+   },
+   {
+    "t": "glattalbahn.ch, Fragen",
+    "u": "https://glattalbahn.ch/haeufige-fragen/"
+   }
+  ],
+  "pts": [
+   [
+    8.58326,
+    47.44824
+   ]
+  ]
+ },
+ {
+  "id": "mehrspur",
+  "region": "zh",
+  "name": "MehrSpur Zürich–Winterthur (Brüttenertunnel)",
+  "art": "Bahnausbau",
+  "stand": "in_bau",
+  "jahr": 2037,
+  "text": "Bau 2026 gestartet, Tunnelvortrieb ab 2029, Betrieb etappenweise bis 2037. Ausbau der Bahnhöfe Wallisellen, Dietlikon und Bassersdorf.",
+  "radius": 900,
+  "quellen": [
+   {
+    "t": "SBB, Start MehrSpur",
+    "u": "https://news.sbb.ch/de/019eff06-4cd0-7391-88f4-fbc8bcde0a24/start-fuer-mehrspur-zuerich-winterthur-grosser-engpass-im-schweizer-bahnetz-wird-behoben"
+   }
+  ],
+  "pts": [
+   [
+    8.62128,
+    47.42095
+   ],
+   [
+    8.6261,
+    47.43885
+   ],
+   [
+    8.59218,
+    47.4126
+   ]
+  ]
+ },
+ {
+  "id": "dbl",
+  "region": "lu",
+  "name": "Durchgangsbahnhof Luzern",
+  "art": "Bahnausbau",
+  "stand": "geplant",
+  "jahr": 2045,
+  "text": "Bundesrat hiess ihn am 28. Januar 2026 grundsätzlich gut, Parlament entscheidet voraussichtlich 2027. Baubeginn laut zentralplus neu 2035, Bauzeit rund 10 Jahre.",
+  "radius": 1200,
+  "quellen": [
+   {
+    "t": "Kanton Luzern, Zeitplan",
+    "u": "https://durchgangsbahnhof.lu.ch/projekt/zeitplan"
+   },
+   {
+    "t": "zentralplus, 25. November 2026",
+    "u": "https://www.zentralplus.ch/verkehr-mobilitaet/sbb-loben-vorzuege-eines-halben-durchgangsbahnhofs-2913638/"
+   }
+  ],
+  "pts": [
+   [
+    8.3101,
+    47.0502
+   ]
+  ]
+ },
+ {
+  "id": "bypass",
+  "region": "lu",
+  "name": "Bypass Luzern",
+  "art": "Autobahntunnel",
+  "stand": "geplant",
+  "jahr": 2038,
+  "text": "Zwei neue Röhren zwischen Kriens und Emmen, rund 12 Jahre Bauzeit. Die Bewilligung von 2024 war durch Beschwerden blockiert, Emmen und die Stadt ziehen ihre zurück. Das Jahr ist aus der Bauzeit geschätzt.",
+  "radius": 900,
+  "quellen": [
+   {
+    "t": "Kanton Luzern, Gesamtsystem Bypass",
+    "u": "https://gesamtsystem-bypass.lu.ch/projekt/meilensteine"
+   },
+   {
+    "t": "Lombardi, Gesamtsystem Bypass",
+    "u": "https://lombardi.group/ch/deu/projects/gesamtsystem-bypass-luzern"
+   }
+  ],
+  "pts": [
+   [
+    8.2836,
+    47.0709
+   ],
+   [
+    8.27333,
+    47.03413
+   ]
+  ]
+ }
+]

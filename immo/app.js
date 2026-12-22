@@ -12,6 +12,9 @@ const TODAY = new Date();
 const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const quant = (a, q) => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), p = (s.length - 1) * q, i = Math.floor(p); return s[i] + (s[Math.min(i + 1, s.length - 1)] - s[i]) * (p - i); };
+// gewichtetes Quantil: v Werte, w Gewichte
+const wquant = (v, w, q) => { if (!v.length) return null; const z = v.map((x, i) => [x, w[i]]).sort((a, b) => a[0] - b[0]), t = z.reduce((s, x) => s + x[1], 0); let c = 0, pv = z[0][0], pc = 0; for (const [x, g] of z) { const m = (c + g / 2) / t; if (m >= q) return m === pc ? x : pv + (x - pv) * Math.max(0, (q - pc) / (m - pc)); pv = x; pc = m; c += g; } return z[z.length - 1][0]; };
+const wmean = (v, w) => { let a = 0, b = 0; v.forEach((x, i) => { a += x * w[i]; b += w[i]; }); return b ? a / b : null; };
 const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
 const zi = z => z == null ? '–' : String(z).replace('.', ',');
 const yearsAgo = d => (TODAY - new Date(d + 'T12:00:00')) / 31557600000;
@@ -19,6 +22,7 @@ const yearsAgo = d => (TODAY - new Date(d + 'T12:00:00')) / 31557600000;
 /* ---------- Konstanten ---------- */
 const TYP = { ETW: 'Eigentumswohnung', EFH: 'Einfamilienhaus', MFH: 'Mehrfamilienhaus' };
 const TYPCOL = { ETW: '#1f6fb2', EFH: '#a8551b', MFH: '#6b3fa0' };
+const AUSST = { 1: 'einfach', 2: 'Standard', 3: 'gehoben', 4: 'exklusiv' };
 const PSTAT = { geplant: 'Geplant', baugesuch: 'Baugesuch eingereicht', bewilligt: 'Baubewilligung erteilt', in_bau: 'In Bau', kurz_vor: 'Kurz vor Fertigstellung', verkauf: 'In Vermarktung', fertig: 'Kürzlich fertiggestellt' };
 const POIG = [
   ['bahn', 'Bahnhöfe', '#13242e'], ['oev', 'ÖV-Haltestellen', '#0b7285'], ['einkauf', 'Einkauf', '#e67700'],
@@ -39,9 +43,12 @@ const MICRO = [
 const W_GASTRO = 8, W_ROAD = 7;
 const WALK = 80 / 1.25; // m Luftlinie pro Minute (80 m/min, Umwegfaktor 1.25)
 
+const DIMS = [['lage', 'Lage', 5], ['jahr', 'Baujahr', 3], ['zust', 'Zustand', 3], ['gross', 'Grösse', 3], ['ausst', 'Ausstattung', 2], ['neu', 'Neubau / Bestand', 3], ['zeit', 'Aktualität', 1]];
+const W0 = Object.fromEntries(DIMS.map(d => [d[0], d[2]]));
+
 /* ---------- Zustand ---------- */
-const S = { reg: 'zh', meta: null, R: {}, view: 'karte', cmp: [], imports: [], sel: null, mode: null, box: null, circle: null, boxA: null, layers: {}, onlineErr: false };
-const L = { lst: true, hist: true, prj: true, bld: true, b3d: false, gem: true, kreis: true, lbl: true, oev: true, bahn: true };
+const S = { reg: 'zh', meta: null, R: {}, view: 'karte', cmp: [], imports: [], sel: null, mode: null, box: null, circle: null, boxA: null, poly: null, polyDraft: [], W: { ...W0 }, heat: 'aus', heatAdj: true, layers: {}, onlineErr: false };
+const L = { lst: true, hist: true, prj: true, sites: true, infra: true, bld: true, b3d: false, gem: true, kreis: true, lbl: true, oev: true, bahn: true };
 
 /* ---------- Laden mit Fortschritt ---------- */
 let loadBytes = 0;
@@ -105,10 +112,11 @@ async function loadRegion(rk) {
   const M = S.meta.regions[rk];
   const R = { ...M, key: rk };
   $('load').hidden = false; $('loadp').removeAttribute('value');
-  const [base, poi, lst] = await Promise.all([
+  const [base, poi, lst, sites] = await Promise.all([
     getJSON(`data/${rk}_base.json`, 'Grundkarte ' + M.name + ' wird geladen'),
     getJSON(`data/${rk}_poi.json`, 'Infrastruktur wird geladen'),
-    getJSON(`data/${rk}_listings.json`, 'Immobilien werden geladen')]);
+    getJSON(`data/${rk}_listings.json`, 'Immobilien werden geladen'),
+    getJSON(`data/${rk}_sites.json`, 'Baustellen werden geladen')]);
   const o = M.origin;
   prog('Karte wird aufbereitet');
   const feat = (arr, props) => arr.map(r => ({ type: 'Feature', geometry: decGeom(r.t, r.c, o), properties: props(r) }));
@@ -154,6 +162,9 @@ async function loadRegion(rk) {
   for (const m of base.major) densify(decLine(m, o), 25, (lon, lat) => { const [x, y] = toXY(R, lon, lat); G('major').add(x, y, 1); });
 
   R.listings = lst.rows.map(x => ({ ...x, src: 'demo', quelle: 'Beispieldaten (synthetisch)', zuverl: 'Beispiel' }));
+  R.sites = sites; R.infra = S.infra.filter(p => p.region === rk);
+  R.fc.sites = FC(sites.map((q, i) => ({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [decLine(q.c, o)] }, properties: { i, k: q.k } })));
+  R.fc.infra = FC(R.infra.flatMap(p => p.pts.map(c => ({ type: 'Feature', geometry: { type: 'Point', coordinates: c }, properties: { id: p.id, n: p.name + ' (' + p.jahr + ')' } }))));
   R.annahmen = lst.annahmen;
   R.projects = S.projects.filter(p => p.region === rk);
   for (const imp of S.imports) if (imp.region === rk) (imp.kind === 'projekt' ? R.projects : R.listings).push(imp);
@@ -166,6 +177,9 @@ async function loadRegion(rk) {
       const polys = typeof r[0][0][0] === 'number' ? [r[0]] : r[0];
       return { type: 'Feature', id: i + 1, geometry: { type: 'MultiPolygon', coordinates: polys.map(p => p.map(rr => decLine(rr, o))) }, properties: { h: r[1] || (r[2] ? r[2] * 3 : 8), fl: r[2], hs: r[1] ? 1 : 0, cl: r[3], m2: r[4] } };
     }));
+    R.settle = new Set();
+    for (const f of R.fc.bld.features) { const c = f.geometry.coordinates[0][0][0], [x, y] = toXY(R, c[0], c[1]); if (f.properties.m2 >= 60) { const a = Math.floor(x / 200), b2 = Math.floor(y / 200); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) R.settle.add((a + i) + ',' + (b2 + j)); } }
+    if (S.reg === rk) updateHeat();
     return R.fc.bld;
   }).catch(e => console.warn(e));
   return R;
@@ -229,6 +243,7 @@ function prepListings(R) {
     if (x.typ === 'ETW' && x.etage == null) x.issues.push('Etage fehlt');
     if (!x.flaeche) x.issues.push('Fläche fehlt');
     if (!x.preis) x.issues.push('Preis fehlt');
+    if (!x.ausst) x.issues.push('Ausstattung fehlt');
     if (x.out) x.issues.push('Preis/m² unplausibel (Ausreisser)');
     if (x.dupOf) x.issues.push('Dublette');
   }
@@ -242,7 +257,7 @@ const FEAT = [
   ['lage', 'Lageniveau Quartier/Gemeinde'], ['mic', 'Mikrolage-Punkte'], ['see', 'Seenähe (< 500 m)'], ['road', 'Hauptstrasse (< 50 m)'],
   ['neu', 'Neubau'], ['a10', 'Baujahr jünger als 10 J.'], ['a3060', 'Baujahr 30–60 J.'], ['a60', 'Baujahr älter als 60 J.'],
   ['c_ren', 'Zustand renoviert'], ['c_teil', 'Zustand teilsaniert'], ['c_uns', 'Zustand unsaniert'],
-  ['lnA', 'Wohnfläche'], ['et', 'Etage'], ['mfh', 'Mehrfamilienhaus'], ['t', 'Marktzeitpunkt']];
+  ['au', 'Ausstattung'], ['lnA', 'Wohnfläche'], ['et', 'Etage'], ['mfh', 'Mehrfamilienhaus'], ['t', 'Marktzeitpunkt']];
 function grpOf(t) { return t === 'ETW' ? 'w' : 'h'; }
 function xvec(R, x, lageMap) {
   const age = x.baujahr ? 2026 - x.baujahr : 25;
@@ -251,7 +266,7 @@ function xvec(R, x, lageMap) {
     lage: q != null ? q : 0, mic: ((x.mic?.score ?? 60) - 60) / 10, see: x.mic?.d.see != null && x.mic.d.see < 500 ? 1 : 0, road: x.mic?.d.major < 50 ? 1 : 0,
     neu: x.neubau ? 1 : 0, a10: !x.neubau && age < 10 ? 1 : 0, a3060: age >= 30 && age < 60 ? 1 : 0, a60: age >= 60 ? 1 : 0,
     c_ren: x.zustand === 'renoviert' ? 1 : 0, c_teil: x.zustand === 'teilsaniert' ? 1 : 0, c_uns: x.zustand === 'unsaniert' ? 1 : 0,
-    lnA: Math.log((x.flaeche || 100) / 100), et: x.typ === 'ETW' ? Math.min(x.etage ?? 1, 6) : 0, mfh: x.typ === 'MFH' ? 1 : 0,
+    au: (x.ausst ?? 2) - 2, lnA: Math.log((x.flaeche || 100) / 100), et: x.typ === 'ETW' ? Math.min(x.etage ?? 1, 6) : 0, mfh: x.typ === 'MFH' ? 1 : 0,
     t: x.datum ? -yearsAgo(x.datum) : 0
   };
 }
@@ -293,58 +308,80 @@ function predict(R, x) {
   return Math.exp(m.beta[0] + m.keys.reduce((s, k, j) => s + m.beta[j + 1] * v[k], 0));
 }
 
-/* ---------- Vergleichsobjekte und Bewertung ---------- */
+/* ---------- Gewichtetes Vergleichsmodell ----------
+   Für jede Dimension wird ein Abstand gebildet (1 = deutlich verschieden, gekappt bei 3).
+   Ähnlichkeit = exp(-1.4 * gewichtetes Mittel der quadrierten Abstände).
+   Median/Bandbreite sind nach Ähnlichkeit gewichtet; der Vergleichswert rechnet jedes
+   Vergleichsobjekt über das Preismodell auf die Merkmale des Zielobjekts um. */
 const ZR = { neuwertig: 0, renoviert: 1, teilsaniert: 2, unsaniert: 3 };
-function comps(R, o, k = 12) {
-  const pool = R.listings.filter(x => x.id !== o.id && !x.dupOf && !x.out && x.ppm && grpOf(x.typ) === grpOf(o.typ) && !(o.dups || []).includes(x.id) && x.id !== o.dupOf);
-  const sc = pool.map(x => {
-    const dk = distM(o.lon, o.lat, x.lon, x.lat) / 1000;
-    const dy = (o.baujahr && x.baujahr) ? Math.abs(o.baujahr - x.baujahr) / 25 : 0.5;
-    const da = Math.abs(Math.log((x.flaeche || 100) / (o.flaeche || 100))) / 0.35;
-    const dz = Math.abs((x.zimmer || 3.5) - (o.zimmer || 3.5)) / 1.5;
-    const dc = Math.abs((ZR[x.zustand] ?? 1.5) - (ZR[o.zustand] ?? 1.5)) / 2;
-    const dn = (!!x.neubau !== !!o.neubau) ? 1 : 0;
-    const dt = x.datum ? yearsAgo(x.datum) / 2 : 0.5;
-    const dq = (x.quart && x.quart === o.quart) ? 0 : 0.6;
-    const dm = Math.abs((x.mic?.score ?? 60) - (o.mic?.score ?? 60)) / 25;
-    const dtyp = x.typ === o.typ ? 0 : 1;
-    const s = Math.sqrt(2.2 * (dk / 1.2) ** 2 + dy ** 2 + da ** 2 + 0.6 * dz ** 2 + 0.7 * dc ** 2 + 1.2 * dn ** 2 + 0.5 * dt ** 2 + dq ** 2 + 0.5 * dm ** 2 + 2 * dtyp);
-    return { x, s, dk };
-  }).sort((a, b) => a.s - b.s);
-  return sc.slice(0, k);
+const UNK = 0.7; // Abstand, wenn eine Angabe fehlt
+function dimDist(R, o, x, m) {
+  const dk = distM(o.lon, o.lat, x.lon, x.lat) / 1000;
+  const lv = m ? (m.lage.get(x.quart) ?? 0) - (m.lage.get(o.quart) ?? 0) : 0;
+  const age = z => Math.sqrt(Math.max(0, 2027 - z)); // 5 Jahre zählen bei jungen Bauten mehr als bei alten
+  const d = {
+    lage: Math.sqrt((dk / 2) ** 2 + (lv / 0.15) ** 2 + (((x.mic?.score ?? 60) - (o.mic?.score ?? 60)) / 25) ** 2 + (x.quart && x.quart === o.quart ? 0 : 0.15)),
+    jahr: o.baujahr && x.baujahr ? Math.abs(age(o.baujahr) - age(x.baujahr)) / 2.5 : UNK,
+    zust: o.zustand && x.zustand ? Math.abs((ZR[x.zustand] ?? 1.5) - (ZR[o.zustand] ?? 1.5)) / 1.3 : UNK,
+    gross: Math.sqrt((Math.log((x.flaeche || 100) / (o.flaeche || 100)) / 0.3) ** 2 + (o.zimmer && x.zimmer ? ((x.zimmer - o.zimmer) / 1.5) ** 2 : 0.2)),
+    ausst: o.ausst && x.ausst ? Math.abs(x.ausst - o.ausst) / 1.2 : UNK,
+    neu: !!x.neubau === !!o.neubau ? 0 : 1.2,
+    zeit: x.datum ? Math.max(0, yearsAgo(x.datum)) / 1.5 : UNK
+  };
+  for (const k in d) d[k] = Math.min(3, d[k]);
+  return { d, dk };
+}
+function comps(R, o, k = 15, W = S.W) {
+  const m = R.model[grpOf(o.typ)], tot = DIMS.reduce((s, q) => s + W[q[0]], 0) || 1;
+  const pool = R.listings.filter(x => x.id !== o.id && x.typ === o.typ && !x.dupOf && !x.out && x.ppm && !(o.dups || []).includes(x.id) && x.id !== o.dupOf);
+  return pool.map(x => {
+    const { d, dk } = dimDist(R, o, x, m);
+    return { x, dk, d, sim: Math.exp(-1.4 * DIMS.reduce((s, q) => s + W[q[0]] * d[q[0]] ** 2, 0) / tot) };
+  }).sort((a, b) => b.sim - a.sim).slice(0, k);
 }
 function areaMedian(R, o, key) {
-  const v = R.listings.filter(x => !x.dupOf && !x.out && x.ppm && x.status === 'aktiv' && grpOf(x.typ) === grpOf(o.typ) && (key === 'reg' || x[key] === o[key])).map(x => x.ppm);
+  const v = R.listings.filter(x => !x.dupOf && !x.out && x.ppm && x.status === 'aktiv' && x.typ === o.typ && (key === 'reg' || x[key] === o[key])).map(x => x.ppm);
   return { m: median(v), n: v.length };
+}
+/* Vergleichswert: gewichtetes Mittel der auf das Zielobjekt umgerechneten Preise */
+function estimate(R, o, cs) {
+  const m = R.model[grpOf(o.typ)], w = cs.map(c => c.sim);
+  if (!cs.length) return null;
+  if (!m) return { v: wquant(cs.map(c => c.x.ppm), w, 0.5), adj: null };
+  const xo = xvec(R, o, m.lage);
+  const parts = m.keys.map((k, j) => ({ k, c: 0, b: m.beta[j + 1] }));
+  const xs = cs.map(c => xvec(R, c.x, m.lage));
+  for (const p of parts) p.c = p.b * (xo[p.k] - wmean(xs.map(z => z[p.k]), w));
+  const base = wmean(cs.map(c => Math.log(c.x.ppm)), w), expl = parts.reduce((s, p) => s + p.c, 0);
+  return { v: Math.exp(base + expl), base, expl, parts };
 }
 function valuate(R, o) {
   if (!o.ppm) return null;
-  const cs = comps(R, o), v = cs.map(c => c.x.ppm);
-  const med = median(v), avg = mean(v), p10 = quant(v, 0.1), p90 = quant(v, 0.9);
-  const dev = o.ppm / med - 1;
-  const m = R.model[grpOf(o.typ)];
-  let contrib = [], explained = 0, unexpl = null, pred = null;
-  if (m) {
-    const xo = xvec(R, o, m.lage), xs = cs.map(c => xvec(R, c.x, m.lage));
-    for (let j = 0; j < m.keys.length; j++) {
-      const k = m.keys[j], mc = mean(xs.map(z => z[k])), c = m.beta[j + 1] * (xo[k] - mc);
-      if (Math.abs(c) > 0.003) contrib.push({ k, label: FEAT.find(f => f[0] === k)[1], c });
-      explained += c;
-    }
-    const diff = Math.log(o.ppm) - mean(v.map(Math.log));
-    unexpl = diff - explained;
-    pred = predict(R, o);
-    contrib.sort((a, b) => Math.abs(b.c) - Math.abs(a.c));
-  }
-  const iqr = (quant(v, 0.75) - quant(v, 0.25)) / med, dk = mean(cs.map(c => c.dk));
-  let conf = 0; if (cs.length >= 8) conf++; if (iqr < 0.2) conf++; if (dk < 1.5) conf++; if (m && m.r2 > 0.5) conf++;
-  const confT = conf >= 4 ? 'hoch' : conf >= 2 ? 'mittel' : 'tief';
-  const r = unexpl ?? dev;
+  const cs = comps(R, o); if (cs.length < 3) return null;
+  const v = cs.map(c => c.x.ppm), w = cs.map(c => c.sim), med = wquant(v, w, 0.5), m = R.model[grpOf(o.typ)];
+  const e = estimate(R, o, cs), sw = w.reduce((a, b) => a + b, 0), neff = sw ** 2 / w.reduce((a, b) => a + b * b, 0), msim = sw / w.length;
+  const contrib = (e.parts || []).filter(p => Math.abs(p.c) > 0.003).map(p => ({ k: p.k, label: FEAT.find(f => f[0] === p.k)[1], c: p.c })).sort((a, b) => Math.abs(b.c) - Math.abs(a.c));
+  const p10 = wquant(v, w, 0.1), p90 = wquant(v, w, 0.9), iqr = (wquant(v, w, 0.75) - wquant(v, w, 0.25)) / med, dk = wmean(cs.map(c => c.dk), w);
+  const demo = cs.filter(c => c.x.src === 'demo').length;
+  const r = o.ppm / e.v - 1; let pts = 0;
+  if (neff >= 8) pts++; if (msim > 0.55) pts++; if (iqr < 0.2) pts++; if (dk < 2) pts++;
+  const conf = demo ? 'keine (Beispieldaten)' : pts >= 4 ? 'hoch' : pts >= 2 ? 'mittel' : 'tief';
   const verdict = Math.abs(r) < 0.05 ? ['eq', 'Marktgerecht', 'Der Preis liegt im Rahmen dessen, was Lage und Objekt erwarten lassen.']
-    : r > 0 ? [r > 0.1 ? 'up' : 'up', r > 0.1 ? 'Deutlich über dem Vergleichsmarkt' : 'Leicht über dem Vergleichsmarkt', 'Ein Teil des Aufpreises lässt sich nicht durch Lage, Alter, Zustand oder Grösse erklären.']
-      : [r < -0.1 ? 'dn' : 'dn', r < -0.1 ? 'Deutlich unter dem Vergleichsmarkt' : 'Leicht unter dem Vergleichsmarkt', 'Günstiger als vergleichbare Objekte – Zustand, Rechte/Lasten und Grundbuch prüfen.'];
-  return { cs, med, avg, p10, p90, min: Math.min(...v), max: Math.max(...v), dev, contrib, explained, unexpl, pred, conf: confT, iqr, dk, verdict,
+    : r > 0 ? ['up', r > 0.1 ? 'Deutlich über dem Vergleichswert' : 'Leicht über dem Vergleichswert', 'Ein Teil des Aufpreises lässt sich nicht durch die erfassten Merkmale erklären.']
+      : ['dn', r < -0.1 ? 'Deutlich unter dem Vergleichswert' : 'Leicht unter dem Vergleichswert', 'Günstiger als vergleichbare Objekte. Zustand, Rechte und Lasten prüfen.'];
+  return { cs, med, avg: wmean(v, w), p10, p90, min: Math.min(...v), max: Math.max(...v), dev: o.ppm / med - 1, contrib, explained: e.expl ?? 0, unexpl: Math.log(o.ppm / e.v), est: e.v, conf, demo, neff, msim, iqr, dk, verdict,
     quart: areaMedian(R, o, 'quart'), gem: areaMedian(R, o, 'gem'), reg: areaMedian(R, o, 'reg'), model: m };
+}
+/* Rückwärtstest: jedes Testobjekt aus den übrigen schätzen, Fehler gegen den Angebotspreis */
+function backtest(R, n = 160) {
+  const pool = R.listings.filter(x => x.typ === 'ETW' && !x.dupOf && !x.out && x.ppm), step = Math.max(1, Math.floor(pool.length / n)), a = [], b = [], c = [];
+  for (let i = 0; i < pool.length; i += step) {
+    const o = pool[i], near = pool.filter(x => x !== o && distM(o.lon, o.lat, x.lon, x.lat) < 1000).map(x => x.ppm);
+    const cs = comps(R, o); if (!cs.length || !near.length) continue;
+    const err = v => Math.abs(v / o.ppm - 1);
+    a.push(err(median(near))); b.push(err(wquant(cs.map(q => q.x.ppm), cs.map(q => q.sim), 0.5))); c.push(err(estimate(R, o, cs).v));
+  }
+  return { n: a.length, radius: median(a), sim: median(b), adj: median(c) };
 }
 
 /* ---------- Filter ---------- */
@@ -365,8 +402,7 @@ function geoOK(F, lon, lat, gem, kreis, plz) {
   if (F.gem && gem !== F.gem) return false;
   if (F.kreis && kreis !== F.kreis) return false;
   if (F.plz && !(plz || '').startsWith(F.plz)) return false;
-  if (S.box && !(lon >= S.box[0] && lon <= S.box[2] && lat >= S.box[1] && lat <= S.box[3])) return false;
-  if (S.circle && distM(S.circle[0], S.circle[1], lon, lat) > F.rad) return false;
+  if (!inGeo(lon, lat)) return false;
   if (F.view && map) { const b = map.getBounds(); if (!b.contains([lon, lat])) return false; }
   return true;
 }
@@ -403,9 +439,91 @@ function applyFilters() {
     map.getSource('lst').setData(FC(FL.map(x => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x.lon, x.lat] }, properties: { id: x.id, typ: x.typ, neu: x.neubau ? 1 : 0, hist: x.status === 'historisch' ? 1 : 0, imp: x.src === 'import' ? 1 : 0, p: Math.round(x.ppm / 100) / 10 } }))));
     map.getSource('prj').setData(FC(FP.map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { id: p.id, n: p.name, st: p.status } }))));
   }
+  updateHeat();
+  R.actRef = R.potA = null;
   if (S.view === 'dashboard') renderDash();
+  if (S.view === 'pipeline') renderPipe();
   if (S.view === 'daten') renderData();
   saveHot();
+}
+
+/* ---------- Heatmap der Quadratmeterpreise ---------- */
+const HEATS = { aus: 'Aus', gebiet: 'Kreis / Gemeinde', raster: 'Raster (fein)' };
+const heatRamp = () => dark() ? ['#2b2450', '#44378a', '#6152bd', '#8478dd', '#aca3f0', '#dcd8fb'] : ['#e4e0fa', '#c4bbf4', '#a091ea', '#7a66dc', '#5640bf', '#35237f'];
+const STDTXT = 'Standardwohnung: 100 m², 3,5 Zimmer, rund 20 Jahre alt, renoviert, Ausstattung Standard, 2. OG';
+const LOCF = new Set(['lage', 'mic', 'see', 'road']);
+/* Preis eines Inserats, umgerechnet auf die Standardwohnung: nur die Lage bleibt übrig */
+function stdPpm(R, x) {
+  const m = R.model[grpOf(x.typ)]; if (!m) return x.ppm;
+  const v = xvec(R, x, m.lage); let d = 0;
+  m.keys.forEach((k, j) => { if (!LOCF.has(k)) d += m.beta[j + 1] * (v[k] - (k === 'c_ren' ? 1 : k === 'et' ? 2 : 0)); });
+  return x.ppm * Math.exp(-d);
+}
+function heatRows() {
+  const g = FL.filter(x => x.ppm && x.typ === 'ETW');
+  return (g.length ? g : FL.filter(x => x.ppm && x.typ === 'EFH')).map(x => ({ x, v: S.heatAdj ? stdPpm(S.R[S.reg], x) : x.ppm }));
+}
+function buildHeat(R) {
+  const rows = heatRows(), f = [];
+  if (S.heat === 'gebiet') {
+    const by = new Map(); for (const r of rows) { const k = r.x.kreis || r.x.gem; (by.get(k) || by.set(k, []).get(k)).push(r.v); }
+    for (const [k, fc] of [['gem', R.fc.gem], ['kreis', R.fc.kreis]]) for (const a of fc.features) {
+      if (k === 'gem' && a.properties.n === 'Zürich') continue;
+      const v = by.get(a.properties.n) || [];
+      f.push({ type: 'Feature', geometry: a.geometry, properties: { n: a.properties.n, c: v.length, v: v.length >= 3 ? Math.round(median(v)) : -1 } });
+    }
+  } else if (S.heat === 'raster' && rows.length) {
+    // Sechsecke (200 m Kantenlänge), Gauss-Glättung 600 m auf ln(Preis); nur wo gewohnt wird und genug Angebote liegen
+    const P = rows.map(r => { const [x, y] = toXY(R, r.x.lon, r.x.lat); return [x, y, Math.log(r.v)]; }), a = 200, bw = 600;
+    const W = (R.box[2] - R.box[0]) * MX, H = (R.box[3] - R.box[1]) * MY, dx = a * 1.5, dy = a * Math.sqrt(3);
+    const G = new Grid(1500); for (const p of P) G.add(p[0], p[1], p[2]);
+    for (let i = 0, cx = 0; cx < W; i++, cx = i * dx) for (let cy = (i % 2) * dy / 2; cy < H; cy += dy) {
+      if (R.settle && !R.settle.has(Math.floor(cx / 200) + ',' + Math.floor(cy / 200))) continue;
+      let sw = 0, sv = 0, n = 0; for (const [d, v] of G.within(cx, cy, 1500)) { const w = Math.exp(-d * d / (2 * bw * bw)); sw += w; sv += w * v; n++; }
+      if (n < 3 || sw < 0.8) continue;
+      const ring = []; for (let k = 0; k <= 6; k++) { const t = k * Math.PI / 3; ring.push([R.origin[0] + (cx + a * Math.cos(t)) / MX, R.origin[1] + (cy + a * Math.sin(t)) / MY]); }
+      f.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: { n: 'Rasterzelle', c: n, v: Math.round(Math.exp(sv / sw)) } });
+    }
+  }
+  const vals = f.map(q => q.properties.v).filter(v => v > 0), br = [];
+  if (vals.length >= 3) for (const q of [1 / 6, 2 / 6, 3 / 6, 4 / 6, 5 / 6]) { const b = Math.round(quant(vals, q) / 100) * 100; if (!br.length || b > br[br.length - 1]) br.push(b); }
+  for (const q of f) q.properties.k = q.properties.v < 0 ? -1 : br.filter(b => q.properties.v >= b).length;
+  return { fc: FC(f), br, vals };
+}
+function updateHeat() {
+  const R = S.R[S.reg]; if (!R || !map?.getSource('heat')) return;
+  const h = S.heat === 'aus' ? { fc: FC([]), br: [], vals: [] } : buildHeat(R); S.heatRes = h;
+  map.getSource('heat').setData(h.fc);
+  const col = heatRamp();
+  map.setPaintProperty('heat-f', 'fill-color', ['match', ['get', 'k'], ...col.flatMap((c, i) => [i, c]), 'rgba(128,128,128,0.25)']);
+  for (const b of document.querySelectorAll('[data-heat]')) b.setAttribute('aria-pressed', b.dataset.heat === S.heat);
+  $('heatadj').checked = S.heatAdj;
+  const el = $('heatleg'); el.hidden = S.heat === 'aus';
+  if (S.heat === 'aus') return;
+  const demo = heatRows().some(r => r.x.src === 'demo');
+  el.innerHTML = `<b>CHF/m²${S.heatAdj ? ', gleiche Wohnung überall' : ', Angebotspreise'}</b>` + (h.br.length ? '<div class="hl">' + [...h.br, null].map((b, i) => `<span><i style="background:${col[i]}"></i>${i === 0 ? '&lt; ' + fmt(h.br[0]) : i === h.br.length ? '≥ ' + fmt(h.br[i - 1]) : fmt(h.br[i - 1]) + '–' + fmt(b)}</span>`).join('') + '</div>' : '<p class="hint">Zu wenige Angebote im Filter.</p>')
+    + `<small>${S.heatAdj ? STDTXT + '. ' : ''}Grau oder leer: weniger als 3 Angebote.${demo ? ' <b>Beispieldaten</b>' : ''}</small>`;
+}
+/* Auswertung eines frei gewählten Gebiets */
+function inGeo(lon, lat) {
+  if (S.box && !(lon >= S.box[0] && lon <= S.box[2] && lat >= S.box[1] && lat <= S.box[3])) return false;
+  if (S.circle && distM(S.circle[0], S.circle[1], lon, lat) > (num('f_radius') || 1000)) return false;
+  if (S.poly && !inPoly([lon, lat], S.poly)) return false;
+  return true;
+}
+function areaHtml(R, rows, opt = {}) {
+  const act = rows.filter(x => x.ppm && x.status === 'aktiv'), etw = act.filter(x => x.typ === 'ETW'), v = etw.map(x => x.ppm), std = etw.map(x => stdPpm(R, x));
+  const all = R.listings.filter(x => !x.dupOf && !x.out && x.ppm && x.status === 'aktiv' && x.typ === 'ETW'), mr = median(all.map(x => x.ppm)), sr = median(all.map(x => stdPpm(R, x)));
+  const neu = etw.filter(x => x.neubau).map(x => x.ppm), bes = etw.filter(x => !x.neubau).map(x => x.ppm), m = median(v), ms = median(std);
+  if (v.length < 3) return `<p class="note">Nur ${v.length} Wohnungsangebote in diesem Gebiet. Das reicht nicht für eine Aussage.</p>`;
+  return `<div class="row"><div><div class="hint" style="margin:0">Median Angebote</div><div class="big">${fmt(m)}</div><div class="hint" style="margin:0">CHF/m², ${v.length} Wohnungen</div></div><div><div class="hint" style="margin:0">Gleiche Wohnung</div><div class="big">${fmt(ms)}</div><div class="hint" style="margin:0">${pct(ms / sr - 1)} zur Region</div></div></div>
+  ${kv([['Bandbreite (10–90 %)', `${fmt(quant(v, 0.1))} – ${fmt(quant(v, 0.9))} CHF/m²`, 'calc'], ['Median Region ' + R.name, `${chf(mr)}/m² (Gebiet ${pct(m / mr - 1)})`, 'calc'],
+    ['Neubau', neu.length ? `${chf(median(neu))}/m² (${neu.length})` : '–', 'calc'], ['Bestand', bes.length ? `${chf(median(bes))}/m² (${bes.length})` : '–', 'calc'], ['Häuser im Angebot', String(act.length - etw.length), null]])}
+  <p class="hint">„Gleiche Wohnung“ rechnet Unterschiede bei Alter, Zustand, Ausstattung und Grösse heraus. ${STDTXT}.${etw.some(x => x.src === 'demo') ? ' Grundlage sind Beispieldaten.' : ''}</p>`;
+}
+function openArea() {
+  const R = S.R[S.reg]; S.sel = { t: 'area' };
+  openPanel('Gewähltes Gebiet', 'Auswertung mit den aktiven Filtern', areaHtml(R, FL) + (typeof pipeAreaHtml === 'function' ? pipeAreaHtml(R, p => inGeo(p.lon, p.lat)) : ''));
 }
 
 /* ---------- Karte ---------- */
@@ -418,6 +536,8 @@ function pal() {
 function makeIcon(kind, col) {
   const s = 40, c = document.createElement('canvas'); c.width = c.height = s; const g = c.getContext('2d');
   g.translate(s / 2, s / 2);
+  if (kind === 'dio') { g.rotate(Math.PI / 4); g.fillStyle = '#fff'; g.strokeStyle = col; g.lineWidth = 5; g.beginPath(); g.rect(-10, -10, 20, 20); g.fill(); g.stroke(); }
+  if (kind === 'infra') { g.fillStyle = '#fff'; g.strokeStyle = col; g.lineWidth = 5; g.beginPath(); g.moveTo(0, -14); g.lineTo(14, 11); g.lineTo(-14, 11); g.closePath(); g.stroke(); g.fill(); g.stroke(); }
   if (kind === 'dia') { g.rotate(Math.PI / 4); g.fillStyle = col; g.strokeStyle = '#fff'; g.lineWidth = 4; g.beginPath(); g.rect(-11, -11, 22, 22); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.fillRect(-4, -4, 8, 8); }
   return { width: s, height: s, data: new Uint8Array(g.getImageData(0, 0, s, s).data.buffer) };
 }
@@ -431,11 +551,12 @@ function styleFor(R) {
       kreis: { type: 'geojson', data: R.fc.kreis }, lbl: { type: 'geojson', data: R.fc.lbl }, bld: { type: 'geojson', data: FC([]), tolerance: 0.6 },
       poi: { type: 'geojson', data: FC(R.poi.map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { g: p.g, n: p.n, i: p.i } }))) },
       lst: { type: 'geojson', data: FC([]), cluster: true, clusterRadius: 42, clusterMaxZoom: 15 },
-      prj: { type: 'geojson', data: FC([]) }, sel: { type: 'geojson', data: FC([]) }, draw: { type: 'geojson', data: FC([]) }
+      prj: { type: 'geojson', data: FC([]) }, sites: { type: 'geojson', data: R.fc.sites }, infra: { type: 'geojson', data: R.fc.infra }, sel: { type: 'geojson', data: FC([]) }, heat: { type: 'geojson', data: FC([]) }, draw: { type: 'geojson', data: FC([]) }
     },
     layers: [
       { id: 'bg', type: 'background', paint: { 'background-color': P.land } },
       { id: 'green-f', type: 'fill', source: 'green', paint: { 'fill-color': ['match', ['get', 'k'], 'sport', P.sport, P.green], 'fill-opacity': 0.9 } },
+      { id: 'heat-f', type: 'fill', source: 'heat', paint: { 'fill-color': '#888', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 13, 0.78, 16, 0.4], 'fill-antialias': false } },
       { id: 'water-f', type: 'fill', source: 'water', paint: { 'fill-color': P.water } },
       { id: 'river-l', type: 'line', source: 'river', paint: { 'line-color': P.water, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 1, 16, 6] } },
       { id: 'road-case', type: 'line', source: 'road', filter: ['<=', ['get', 'r'], ['step', ['zoom'], 2, 12, 4, 13.5, 6]], layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': P.case, 'line-width': ['interpolate', ['exponential', 1.6], ['zoom'], 10, ['match', ['get', 'r'], 1, 3, 2, 2.4, 3, 1.8, 1], 17, ['match', ['get', 'r'], 1, 26, 2, 22, 3, 18, 4, 15, 5, 12, 8]] } },
@@ -449,6 +570,8 @@ function styleFor(R) {
       { id: 'gem-l', type: 'line', source: 'gem', paint: { 'line-color': P.bnd, 'line-width': ['interpolate', ['linear'], ['zoom'], 9, 1.2, 14, 2.5], 'line-opacity': 0.8 } },
       { id: 'draw-f', type: 'fill', source: 'draw', paint: { 'fill-color': '#d6127e', 'fill-opacity': 0.08 } },
       { id: 'draw-l', type: 'line', source: 'draw', paint: { 'line-color': '#d6127e', 'line-width': 2 } },
+      { id: 'sites-f', type: 'fill', source: 'sites', paint: { 'fill-color': ['match', ['get', 'k'], 'bau', '#e8a317', 'brache', '#8d6e4c', '#9aa3a8'], 'fill-opacity': 0.6 } },
+      { id: 'sites-l', type: 'line', source: 'sites', paint: { 'line-color': ['match', ['get', 'k'], 'bau', '#a56d00', 'brache', '#5f472c', '#6b757a'], 'line-width': 1.2 } },
       { id: 'road-lbl', type: 'symbol', source: 'road', minzoom: 14, filter: ['all', ['!=', ['get', 'n'], ''], ['<=', ['get', 'r'], 5]], layout: { 'symbol-placement': 'line', 'text-field': ['get', 'n'], 'text-font': ['noto'], 'text-size': ['interpolate', ['linear'], ['zoom'], 14, 10, 18, 14], 'text-max-angle': 30, 'symbol-spacing': 300 }, paint: { 'text-color': P.txt, 'text-halo-color': P.halo, 'text-halo-width': 1.5 } },
       ...POIG.map(([g]) => ({ id: 'poi-' + g, type: 'circle', source: 'poi', filter: ['==', ['get', 'g'], g], minzoom: g === 'bahn' ? 10 : g === 'oev' ? 13 : 14, layout: { visibility: L[g] ? 'visible' : 'none' }, paint: { 'circle-color': POICOL[g], 'circle-radius': g === 'bahn' ? ['interpolate', ['linear'], ['zoom'], 10, 3, 15, 7] : ['interpolate', ['linear'], ['zoom'], 13, 2.5, 17, 6], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.2 } })),
       { id: 'poi-lbl', type: 'symbol', source: 'poi', minzoom: 15, filter: ['in', ['get', 'g'], ['literal', POIG.filter(([g]) => L[g]).map(g => g[0])]], layout: { 'text-field': ['get', 'n'], 'text-font': ['noto'], 'text-size': 11, 'text-offset': [0, 1.1], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': P.txt, 'text-halo-color': P.halo, 'text-halo-width': 1.4 } },
@@ -459,7 +582,8 @@ function styleFor(R) {
       { id: 'lst-cnt', type: 'symbol', source: 'lst', filter: ['has', 'point_count'], layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['notom'], 'text-size': 12, 'text-allow-overlap': true }, paint: { 'text-color': '#fff' } },
       { id: 'lst-pt', type: 'circle', source: 'lst', filter: ['all', ['!', ['has', 'point_count']], ['==', ['get', 'hist'], 0]], paint: { 'circle-color': ['match', ['get', 'typ'], 'ETW', TYPCOL.ETW, 'EFH', TYPCOL.EFH, TYPCOL.MFH], 'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 5, 16, 8], 'circle-stroke-color': ['case', ['==', ['get', 'neu'], 1], '#d6127e', ['==', ['get', 'imp'], 1], '#f59f00', '#ffffff'], 'circle-stroke-width': ['case', ['==', ['get', 'neu'], 1], 3, ['==', ['get', 'imp'], 1], 3, 1.5] } },
       { id: 'lst-p', type: 'symbol', source: 'lst', minzoom: 15.5, filter: ['!', ['has', 'point_count']], layout: { 'text-field': ['concat', ['to-string', ['get', 'p']], 'k'], 'text-font': ['notom'], 'text-size': 11, 'text-offset': [0, -1.4], 'text-optional': true }, paint: { 'text-color': P.txt, 'text-halo-color': P.halo, 'text-halo-width': 1.6 } },
-      { id: 'prj-pt', type: 'symbol', source: 'prj', layout: { 'icon-image': 'dia', 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.55, 15, 0.85], 'icon-allow-overlap': true, 'text-field': ['get', 'n'], 'text-font': ['notom'], 'text-size': 12, 'text-offset': [0, 1.4], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': '#d6127e', 'text-halo-color': P.halo, 'text-halo-width': 2 } },
+      { id: 'infra-pt', type: 'symbol', source: 'infra', layout: { 'icon-image': 'infra', 'icon-size': 0.8, 'icon-allow-overlap': true, 'text-field': ['step', ['zoom'], '', 11.5, ['get', 'n']], 'text-font': ['notom'], 'text-size': 12, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': dark() ? '#7fdcc4' : '#0b6b57', 'text-halo-color': P.halo, 'text-halo-width': 2 } },
+      { id: 'prj-pt', type: 'symbol', source: 'prj', layout: { 'icon-image': ['match', ['get', 'st'], ['geplant', 'baugesuch'], 'dio', 'dia'], 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.55, 15, 0.85], 'icon-allow-overlap': true, 'text-field': ['get', 'n'], 'text-font': ['notom'], 'text-size': 12, 'text-offset': [0, 1.4], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': '#d6127e', 'text-halo-color': P.halo, 'text-halo-width': 2 } },
       { id: 'sel-pt', type: 'circle', source: 'sel', paint: { 'circle-radius': 14, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#d6127e', 'circle-stroke-width': 3 } }
     ]
   };
@@ -471,7 +595,8 @@ function initMap(R) {
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
   map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
   map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: '© OpenStreetMap-Mitwirkende, Overture Maps Foundation (ODbL / CDLA) · Inserate: Beispieldaten' }));
-  map.on('styleimagemissing', e => { if (e.id === 'dia') map.addImage('dia', makeIcon('dia', '#d6127e'), { pixelRatio: 2 }); });
+  const ICO = { dia: '#d6127e', dio: '#d6127e', infra: '#0b6b57' };
+  map.on('styleimagemissing', e => { if (ICO[e.id] && !map.hasImage(e.id)) map.addImage(e.id, makeIcon(e.id, ICO[e.id]), { pixelRatio: 2 }); });
   map.on('load', () => {
     if (!map.hasImage('dia')) map.addImage('dia', makeIcon('dia', '#d6127e'), { pixelRatio: 2 });
     applyFilters(); applyLayerVis();
@@ -485,7 +610,7 @@ function initMap(R) {
   });
   map.on('moveend', () => { if ($('f_view').checked) applyFilters(); });
   map.on('click', onMapClick);
-  for (const l of ['lst-pt', 'lst-hist', 'lst-cl', 'prj-pt', ...POIG.map(g => 'poi-' + g[0])]) {
+  for (const l of ['lst-pt', 'lst-hist', 'lst-cl', 'prj-pt', 'infra-pt', 'sites-f', ...POIG.map(g => 'poi-' + g[0])]) {
     map.on('mouseenter', l, () => { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', l, () => { map.getCanvas().style.cursor = ''; });
   }
@@ -494,10 +619,11 @@ let popup = null;
 async function onMapClick(e) {
   const R = S.R[S.reg];
   if (S.mode) return modeClick(e);
-  const f = map.queryRenderedFeatures(e.point, { layers: ['prj-pt', 'lst-cl', 'lst-pt', 'lst-hist'].filter(l => map.getLayer(l)) });
+  const f = map.queryRenderedFeatures(e.point, { layers: ['prj-pt', 'infra-pt', 'lst-cl', 'lst-pt', 'lst-hist'].filter(l => map.getLayer(l)) });
   if (f.length) {
     const t = f[0];
     if (t.layer.id === 'lst-cl') { const z = await map.getSource('lst').getClusterExpansionZoom(t.properties.cluster_id); map.easeTo({ center: t.geometry.coordinates, zoom: z + 0.3 }); return; }
+    if (t.layer.id === 'infra-pt') return openInfra(R.infra.find(p => p.id === t.properties.id));
     if (t.layer.id === 'prj-pt') return openProject(R.projects.find(p => p.id === t.properties.id));
     return openListing(R.byId.get(t.properties.id));
   }
@@ -508,20 +634,32 @@ async function onMapClick(e) {
     popup = new maplibregl.Popup({ closeButton: true, offset: 8 }).setLngLat([p.lon, p.lat]).setHTML(`<b>${esc(p.n || 'ohne Namen')}</b><br>${esc(POIG.find(g => g[0] === p.g)[1])} · ${esc(p.cat.replace(/_/g, ' '))}<br><small>Quelle: Overture Places</small>`).addTo(map);
     return;
   }
+  const sf = L.sites ? map.queryRenderedFeatures(e.point, { layers: ['sites-f'] }) : [];
+  if (sf.length) return openConstr(R.sites[sf[0].properties.i], e.lngLat);
+  const hf = S.heat !== 'aus' && map.getZoom() < 14.5 ? map.queryRenderedFeatures(e.point, { layers: ['heat-f'] }) : [];
+  if (hf.length) {
+    const h = hf[0].properties;
+    if (S.heat === 'gebiet') { const rows = FL.filter(x => (x.kreis || x.gem) === h.n); S.sel = { t: 'area' }; return openPanel(h.n, 'Preisniveau mit den aktiven Filtern', areaHtml(R, rows) + (typeof pipeAreaHtml === 'function' ? pipeAreaHtml(R, p => (p.kreis || p.gem) === h.n) : '')); }
+    if (popup) popup.remove();
+    popup = new maplibregl.Popup({ offset: 6 }).setLngLat(e.lngLat).setHTML(`<b>${fmt(h.v)} CHF/m²</b><br>aus ${h.c} Angeboten im Umkreis von 1,5 km`).addTo(map);
+    return;
+  }
   const bf = map.getLayer('bld-f') ? map.queryRenderedFeatures(e.point, { layers: ['bld-f'] }) : [];
   if (bf.length) return openBuilding(bf[0], e.lngLat);
   openSite(e.lngLat.lng, e.lngLat.lat, 'Standort');
 }
+// erst nach dem Öffnen des Fensters fliegen: setPadding bricht eine laufende Bewegung ab
+const fly = (center, zoom) => setTimeout(() => map.flyTo({ center, zoom }), 0);
 function setSel(lon, lat) {
   if (!map) return;
-  if (lon != null && !map.isMoving() && !map.getBounds().contains([lon, lat])) map.easeTo({ center: [lon, lat] });
+  if (lon != null) setTimeout(() => { if (!map.isMoving() && !map.getBounds().contains([lon, lat])) map.easeTo({ center: [lon, lat] }); }, 0);
   map.getSource('sel')?.setData(FC(lon == null ? [] : [{ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: {} }]));
 }
 function applyLayerVis() {
   if (!map || !map.getLayer('bg')) return;
   const vis = (id, on) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
   vis('lst-pt', L.lst); vis('lst-cl', L.lst || L.hist); vis('lst-cnt', L.lst || L.hist); vis('lst-p', L.lst); vis('lst-hist', L.hist);
-  vis('prj-pt', L.prj); vis('bld-f', L.bld && !L.b3d); vis('bld-3d', L.b3d); vis('gem-l', L.gem); vis('kreis-l', L.kreis); vis('gem-lbl', L.gem || L.kreis);
+  vis('prj-pt', L.prj); vis('sites-f', L.sites); vis('sites-l', L.sites); vis('infra-pt', L.infra); vis('bld-f', L.bld && !L.b3d); vis('bld-3d', L.b3d); vis('gem-l', L.gem); vis('kreis-l', L.kreis); vis('gem-lbl', L.gem || L.kreis);
   vis('road-lbl', L.lbl); vis('green-f', L.green !== false); vis('rail-l', L.rail !== false); vis('tram-l', L.rail !== false);
   for (const [g] of POIG) vis('poi-' + g, L[g]);
   map.setFilter('poi-lbl', ['in', ['get', 'g'], ['literal', POIG.filter(([g]) => L[g]).map(g => g[0])]]);
@@ -537,7 +675,9 @@ function applyLayerVis() {
   if (L.lst) for (const t in TYP) lg.push(`<div><i style="background:${TYPCOL[t]}"></i>${TYP[t]}</div>`);
   if (L.lst) lg.push(`<div><i style="background:#fff;border-color:#d6127e"></i>Neubau-Angebot</div>`);
   if (L.hist) lg.push(`<div><i style="background:#8a979d"></i>Früheres Angebot</div>`);
-  if (L.prj) lg.push(`<div><i style="background:#d6127e;border-radius:2px;transform:rotate(45deg)"></i>Neubauprojekt (recherchiert)</div>`);
+  if (L.prj) lg.push(`<div><i style="background:#d6127e;border-radius:2px;transform:rotate(45deg)"></i>Projekt bewilligt, im Bau oder Verkauf</div><div><i style="background:#fff;border:3px solid #d6127e;border-radius:2px;transform:rotate(45deg)"></i>Projekt geplant</div>`);
+  if (L.sites) lg.push('<div><i style="background:#e8a317"></i>Baustelle (OpenStreetMap)</div>');
+  if (L.infra) lg.push('<div><i style="width:0;height:0;border:6px solid transparent;border-bottom:11px solid #0b6b57;border-top:0;background:none;border-radius:0"></i>Infrastrukturprojekt</div>');
   lg.push(`<div style="margin-top:4px;color:var(--mute)">Inserate sind Beispieldaten</div>`);
   $('legend').innerHTML = lg.join('');
 }
@@ -546,25 +686,31 @@ function applyLayerVis() {
 function setMode(m) {
   S.mode = m; S.boxA = null;
   $('modebar').style.display = m ? 'block' : 'none';
-  $('modet').textContent = m === 'box' ? 'Erste Ecke des Bereichs antippen' : m === 'rad' ? 'Mittelpunkt des Radius antippen' : '';
+  $('modet').textContent = m === 'box' ? 'Erste Ecke des Bereichs antippen' : m === 'rad' ? 'Mittelpunkt des Radius antippen' : m === 'poly' ? 'Eckpunkte der Fläche antippen' : '';
+  S.polyDraft = []; $('modeok').hidden = true; if (!m) drawGeo();
   if (m && innerWidth <= 820) $('side').classList.remove('open');
 }
 function modeClick(e) {
   const p = [e.lngLat.lng, e.lngLat.lat];
+  if (S.mode === 'poly') { S.polyDraft.push(p); $('modeok').hidden = S.polyDraft.length < 3; $('modet').textContent = S.polyDraft.length < 3 ? `${S.polyDraft.length} von mindestens 3 Punkten` : `${S.polyDraft.length} Punkte`; drawGeo(); return; }
   if (S.mode === 'box') {
     if (!S.boxA) { S.boxA = p; $('modet').textContent = 'Gegenüberliegende Ecke antippen'; return; }
     const a = S.boxA; S.box = [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[0], p[0]), Math.max(a[1], p[1])];
   } else S.circle = p;
-  setMode(null); drawGeo(); applyFilters();
+  setMode(null); applyFilters(); openArea();
 }
 function drawGeo() {
   const f = [];
   if (S.box) { const [a, b, c, d] = S.box; f.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[a, b], [c, b], [c, d], [a, d], [a, b]]] }, properties: {} }); }
   if (S.circle) { const r = readF().rad, ring = []; for (let i = 0; i <= 64; i++) { const t = i / 64 * 2 * Math.PI; ring.push([S.circle[0] + Math.cos(t) * r / MX, S.circle[1] + Math.sin(t) * r / MY]); } f.push({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [ring] }, properties: {} }); }
+  const pg = S.polyDraft.length ? S.polyDraft : S.poly;
+  if (pg) { const ring = [...pg, pg[0]]; f.push({ type: 'Feature', geometry: pg.length < 3 ? { type: 'LineString', coordinates: ring } : { type: 'Polygon', coordinates: [ring] }, properties: {} }); }
   map?.getSource('draw')?.setData(FC(f));
   const t = [];
   if (S.box) t.push('Bereich aktiv <button class="btn ghost sm" data-clr="box">entfernen</button>');
   if (S.circle) t.push('Radius aktiv <button class="btn ghost sm" data-clr="rad">entfernen</button>');
+  if (S.poly) t.push('Eigene Fläche aktiv <button class="btn ghost sm" data-clr="poly">entfernen</button>');
+  if (t.length) t.push('<button class="btn sm" id="b_area">Gebiet auswerten</button>');
   $('geoinfo').innerHTML = t.join('<br>');
 }
 
@@ -620,25 +766,31 @@ function rangeHtml(v, o) {
   <div class="mk" style="left:${X(v.med)}"></div><div class="lb" style="left:${X(v.med)}">Median ${fmt(v.med / 1000)}k</div>
   <div class="mk o" style="left:${X(o.ppm)}"></div><div class="lb o" style="left:${X(o.ppm)}">Objekt ${fmt(o.ppm / 1000)}k</div></div>`;
 }
-function valHtml(R, o) {
+function valHtml(R, o) { S.valObj = o; return `<section class="blk" id="valbox">${valInner(R, o)}</section>`; }
+function weightsHtml() {
+  return `<details id="wbox" ${S.wOpen ? 'open' : ''}><summary>Gewichtung anpassen</summary><div class="wgrid">${DIMS.map(([k, l]) => `<label for="w_${k}">${l}</label><input type="range" id="w_${k}" data-w="${k}" min="0" max="5" step="1" value="${S.W[k]}"><output>${S.W[k]}</output>`).join('')}</div><button class="btn ghost sm" id="wreset">Standard wiederherstellen</button></details>`;
+}
+function valInner(R, o) {
   const v = valuate(R, o);
-  if (!v) return '<section class="blk"><h3>Preisvergleich</h3><p class="hint">Ohne Preis und Fläche ist kein m²-Vergleich möglich.</p></section>';
+  if (!v) return '<h3>Preisvergleich</h3><p class="hint">Für den Vergleich fehlen Preis oder Fläche, oder es gibt weniger als drei passende Objekte.</p>';
   const maxc = Math.max(0.05, ...v.contrib.map(c => Math.abs(c.c)), Math.abs(v.unexpl || 0));
-  const cRow = (label, c, cls = '') => { const w = Math.abs(c) / maxc * 50; return `<span>${esc(label)}</span><span class="z"><i class="${c < 0 ? 'n' : ''} ${cls}" style="${c >= 0 ? 'left:50%' : 'right:50%'};width:${w}%"></i></span><em>${pct(Math.exp(c) - 1, 1)}</em>`; };
-  return `<section class="blk"><h3>Ist der Preis marktgerecht?</h3>
-  <div class="verdict ${v.verdict[0]}"><b>${v.verdict[1]}</b><br><span class="hint" style="margin:0">${v.verdict[2]}</span></div>
+  const cRow = (label, c) => `<span>${esc(label)}</span><span class="z"><i class="${c < 0 ? 'n' : ''}" style="${c >= 0 ? 'left:50%' : 'right:50%'};width:${Math.abs(c) / maxc * 50}%"></i></span><em>${pct(Math.exp(c) - 1)}</em>`;
+  const why = c => DIMS.map(([k, l]) => [l, c.d[k]]).filter(z => z[1] > 0.8).sort((a, b) => b[1] - a[1]).slice(0, 2).map(z => z[0]).join(', ');
+  return `<h3>Ist der Preis marktgerecht?</h3>
+  <div class="verdict ${v.verdict[0]}"><b>${v.verdict[1]}</b> (${pct(o.ppm / v.est - 1)})<br><span class="hint" style="margin:0">${v.verdict[2]}</span></div>
   <div class="row"><div><div class="hint" style="margin:0">Angebotspreis</div><div class="big">${fmt(o.ppm)}</div><div class="hint" style="margin:0">CHF/m²</div></div>
-  <div><div class="hint" style="margin:0">Median Vergleich</div><div class="big">${fmt(v.med)}</div><div class="hint" style="margin:0">CHF/m², ${v.cs.length} Objekte</div></div>
-  <div><div class="hint" style="margin:0">Abweichung</div><div class="big" style="color:${v.dev > 0.05 ? 'var(--bad)' : v.dev < -0.05 ? 'var(--ok)' : 'inherit'}">${pct(v.dev)}</div><div class="hint" style="margin:0">zum Median</div></div></div>
+  <div><div class="hint" style="margin:0">Vergleichswert</div><div class="big">${fmt(v.est)}</div><div class="hint" style="margin:0">auf dieses Objekt umgerechnet</div></div>
+  <div><div class="hint" style="margin:0">Median ähnlicher</div><div class="big">${fmt(v.med)}</div><div class="hint" style="margin:0">${pct(v.dev)} Abweichung</div></div></div>
   ${rangeHtml(v, o)}
-  ${kv([['Durchschnitt Vergleich', chf(v.avg) + '/m²', 'calc'], ['Bandbreite (10–90 %)', `${fmt(v.p10)} – ${fmt(v.p90)} CHF/m²`, 'calc'], ['Min – Max', `${fmt(v.min)} – ${fmt(v.max)}`, 'calc'],
+  ${kv([['Vergleichswert gesamt', o.flaeche ? chf(v.est * o.flaeche) : '–', 'est'], ['Durchschnitt (gewichtet)', chf(v.avg) + '/m²', 'calc'], ['Bandbreite (10–90 %)', `${fmt(v.p10)} – ${fmt(v.p90)} CHF/m²`, 'calc'],
     [o.kreis ? 'Niveau ' + o.kreis : 'Niveau Quartier', v.quart.m ? `${chf(v.quart.m)}/m² (${v.quart.n})` : '–', 'calc'], ['Niveau Gemeinde ' + (o.gem || ''), v.gem.m ? `${chf(v.gem.m)}/m² (${v.gem.n})` : '–', 'calc'], ['Niveau Region ' + R.name, `${chf(v.reg.m)}/m² (${v.reg.n})`, 'calc'],
-    ['Modellwert', v.pred ? `${chf(v.pred)}/m² → ${chf(v.pred * o.flaeche)}` : '–', 'est'], ['Aufschlag/Abschlag', v.pred ? pct(o.ppm / v.pred - 1) + ' zum Modellwert' : '–', 'est'], ['Aussagekraft', v.conf + ` (Streuung ±${Math.round(v.iqr * 50)} %, Ø ${v.dk.toFixed(1).replace('.', ',')} km entfernt${v.model ? ', R² ' + v.model.r2.toFixed(2) : ''})`, null]])}
-  ${v.model ? `<h3 style="margin-top:12px">Woher kommt die Abweichung?</h3><p class="hint">Unterschied zu den Vergleichsobjekten, zerlegt mit einem Preismodell (Regression auf ${v.model.n} Angeboten).</p>
-  <div class="contrib">${v.contrib.slice(0, 7).map(c => cRow(c.label, c.c)).join('')}<span><b>Durch Merkmale erklärt</b></span><span></span><em>${pct(Math.exp(v.explained) - 1)}</em>${cRow('Nicht erklärt (Preisaufschlag)', v.unexpl)}</div>` : ''}
-  <p class="note">Angebotspreise sind keine Transaktionspreise. Verglichen wird mit Inseraten (hier Beispieldaten). Für eine belastbare Bewertung echte Inserate und Handänderungsdaten importieren.</p>
-  <h3>Vergleichsobjekte</h3><div class="scroll"><table class="stack"><thead><tr><th>Objekt</th><th class="n">m²</th><th class="n">Bj.</th><th class="n">CHF/m²</th><th class="n">Distanz</th></tr></thead><tbody>
-  ${v.cs.map(c => `<tr class="clk" data-lst="${esc(c.x.id)}"><td>${zi(c.x.zimmer)} Zi. ${esc(c.x.typ)}${c.x.neubau ? ' · Neubau' : ''}<br><small>${esc(c.x.adresse)} · ${esc(c.x.zustand)} · ${esc(c.x.status === 'historisch' ? 'früher ' + c.x.datum.slice(0, 7) : 'aktuell')}</small></td><td class="n">${fmt(c.x.flaeche)}</td><td class="n">${esc(c.x.baujahr ?? '–')}</td><td class="n">${fmt(c.x.ppm)}</td><td class="n">${(c.dk).toFixed(1).replace('.', ',')} km</td></tr>`).join('')}</tbody></table></div></section>`;
+    ['Aussagekraft', `${v.conf}<br><small>${v.cs.length} Objekte, Ø Ähnlichkeit ${Math.round(v.msim * 100)} %, Ø ${v.dk.toFixed(1).replace('.', ',')} km</small>`, null]])}
+  ${weightsHtml()}
+  ${v.model ? `<h3 style="margin-top:14px">Woher kommt die Abweichung?</h3><p class="hint">Unterschied zu den ähnlichsten Objekten, zerlegt mit einem Preismodell aus ${v.model.n} Angeboten.</p>
+  <div class="contrib">${v.contrib.slice(0, 7).map(c => cRow(c.label, c.c)).join('')}<span><b>Durch Merkmale erklärt</b></span><span></span><em>${pct(Math.exp(v.explained) - 1)}</em>${cRow('Nicht erklärt', v.unexpl)}</div>` : ''}
+  <p class="note">Angebotspreise sind keine Verkaufspreise.${v.demo ? ` ${v.demo} von ${v.cs.length} Vergleichsobjekten sind Beispieldaten. Das Ergebnis zeigt nur, wie die Methode arbeitet.` : ''}</p>
+  <h3>Ähnlichste Objekte</h3><table class="cmpt"><thead><tr><th>Objekt</th><th class="n">CHF/m²</th><th class="n">Ähnlich</th></tr></thead><tbody>
+  ${v.cs.map(c => `<tr class="clk" data-lst="${esc(c.x.id)}"><td>${zi(c.x.zimmer)} Zi., ${fmt(c.x.flaeche)} m², Bj. ${esc(c.x.baujahr ?? '–')}${c.x.neubau ? ', Neubau' : ''}<br><small>${esc(c.x.adresse)}, ${c.dk.toFixed(1).replace('.', ',')} km, ${esc(c.x.zustand || 'Zustand unbekannt')}, ${esc(AUSST[c.x.ausst] || 'Ausstattung unbekannt')}${c.x.status === 'historisch' ? ', von ' + esc((c.x.datum || '').slice(0, 7)) : ''}${why(c) ? `<br>Weicht ab bei: ${why(c)}` : ''}</small></td><td class="n">${fmt(c.x.ppm)}</td><td class="n"><b>${Math.round(c.sim * 100)} %</b></td></tr>`).join('')}</tbody></table>`;
 }
 function openListing(x) {
   if (!x) return;
@@ -652,7 +804,7 @@ function openListing(x) {
   ${valHtml(R, x)}
   <section class="blk"><h3>Objektdaten</h3>${kv([
     ['Objektart', esc(TYP[x.typ] || x.typ) + (x.neubau ? ' · Neubau' : ' · Bestand'), dp], ['Wohnfläche', x.flaeche ? fmt(x.flaeche) + ' m²' : '–', x.flaeche ? dp : null], ['Zimmer', zi(x.zimmer), dp],
-    ['Baujahr', esc(x.baujahr ?? 'fehlt'), x.baujahr ? dp : null], ['Zustand', esc(x.zustand ?? '–'), x.zustand ? dp : null], ['Etage', x.etage == null ? (x.typ === 'ETW' ? 'fehlt' : '–') : x.etage === 0 ? 'EG' : x.etage + '. OG', x.etage != null ? dp : null],
+    ['Baujahr', esc(x.baujahr ?? 'fehlt'), x.baujahr ? dp : null], ['Zustand', esc(x.zustand ?? '–'), x.zustand ? dp : null], ['Ausstattung', (AUSST[x.ausst] || 'fehlt') + (x.merk?.length ? ' (' + esc(x.merk.join(', ')) + ')' : ''), x.ausst ? dp : null], ['Etage', x.etage == null ? (x.typ === 'ETW' ? 'fehlt' : '–') : x.etage === 0 ? 'EG' : x.etage + '. OG', x.etage != null ? dp : null],
     x.grund ? ['Grundstück', fmt(x.grund) + ' m²', dp] : null, ['Verfügbar', esc(x.verfuegbar || '–'), dp], ['Inseriert', esc(x.datum || '–') + (x.status === 'historisch' ? ' (nicht mehr aktiv)' : ''), dp],
     ['Anbieter', esc(x.anbieter || '–'), dp], ['Portal', esc(x.portal || '–'), dp], ['Gemeinde', esc(x.gem || '–'), 'ver'], x.kreis ? ['Stadtkreis', esc(x.kreis), 'ver'] : null,
     dupTxt ? ['Dubletten', dupTxt, 'calc'] : null, x.issues.length ? ['Datenprüfung', '<span style="color:var(--warn)">' + x.issues.map(esc).join(', ') + '</span>', null] : null])}</section>
@@ -667,15 +819,15 @@ function openProject(p) {
   const mic = micro(R, p.lon, p.lat);
   const neu = R.listings.filter(x => !x.dupOf && !x.out && x.neubau && distM(p.lon, p.lat, x.lon, x.lat) < 2500);
   const bes = R.listings.filter(x => !x.dupOf && !x.out && !x.neubau && x.typ === 'ETW' && distM(p.lon, p.lat, x.lon, x.lat) < 1500);
-  const html = `<p class="note">Recherchiert am ${esc(p.erhoben)} aus öffentlichen Quellen. Angaben nicht amtlich geprüft.${p.lageUngefaehr ? ' <b>Lage nur ungefähr</b> (' + esc(p.lageText) + ').' : ''}</p>
+  const html = `<p class="note">${p.src === 'import' ? 'Eigener Import vom' : 'Stand der Websuche'} ${esc(p.erhoben)}. Nicht amtlich geprüft.${p.unsicher ? ' <b>Nur schwach belegt.</b>' : ''}${p.lageUngefaehr ? ' <b>Lage nur ungefähr</b> (' + esc(p.lageText) + ').' : ''}</p>
   ${kv([['Status', esc(PSTAT[p.status] || p.status), 'ver'], ['Fertigstellung', esc(p.fertig || 'offen'), p.fertig && p.fertig !== 'offen' ? 'ver' : null], ['Bauherrschaft', esc(p.bauherr || 'nicht recherchiert'), p.bauherr ? 'ver' : null],
-    ['Architektur / GU', esc(p.architekt || 'nicht recherchiert'), p.architekt ? 'ver' : null], ['Wohnungen', p.wohnungen ? fmt(p.wohnungen) : 'nicht recherchiert', p.wohnungen ? 'ver' : null], ['Eigentum / Miete', esc(p.art || '–'), 'ver'],
+    ['Architektur / GU', esc(p.architekt || 'nicht recherchiert'), p.architekt ? 'ver' : null], ['Wohnungen', p.wohnungen ? fmt(p.wohnungen) + (p.zusaetzlich != null && p.zusaetzlich !== p.wohnungen ? `, davon ${fmt(p.zusaetzlich)} zusätzlich` : '') : 'nicht bekannt', p.wohnungen ? 'ver' : null], ['Eigentum / Miete', esc(p.art || '–'), 'ver'],
     ['Preise', p.preisVon ? `${chf(p.preisVon)} – ${chf(p.preisBis)}` : 'nicht bekannt', p.preisVon ? 'ver' : null], ['Wohnungsgrössen / Flächen', esc(p.groessen || 'nicht recherchiert'), p.groessen ? 'ver' : null], ['Preis pro m²', p.ppm ? chf(p.ppm) : 'nicht bekannt', p.ppm ? 'ver' : null],
     ['Gemeinde', esc(p.gem || '–'), 'ver'], p.kreis ? ['Stadtkreis', esc(p.kreis), 'ver'] : null, ['Hinweis', esc(p.hinweis || '–'), null]])}
   <section class="blk"><h3>Quellen</h3><ul class="ql">${(p.quellen || []).map(q => `<li><a href="${esc(q.u)}" target="_blank" rel="noopener">${esc(q.t)}</a></li>`).join('')}</ul></section>
   <section class="blk"><h3>Preisumfeld</h3>${kv([['Neubau-Angebote (2,5 km)', `${neu.length} · Median ${chf(median(neu.map(x => x.ppm)))}/m²`, 'demo'], ['Bestand ETW (1,5 km)', `${bes.length} · Median ${chf(median(bes.map(x => x.ppm)))}/m²`, 'demo'],
     ['Neubau-Aufschlag', neu.length && bes.length ? pct(median(neu.map(x => x.ppm)) / median(bes.map(x => x.ppm)) - 1) : '–', 'calc']])}</section>
-  ${microHtml(mic)}${nearbyHtml(R, p.lon, p.lat, p.id)}${macroHtml(R, p.gem)}`;
+  ${potHtml(R, p.lon, p.lat, p)}${microHtml(mic)}${nearbyHtml(R, p.lon, p.lat, p.id)}${macroHtml(R, p.gem)}`;
   openPanel(p.name, `Neubauprojekt · ${esc(PSTAT[p.status] || p.status)}${p.src === 'import' ? ' <span class="tag t-ver">Import</span>' : ''}`, html);
   saveHot();
 }
@@ -685,7 +837,7 @@ function customForm(lon, lat, pre = {}) {
   <div class="row"><div><label for="c_typ">Objektart</label><select id="c_typ"><option value="ETW">Eigentumswohnung</option><option value="EFH">Einfamilienhaus</option><option value="MFH">Mehrfamilienhaus</option></select></div><div><label for="c_preis">Preis CHF</label><input id="c_preis" type="number" step="10000" value="${pre.preis || 1200000}"></div></div>
   <div class="row"><div><label for="c_fl">Fläche m²</label><input id="c_fl" type="number" value="${pre.flaeche || 100}"></div><div><label for="c_zi">Zimmer</label><input id="c_zi" type="number" step="0.5" value="3.5"></div></div>
   <div class="row"><div><label for="c_bj">Baujahr</label><input id="c_bj" type="number" value="${pre.baujahr || 2012}"></div><div><label for="c_et">Etage</label><input id="c_et" type="number" value="2"></div></div>
-  <div class="row"><div><label for="c_zu">Zustand</label><select id="c_zu"><option>neuwertig</option><option selected>renoviert</option><option>teilsaniert</option><option>unsaniert</option></select></div><div><label for="c_neu">Neubau</label><select id="c_neu"><option value="0">Nein</option><option value="1">Ja</option></select></div></div>
+  <div class="row"><div><label for="c_zu">Zustand</label><select id="c_zu"><option>neuwertig</option><option selected>renoviert</option><option>teilsaniert</option><option>unsaniert</option></select></div><div><label for="c_au">Ausstattung</label><select id="c_au"><option value="1">einfach</option><option value="2" selected>Standard</option><option value="3">gehoben</option><option value="4">exklusiv</option></select></div><div><label for="c_neu">Neubau</label><select id="c_neu"><option value="0">Nein</option><option value="1">Ja</option></select></div></div>
   <div class="row" style="margin-top:10px"><button class="btn acc" type="submit">Preis prüfen</button></div></form><div id="cres"></div></section>`;
 }
 function locate(R, lon, lat) {
@@ -706,7 +858,7 @@ function openSite(lon, lat, title, extraTop = '') {
   const here = R.listings.filter(x => !x.dupOf && distM(lon, lat, x.lon, x.lat) < 30);
   const html = `${extraTop}${kv([['Nächste Adresse', ad ? esc(ad.s) : 'Adressindex lädt bei der ersten Suche', ad ? 'ver' : null], ['Gemeinde', esc(loc.gem || '–'), 'ver'], loc.kreis ? ['Stadtkreis', esc(loc.kreis), 'ver'] : null, ['Koordinaten', `${lat.toFixed(5)}, ${lon.toFixed(5)}`, null]])}
   ${here.length ? `<section class="blk"><h3>Angebote an diesem Ort</h3><table><tbody>${here.map(x => `<tr class="clk" data-lst="${esc(x.id)}"><td>${esc(x.zimmer)} Zi. ${esc(TYP[x.typ])}</td><td class="n">${chf(x.preis)}</td></tr>`).join('')}</tbody></table></section>` : ''}
-  ${customForm(lon, lat)}${microHtml(mic)}${nearbyHtml(R, lon, lat)}${loc.gem ? macroHtml(R, loc.gem) : ''}`;
+  ${potHtml(R, lon, lat, loc)}${customForm(lon, lat)}${microHtml(mic)}${nearbyHtml(R, lon, lat)}${loc.gem ? macroHtml(R, loc.gem) : ''}`;
   openPanel(title, ad ? esc(ad.s) : `${esc(loc.gem || '')}`, html);
   saveHot();
 }
@@ -724,6 +876,83 @@ function openById(sel) {
   if (sel.t === 'lst') openListing(R.byId.get(sel.id));
   else if (sel.t === 'prj') openProject(R.projects.find(p => p.id === sel.id));
   else if (sel.t === 'site') openSite(sel.lon, sel.lat, 'Standort');
+}
+
+/* ---------- Neubau-Pipeline ---------- */
+const FIX = new Set(['bewilligt', 'in_bau', 'kurz_vor', 'verkauf', 'fertig']); // Bau gesichert
+const units = a => a.reduce((s, p) => s + (p.wohnungen || 0), 0);
+const ha = m2 => (m2 / 1e4).toFixed(1).replace('.', ',') + ' ha';
+function pipeAreaHtml(R, test) {
+  const pr = FP.filter(test), st = R.sites.filter(q => q.k === 'bau' && test({ lon: q.x, lat: q.y, gem: q.gem, kreis: q.kreis }));
+  return `<section class="blk"><h3>Künftiges Angebot im Gebiet</h3>${kv([['Neubauprojekte', `${pr.length} (${fmt(units(pr))} Wohnungen bekannt)`, 'ver'], ['Baustellen', `${st.length} (${ha(st.reduce((s, q) => s + q.m2, 0))})`, 'ver']])}
+  ${pr.length ? '<table><tbody>' + pr.map(p => `<tr class="clk" data-prj="${esc(p.id)}"><td><b>${esc(p.name)}</b><br><small>${esc(PSTAT[p.status])}, ${esc(p.fertig)}</small></td><td class="n">${p.wohnungen ? fmt(p.wohnungen) + ' Whg.' : '–'}</td></tr>`).join('') + '</tbody></table>' : ''}</section>`;
+}
+function openInfra(p) {
+  if (!p) return; S.sel = null;
+  openPanel(p.name, `${esc(p.art)}, ${esc(ISTAT[p.stand])}`, `<p>${esc(p.text)}</p>${kv([['In Betrieb', 'um ' + p.jahr, 'ver'], ['Stand', esc(ISTAT[p.stand]), 'ver'], ['Einflussbereich im Modell', fmt(p.radius) + ' m, auslaufend bis ' + fmt(p.radius * 2) + ' m', null]])}<section class="blk"><h3>Quellen</h3><ul class="ql">${p.quellen.map(q => `<li><a href="${esc(q.u)}" target="_blank" rel="noopener">${esc(q.t)}</a></li>`).join('')}</ul><p class="hint">Stand der Websuche vom 22. Dezember 2026.</p></section>`);
+}
+function openConstr(q, ll) {
+  const art = { bau: 'Baustelle', brache: 'Brache', andere: 'Baustelle, laut Name kein Wohnungsbau' }[q.k];
+  openSite(ll.lng, ll.lat, q.n || art, `<p class="note"><b>${art}</b>, ${fmt(q.m2)} m² Fläche. Quelle: OpenStreetMap. Was gebaut wird, steht dort meist nicht. Fertige Bauten können noch als Baustelle eingetragen sein.</p>`);
+}
+function renderPipe() {
+  const R = S.R[S.reg]; if (!R) return;
+  const F = readF(), P = [...FP].sort((a, b) => (a.jahr || 9999) - (b.jahr || 9999)), sites = R.sites.filter(q => q.k === 'bau' && geoOK(F, q.x, q.y, q.gem, q.kreis, null));
+  const ys = P.map(p => p.jahr).filter(Boolean), cols = [];
+  if (ys.length) for (let y = Math.min(...ys); y <= Math.max(...ys); y++) cols.push([y, P.filter(p => p.jahr === y)]);
+  if (P.some(p => !p.jahr)) cols.push(['offen', P.filter(p => !p.jahr)]);
+  const mx = Math.max(1, ...cols.map(c => units(c[1]))), tot = units(P), fix = units(P.filter(p => FIX.has(p.status))), noU = P.filter(p => !p.wohnungen).length;
+  const area = new Map(); const A = k => area.get(k) || area.set(k, { u: 0, n: 0, m2: 0, s: 0 }).get(k);
+  for (const p of P) { const a = A(p.kreis || p.gem); a.u += p.wohnungen || 0; a.n++; }
+  for (const q of sites) { const a = A(q.kreis || q.gem); a.m2 += q.m2; a.s++; }
+  const rows = [...area].map(([k, a]) => ({ k, ...a, pot: areaPot(R, k) })).sort((a, b) => b.u - a.u || b.m2 - a.m2);
+  $('pipec').innerHTML = `<h2>${esc(R.name)}: ${fmt(tot)} Wohnungen in ${P.length} Projekten</h2>
+  <p class="note">Die Liste ist nicht vollständig. Sie enthält Projekte aus der Websuche und deine Importe. Baustellen stammen aus OpenStreetMap. Ein vollständiges Verzeichnis der Baubewilligungen ist noch nicht angebunden.</p>
+  <div class="kpis"><div class="kpi"><b>${fmt(fix)}</b><span>Wohnungen bewilligt, im Bau oder Verkauf</span></div><div class="kpi"><b>${fmt(tot - fix)}</b><span>Wohnungen geplant oder im Baugesuch</span></div><div class="kpi"><b>${sites.length}</b><span>Baustellen</span></div><div class="kpi"><b>${ha(sites.reduce((s, q) => s + q.m2, 0))}</b><span>Baustellenfläche</span></div></div>
+  <div class="grid2"><div class="card"><h3>Wohnungen nach Bezugsjahr</h3><div class="lgd"><span><i class="s1"></i>bewilligt, im Bau oder Verkauf</span><span><i class="s2"></i>geplant oder im Baugesuch</span></div>
+   <div class="ybars">${cols.map(([y, ps]) => { const a = units(ps.filter(p => FIX.has(p.status))), b = units(ps) - a; return `<div class="ycol" title="${y}: ${a} gesichert, ${b} geplant&#10;${esc(ps.map(p => p.name).join(', ') || 'keine bekannt')}"><em>${a + b || ''}</em><div class="yst" style="height:${(a + b) / mx * 150}px">${b ? `<i class="s2" style="flex:${b}"></i>` : ''}${a ? `<i class="s1" style="flex:${a}"></i>` : ''}</div><span>${y}</span></div>`; }).join('')}</div>
+   <p class="hint">${noU ? noU + ' Projekte ohne bekannte Wohnungszahl fehlen in den Balken. ' : ''}Bei Ersatzneubauten zählt die ganze Siedlung, nicht nur der Zuwachs.</p></div>
+  <div class="card"><h3>Infrastrukturprojekte</h3><table><tbody>${R.infra.map(p => `<tr class="clk" data-infra="${p.id}"><td><b>${esc(p.name)}</b><br><small>${esc(ISTAT[p.stand])}. ${esc(p.text)}</small></td><td class="n">${p.jahr}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card" style="margin-top:14px"><h3>Projekte</h3><div class="scroll"><table class="stack"><thead><tr><th>Projekt</th><th>Status</th><th>Ort</th><th>Bezug</th><th class="n">Wohnungen</th></tr></thead><tbody>${P.map(p => `<tr class="clk" data-prj="${esc(p.id)}"><td><b>${esc(p.name)}</b></td><td>${esc(PSTAT[p.status])}</td><td>${esc(p.kreis || p.gem || '–')}</td><td>${esc(p.fertig)}</td><td class="n">${p.wohnungen ? fmt(p.wohnungen) : '–'}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card" style="margin-top:14px"><h3>Wo künftig Angebot entsteht</h3><div class="scroll"><table class="stack"><thead><tr><th>Gebiet</th><th class="n">Wohnungen</th><th class="n">Projekte</th><th class="n">Baustellen</th><th class="n">Fläche</th><th class="n">Potenzial</th></tr></thead><tbody>${rows.map(a => `<tr><td>${esc(a.k)}</td><td class="n">${a.u ? fmt(a.u) : '–'}</td><td class="n">${a.n || '–'}</td><td class="n">${a.s}</td><td class="n">${ha(a.m2)}</td><td class="n">${a.pot ?? '–'}</td></tr>`).join('')}</tbody></table></div><p class="hint">Potenzial: 0 bis 100, Mittel über bis zu 12 Wohnadressen im Gebiet. Erklärung in jedem Standort-Fenster.</p></div>`;
+}
+
+/* ---------- Entwicklungspotenzial ----------
+   Vier Bausteine, je 0–100. Bausteine ohne echte Daten zählen nicht mit und werden so ausgewiesen. */
+const ISTAT = { in_bau: 'im Bau', beschlossen: 'beschlossen, noch nicht im Bau', geplant: 'geplant' };
+const ISTF = { in_bau: 1, beschlossen: 0.8, geplant: 0.4 };
+function activity(R, lon, lat) {
+  const n = (a, x, y, f) => a.reduce((s, q) => { const d = distM(lon, lat, q[x], q[y]); return d < 2000 ? s + f(q) * (1 - d / 2000) : s; }, 0);
+  return [n(R.projects, 'lon', 'lat', p => p.wohnungen || 0), n(R.sites.filter(q => q.k === 'bau'), 'x', 'y', q => q.m2)];
+}
+function potential(R, lon, lat, loc) {
+  if (!R.actRef) { const pts = R.listings.filter(x => x.src === 'demo'), st = Math.max(1, Math.floor(pts.length / 150)); const a = pts.filter((_, i) => i % st === 0).map(x => activity(R, x.lon, x.lat)); R.actRef = [0, 1].map(k => a.map(z => z[k]).sort((p, q) => p - q)); }
+  const rank = (k, v) => v <= 0 ? 0 : R.actRef[k].filter(z => z < v).length / R.actRef[k].length * 100;
+  const [u, m2] = activity(R, lon, lat), out = [];
+  const near = R.projects.filter(p => distM(lon, lat, p.lon, p.lat) < 2000), ns = R.sites.filter(q => q.k === 'bau' && distM(lon, lat, q.x, q.y) < 2000);
+  out.push({ k: 'Neubauaktivität', w: 3, s: (rank(0, u) + rank(1, m2)) / 2, t: `${near.length} Projekte mit ${fmt(units(near))} Wohnungen und ${ns.length} Baustellen (${ha(ns.reduce((s, q) => s + q.m2, 0))}) in 2 km` });
+  let best = null; for (const p of R.infra) for (const c of p.pts) { const d = distM(lon, lat, c[0], c[1]), f = d <= p.radius ? 1 : Math.max(0, 2 - d / p.radius); const v = 100 * f * ISTF[p.stand] * Math.max(0.2, 1 - Math.max(0, p.jahr - 2026) / 30); if (v > (best?.s || 0)) best = { s: v, p, d }; }
+  out.push({ k: 'Infrastrukturprojekte', w: 3, s: best?.s || 0, t: best ? `${best.p.name}, ${ISTAT[best.p.stand]}, um ${best.p.jahr}, ${fmt(best.d)} m entfernt` : 'keines der erfassten Projekte in Reichweite' });
+  const g = R.gemInfo[loc?.gem], gr = g?.grow;
+  out.push(gr != null ? { k: 'Bevölkerungswachstum', w: 2, s: Math.max(0, Math.min(100, 20 + gr * 320)), t: `${loc.gem}: ${pct(gr)} von ${g.popY0} bis ${g.popY1}` } : { k: 'Bevölkerungswachstum', w: 2, s: null, t: 'Zeitreihe je Gemeinde noch nicht angebunden' });
+  // Angebotsentwicklung: letzte 12 Monate gegen die 12 davor, gleiche Wohnung
+  const a = R.listings.filter(x => x.typ === 'ETW' && !x.dupOf && !x.out && x.ppm && x.datum && distM(lon, lat, x.lon, x.lat) < 2000);
+  const n1 = a.filter(x => yearsAgo(x.datum) <= 1), n0 = a.filter(x => yearsAgo(x.datum) > 1 && yearsAgo(x.datum) <= 2);
+  const dm = a.some(x => x.src === 'demo');
+  if (n1.length >= 5 && n0.length >= 5) { const dp = median(n1.map(x => stdPpm(R, x))) / median(n0.map(x => stdPpm(R, x))) - 1; out.push({ k: 'Angebotsentwicklung', w: 2, demo: dm, s: Math.max(0, Math.min(100, 50 + dp * 500)), t: `Preis gleicher Wohnungen ${pct(dp)} zum Vorjahr, ${n1.length} Angebote (Vorjahr ${n0.length})` }); }
+  else out.push({ k: 'Angebotsentwicklung', w: 2, s: null, demo: dm, t: 'zu wenige Angebote in 2 km' });
+  const use = out.filter(q => q.s != null && !q.demo), W = use.reduce((s, q) => s + q.w, 0);
+  return { parts: out, n: use.length, score: use.length >= 2 ? Math.round(use.reduce((s, q) => s + q.w * q.s, 0) / W) : null };
+}
+function areaPot(R, k) {
+  R.potA = R.potA || {}; if (k in R.potA) return R.potA[k];
+  const pts = R.listings.filter(x => (x.kreis || x.gem) === k), st = Math.max(1, Math.floor(pts.length / 12)), v = pts.filter((_, i) => i % st === 0).slice(0, 12).map(x => potential(R, x.lon, x.lat, x).score).filter(z => z != null);
+  return R.potA[k] = v.length >= 3 ? Math.round(mean(v)) : null;
+}
+function potHtml(R, lon, lat, loc) {
+  const p = potential(R, lon, lat, loc);
+  return `<section class="blk"><h3>Entwicklungspotenzial</h3><div class="row" style="align-items:center;gap:12px"><span class="score" style="flex:none;background:var(--ink);color:var(--bg)">${p.score ?? '–'}</span><div class="hint" style="margin:0">von 100, aus ${p.n} von 4 Bausteinen. Zeigt, wie viel sich hier bewegt, nicht ob Preise steigen. Viel Neubau kann Mieten und Preise auch bremsen.</div></div>
+  <div class="bars wide">${p.parts.map(q => `<div class="bar"${q.demo || q.s == null ? ' style="opacity:.6"' : ''}><span>${esc(q.k)}</span><span><b style="width:${Math.round(q.s || 0)}%"></b></span><em>${q.s == null ? 'fehlt' : Math.round(q.s)}</em></div><p class="hint" style="margin:-3px 0 4px">${esc(q.t)}${q.demo ? '. Beispieldaten, zählt nicht mit' : ''}</p>`).join('')}</div></section>`;
 }
 
 /* ---------- Suche ---------- */
@@ -767,7 +996,7 @@ function showResults() {
 function goResult(x) {
   $('qres').style.display = 'none';
   setView('karte');
-  map.flyTo({ center: [x.lon, x.lat], zoom: x.z || 17 });
+  fly([x.lon, x.lat], x.z || 17);
   if (x.k === 'prj') openProject(S.R[S.reg].projects.find(p => p.id === x.id));
   else if (x.k === 'lst') openListing(S.R[S.reg].byId.get(x.id));
   else if (x.k === 'adr' || x.k === 'poi') openSite(x.lon, x.lat, x.t);
@@ -853,13 +1082,14 @@ function renderComp() {
     ['Objekt', o => `${zi(o.zimmer)} Zi. ${esc(TYP[o.typ])}${o.neubau ? ' · Neubau' : ''}`],
     ['Adresse', o => esc(o.adresse || 'Eigene Eingabe') + '<br><small>' + esc(o.gem || '') + (o.kreis ? ', ' + esc(o.kreis) : '') + '</small>'],
     ['Preis', o => chf(o.preis), o => o.preis, 'min'], ['Wohnfläche', o => fmt(o.flaeche) + ' m²', o => o.flaeche, 'max'], ['CHF/m²', o => fmt(o.ppm), o => o.ppm, 'min'],
-    ['Baujahr', o => esc(o.baujahr ?? '–'), o => o.baujahr, 'max'], ['Zustand', o => esc(o.zustand || '–')],
+    ['Baujahr', o => esc(o.baujahr ?? '–'), o => o.baujahr, 'max'], ['Zustand', o => esc(o.zustand || '–')], ['Ausstattung', o => esc(AUSST[o.ausst] || '–'), o => o.ausst, 'max'],
     ['Mikrolage', o => o.mic.score + ' / 100', o => o.mic.score, 'max'], ['ÖV-Halt', o => fmt(o.mic.d.oevx) + ' m', o => -o.mic.d.oevx, 'max'], ['Einkauf', o => fmt(o.mic.d.einkauf) + ' m', o => -o.mic.d.einkauf, 'max'], ['Schule', o => fmt(o.mic.d.schule) + ' m', o => -o.mic.d.schule, 'max'],
     ['Lärm (geschätzt)', o => esc(o.mic.laerm)],
-    ['Median Vergleich', (o, v) => v ? fmt(v.med) : '–'], ['Abweichung Median', (o, v) => v ? pct(v.dev) : '–', (o, v) => v ? -v.dev : null, 'max'],
-    ['Nicht erklärter Aufschlag', (o, v) => v && v.unexpl != null ? pct(Math.exp(v.unexpl) - 1) : '–', (o, v) => v && v.unexpl != null ? -v.unexpl : null, 'max'],
+    ['Vergleichswert CHF/m²', (o, v) => v ? fmt(v.est) : '–'], ['Median ähnlicher Objekte', (o, v) => v ? fmt(v.med) : '–'],
+    ['Abweichung zum Vergleichswert', (o, v) => v && v.unexpl != null ? pct(Math.exp(v.unexpl) - 1) : '–', (o, v) => v && v.unexpl != null ? -v.unexpl : null, 'max'],
     ['Einschätzung', (o, v) => v ? `<b>${esc(v.verdict[1])}</b>` : '–'], ['Daten', o => o.src === 'demo' ? '<span class="tag t-demo">Beispiel</span>' : o.src === 'custom' ? 'Eigene Eingabe' : '<span class="tag t-ver">Import</span>']];
-  const body = rows.map(([k, f, sc]) => {
+  const body = rows.map(([k, f, sc0, dir]) => {
+    const sc = sc0 && ((o, v) => { const z = sc0(o, v); return z == null || !isFinite(z) ? null : dir === 'min' ? -z : z; });
     let best = null;
     if (sc) { const s = vals.map(({ o, v }) => sc(o, v)); const ok = s.filter(z => z != null && isFinite(z)); if (ok.length > 1) best = Math.max(...ok); }
     return `<tr><th>${esc(k)}</th>${vals.map(({ o, v }) => { const s = sc ? sc(o, v) : null; return `<td${best != null && s === best ? ' style="color:var(--acc);font-weight:800"' : ''}>${f(o, v)}</td>`; }).join('')}</tr>`;
@@ -871,6 +1101,7 @@ function renderComp() {
 const COLS = { preis: ['preis', 'price', 'kaufpreis', 'verkaufspreis', 'angebotspreis'], flaeche: ['flaeche', 'fläche', 'wohnflaeche', 'wohnfläche', 'area', 'm2', 'surface', 'living_space'], zimmer: ['zimmer', 'rooms', 'anzahl_zimmer'],
   baujahr: ['baujahr', 'year', 'year_built', 'baujahr_gebaeude'], typ: ['typ', 'objektart', 'type', 'kategorie'], lat: ['lat', 'latitude', 'breite', 'y'], lon: ['lon', 'lng', 'longitude', 'laenge', 'länge', 'x'],
   adresse: ['adresse', 'address', 'strasse', 'straße', 'street'], plz: ['plz', 'postleitzahl', 'zip', 'postcode'], ort: ['ort', 'gemeinde', 'city', 'locality'], zustand: ['zustand', 'condition', 'modernisierung'],
+  ausst: ['ausstattung', 'ausbaustandard', 'standard'], merk: ['merkmale', 'extras'],
   etage: ['etage', 'stockwerk', 'floor'], datum: ['datum', 'inseratsdatum', 'date', 'published'], status: ['status'], portal: ['portal', 'plattform', 'quelle', 'source'], url: ['url', 'link'], anbieter: ['anbieter', 'makler', 'provider'],
   neubau: ['neubau', 'new_building'], grund: ['grundstueck', 'grundstück', 'grundstuecksflaeche', 'plot'], verfuegbar: ['verfuegbar', 'verfügbar', 'bezug', 'availability'],
   name: ['projektname', 'name'], pstatus: ['projektstatus', 'pstatus'], wohnungen: ['wohnungen', 'anzahl_wohnungen'], bauherr: ['bauherr', 'entwickler', 'bauherrschaft'], fertig: ['fertigstellung', 'fertig'] };
@@ -908,12 +1139,12 @@ async function importRows(raw, quelle, zuverl) {
     const base = { region: rk, src: 'import', quelle, zuverl, importiert: todayStr(), lon, lat, ...loc, id: `imp-${Date.now().toString(36)}-${i}` };
     if (m.name && (m.pstatus || m.wohnungen || m.bauherr)) {
       const st = Object.entries(PSTAT).find(([k, v]) => (m.pstatus || '').toLowerCase().includes(v.toLowerCase().split(' ')[0]) || (m.pstatus || '').toLowerCase() === k);
-      S.imports.push({ ...base, kind: 'projekt', name: m.name, status: st ? st[0] : 'geplant', wohnungen: toNum(m.wohnungen), bauherr: m.bauherr || null, fertig: m.fertig || 'offen', art: m.typ || '–', quellen: m.url ? [{ t: quelle, u: m.url }] : [], erhoben: todayStr(), lageUngefaehr: !(toNum(m.lon)), lageText: m.adresse || '' });
+      S.imports.push({ ...base, kind: 'projekt', name: m.name, status: st ? st[0] : 'geplant', wohnungen: toNum(m.wohnungen), bauherr: m.bauherr || null, fertig: m.fertig || 'offen', jahr: +((m.fertig || '').match(/20\d\d/g) || []).pop() || null, art: m.typ || '–', quellen: m.url ? [{ t: quelle, u: m.url }] : [], erhoben: todayStr(), lageUngefaehr: !(toNum(m.lon)), lageText: m.adresse || '' });
       log.prj++; continue;
     }
     const t = (m.typ || 'ETW').toLowerCase(), typ = /efh|einfamil|haus$|house|villa/.test(t) ? 'EFH' : /mfh|mehrfam|rendite|anlage/.test(t) ? 'MFH' : 'ETW';
     const z = (m.zustand || '').toLowerCase();
-    S.imports.push({ ...base, kind: 'inserat', typ, preis: toNum(m.preis), flaeche: toNum(m.flaeche), zimmer: toNum(m.zimmer), baujahr: toNum(m.baujahr), etage: toNum(m.etage),
+    S.imports.push({ ...base, kind: 'inserat', typ, preis: toNum(m.preis), flaeche: toNum(m.flaeche), zimmer: toNum(m.zimmer), baujahr: toNum(m.baujahr), etage: toNum(m.etage), ausst: m.ausst ? (/exkl|lux/i.test(m.ausst) ? 4 : /gehob|hoch/i.test(m.ausst) ? 3 : /einf|tief/i.test(m.ausst) ? 1 : 2) : null, merk: m.merk ? m.merk.split(/[,|]/).map(z => z.trim()).filter(Boolean) : [],
       zustand: /neu|erst/.test(z) ? 'neuwertig' : /reno|moder|saniert$/.test(z) && !/teil|un/.test(z) ? 'renoviert' : /teil/.test(z) ? 'teilsaniert' : /un|alt|bedürf/.test(z) ? 'unsaniert' : (z ? 'teilsaniert' : null),
       neubau: /^(1|ja|true|yes|x)$/i.test(m.neubau || '') || (toNum(m.baujahr) >= 2025), datum: m.datum || todayStr(), status: /hist|verkauft|alt|inaktiv/i.test(m.status || '') ? 'historisch' : 'aktiv',
       portal: m.portal || quelle, url: m.url || null, anbieter: m.anbieter || null, adresse: m.adresse || '', plz: m.plz || '', ort: m.ort || loc.gem || '', grund: toNum(m.grund), verfuegbar: m.verfuegbar || null });
@@ -932,14 +1163,14 @@ function geocode(a, plz) {
   return null;
 }
 function persistImports() { try { localStorage.setItem('immoatlas.imports.v1', JSON.stringify(S.imports.map(({ mic, issues, dups, dupOf, out, ppm, _x, _y, quart, ...r }) => r))); } catch (e) { } }
-const TEMPLATE = 'adresse;plz;ort;objektart;preis;flaeche;zimmer;baujahr;zustand;etage;datum;status;portal;url\nBahnhofstrasse 10;8001;Zürich;Eigentumswohnung;2450000;105;3.5;1998;renoviert;3;2026-12-01;aktiv;Eigene Recherche;\n';
+const TEMPLATE = 'adresse;plz;ort;objektart;preis;flaeche;zimmer;baujahr;zustand;ausstattung;etage;datum;status;portal;url\nBahnhofstrasse 10;8001;Zürich;Eigentumswohnung;2450000;105;3.5;1998;renoviert;gehoben;3;2026-12-01;aktiv;Eigene Recherche;\n';
 function csvOf(rows) { const h = ['id', 'typ', 'adresse', 'plz', 'ort', 'gem', 'kreis', 'preis', 'flaeche', 'zimmer', 'baujahr', 'zustand', 'etage', 'datum', 'status', 'ppm', 'mikrolage', 'quelle']; return h.join(';') + '\n' + rows.map(x => h.map(k => k === 'ppm' ? Math.round(x.ppm || 0) : k === 'mikrolage' ? x.mic.score : String(x[k] ?? '').replace(/;/g, ',')).join(';')).join('\n'); }
 function renderData() {
   const R = S.R[S.reg]; if (!R) return;
   const L2 = R.listings, iss = {};
   for (const x of L2) for (const i of x.issues) iss[i] = (iss[i] || 0) + 1;
   const approx = R.projects.filter(p => p.lageUngefaehr).length;
-  const shown = FL.slice(0, 300);
+  const shown = FL.slice(0, 300), bt = R.bt || (R.bt = backtest(R));
   $('datac').innerHTML = `<h2>Datenquellen, Qualität und eigene Daten</h2>
   <div class="grid2">
   <div class="card"><h3>Quellen in dieser Version</h3><div class="scroll"><table class="stack"><thead><tr><th>Daten</th><th>Quelle</th><th>Stand</th><th>Verlässlichkeit</th></tr></thead><tbody>
@@ -947,28 +1178,31 @@ function renderData() {
    <tr><td>Gemeinde- und Kreisgrenzen, Einwohner</td><td>Overture Divisions (OSM, Wikidata)</td><td>Dez. 2026</td><td>hoch / Einwohner mittel</td></tr>
    <tr><td>Haltestellen, Läden, Schulen, Gastro …</td><td>Overture Places (Meta, Microsoft, OSM u. a.)</td><td>Dez. 2026</td><td>mittel (Vertrauenswert ≥ 0,55)</td></tr>
    <tr><td>Adressen (Suche, Geocoding)</td><td>Overture Addresses</td><td>Dez. 2026</td><td>hoch</td></tr>
-   <tr><td>Neubauprojekte (${R.projects.filter(p => p.src !== 'import').length})</td><td>Web-Recherche, je Projekt verlinkt</td><td>22.12.2026</td><td>mittel – Status prüfen</td></tr>
+   <tr><td>Neubauprojekte (${R.projects.filter(p => p.src !== 'import').length})</td><td>Web-Recherche, je Projekt verlinkt</td><td>22.12.2026</td><td>mittel, Status prüfen</td></tr>
+   <tr><td>Baustellen (${R.sites.length})</td><td>OpenStreetMap über Overture Maps</td><td>Dez. 2026</td><td>Lage hoch, Nutzung meist unbekannt</td></tr>
+   <tr><td>Infrastrukturprojekte (${R.infra.length})</td><td>Websuche, je Projekt verlinkt</td><td>22.12.2026</td><td>mittel, Termine verschieben sich</td></tr>
    <tr><td>Inserate</td><td><b>Synthetische Beispieldaten</b> auf echten Gebäuden</td><td>erzeugt 22.12.2026</td><td>keine – nur zum Testen</td></tr>
    <tr><td>Landeskarte, Luftbild, Parzellen, Lärm, Bauzonen</td><td>geo.admin.ch (online, nur ausserhalb der Claude-Vorschau)</td><td>laufend</td><td>amtlich</td></tr>
   </tbody></table></div>
-  <p class="hint">Immobilienportale (Homegate, ImmoScout24, newhome, Comparis) erlauben automatisches Auslesen laut ihren Nutzungsbedingungen nicht. Vorgesehen sind daher: Export/CSV-Import, Partner-Schnittstellen (z. B. Datenlizenz bei Portalen oder Anbietern wie Wüest Partner, IAZI, PriceHubble), Makler-Feeds und manuelle Erfassung.</p></div>
+  <p class="hint">Homegate und ImmoScout24 verbieten das systematische Auslesen laut einem Bericht über ihre AGB vom Juli 2026. Den Originaltext habe ich nicht geprüft, für die übrigen Portale ist es offen. Diese Version liest deshalb keine Portale aus. Vorgesehen sind: Export/CSV-Import, Partner-Schnittstellen (z. B. Datenlizenz bei Portalen oder Anbietern wie Wüest Partner, IAZI, PriceHubble), Makler-Feeds und manuelle Erfassung.</p></div>
   <div class="card"><h3>Datenqualität ${esc(R.name)}</h3>${barsHtml(Object.entries(iss).map(([k, v]) => ({ k, v, c: 'var(--warn)' })).sort((a, b) => b.v - a.v))}
    ${kv([['Inserate gesamt', fmt(L2.length), null], ['davon Dubletten (zusammengeführt)', fmt(L2.filter(x => x.dupOf).length), 'calc'], ['Ausreisser beim m²-Preis', fmt(L2.filter(x => x.out).length), 'calc'], ['Projekte mit ungefährer Lage', `${approx} von ${R.projects.length}`, null], ['Modell ETW', R.model.w ? `R² ${R.model.w.r2.toFixed(2)} · ${R.model.w.n} Objekte` : '–', 'calc'], ['Modell Häuser', R.model.h ? `R² ${R.model.h.r2.toFixed(2)} · ${R.model.h.n} Objekte` : '–', 'calc']])}
    <p class="hint">Dubletten: gleiche Objektart und Zimmerzahl, &lt; 40 m entfernt, Fläche und Preis ±3 %. Ausreisser: robuste Abweichung &gt; 3,5 vom Median.</p></div>
+  <div class="card"><h3>Test des Vergleichsmodells</h3><p class="hint">Jede Testwohnung wird aus den anderen geschätzt. Angegeben ist der mittlere Fehler (Median) gegen den Angebotspreis, ${bt.n} Wohnungen.</p>${bt.n ? barsHtml([{ k: 'Alle im Umkreis 1 km', v: bt.radius * 100, c: 'var(--mute)' }, { k: 'Ähnliche, gewichtet', v: bt.sim * 100 }, { k: 'Dazu umgerechnet', v: bt.adj * 100, c: 'var(--acc)' }], v => v.toFixed(1).replace('.', ',') + ' %') : ''}<p class="hint">${R.listings.some(x => x.src === 'demo') ? 'Mit Beispieldaten sagt das nichts über echte Genauigkeit. Es zeigt nur, dass die Rechnung funktioniert.' : ''}</p></div>
   <div class="card"><h3>Eigene Daten importieren</h3>
    <div class="drop" id="drop"><p>CSV- oder JSON-Datei hierher ziehen oder auswählen</p><input type="file" id="ffile" accept=".csv,.txt,.json,.tsv"></div>
    <div class="row"><div><label for="imp_q">Quellenname</label><input id="imp_q" type="text" placeholder="z. B. Exposé Muster AG"></div><div><label for="imp_z">Zuverlässigkeit</label><select id="imp_z"><option>hoch</option><option selected>mittel</option><option>tief</option></select></div></div>
    <label for="imp_t">Oder Tabelle einfügen (mit Kopfzeile)</label><textarea id="imp_t" rows="4" placeholder="adresse;plz;preis;flaeche;zimmer;baujahr"></textarea>
    <div class="row" style="margin-top:8px"><button class="btn acc" id="b_imp">Importieren</button><button class="btn ghost" id="b_tpl">Vorlage kopieren</button></div>
    <div id="implog" class="hint"></div>
-   <p class="hint">Erkannte Spalten: Adresse, PLZ, Ort, Objektart, Preis, Fläche, Zimmer, Baujahr, Zustand, Etage, Datum, Status, Portal, URL, Lat/Lon. Projekte mit Spalten Projektname + Projektstatus/Wohnungen. Ohne Koordinaten wird die Adresse über den Adressindex verortet. Importe bleiben in diesem Browser gespeichert (${S.imports.length} vorhanden${S.imports.length ? ' · <button class="btn ghost sm" id="b_impclr">alle löschen</button>' : ''}).</p></div>
+   <p class="hint">Erkannte Spalten: Adresse, PLZ, Ort, Objektart, Preis, Fläche, Zimmer, Baujahr, Zustand, Ausstattung, Etage, Datum, Status, Portal, URL, Lat/Lon. Projekte und Baubewilligungen mit den Spalten Projektname, Projektstatus, Wohnungen, Fertigstellung. Ohne Koordinaten wird die Adresse über den Adressindex verortet. Importe bleiben in diesem Browser gespeichert (${S.imports.length} vorhanden${S.imports.length ? ' · <button class="btn ghost sm" id="b_impclr">alle löschen</button>' : ''}).</p></div>
   <div class="card"><h3>Ausbau-Fahrplan</h3><ol class="ql">
-   <li><b>Phase 1 Karte</b> – erledigt: echte Strassen, Gebäude, Grenzen, Infrastruktur.</li>
-   <li><b>Phase 2 Immobilien</b> – Projekte recherchiert; echte Inserate über Import / Lizenz.</li>
-   <li><b>Phase 3 Filter & Daten</b> – erledigt im Browser; nächster Schritt PostGIS-Datenbank.</li>
-   <li><b>Phase 4 Standort</b> – Mikrolage erledigt; Makro braucht BFS-, GWR- und Lärmkataster-Import.</li>
-   <li><b>Phase 5 Preisvergleich</b> – Vergleichsmodell erledigt; mit echten Daten neu kalibrieren.</li>
-   <li><b>Phase 6 KI</b> – Exposé-PDFs auslesen, Lagebeschrieb, Prognosen.</li></ol></div>
+   <li><b>Karte:</b> fertig. Strassen, Gebäude, Grenzen, Infrastruktur, Baustellen.</li>
+   <li><b>Parzellen:</b> amtliche Grenzen und Flächen anbinden.</li>
+   <li><b>Immobilien:</b> echte Inserate über Import oder Lizenz.</li>
+   <li><b>Neubau:</b> amtliche Baugesuche und Bewilligungen anbinden.</li>
+   <li><b>Preise:</b> Heatmap und Vergleichsmodell stehen, mit echten Daten neu einstellen.</li>
+   <li><b>Potenzial:</b> Bevölkerung und Leerstand der Gemeinden ergänzen.</li></ol></div>
   </div>
   <div class="card" style="margin-top:14px"><h3>Trefferliste <small>${fmt(FL.length)} Inserate im Filter${FL.length > 300 ? ', erste 300' : ''}</small></h3><div class="row" style="margin-bottom:8px"><button class="btn ghost sm" id="b_csv">Als CSV kopieren</button><span id="csvok" class="hint"></span></div>
   <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Objekt</th><th>Adresse</th><th class="n">Preis</th><th class="n">m²</th><th class="n">CHF/m²</th><th class="n">Bj.</th><th class="n">Lage</th><th>Daten</th></tr></thead><tbody>
@@ -980,17 +1214,17 @@ function renderData() {
 function setView(v) {
   S.view = v;
   for (const a of document.querySelectorAll('nav.views a')) { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
-  $('dash').hidden = v !== 'dashboard'; $('comp').hidden = v !== 'vergleich'; $('data').hidden = v !== 'daten';
+  $('dash').hidden = v !== 'dashboard'; $('pipe').hidden = v !== 'pipeline'; if (v === 'pipeline') renderPipe(); $('comp').hidden = v !== 'vergleich'; $('data').hidden = v !== 'daten';
   if (v === 'dashboard') renderDash(); if (v === 'vergleich') renderComp(); if (v === 'daten') renderData();
   if (v === 'karte' && map) setTimeout(() => map.resize(), 0);
   saveHot();
 }
-function route() { const h = location.hash.slice(1); setView(['karte', 'dashboard', 'vergleich', 'daten'].includes(h) ? h : 'karte'); }
+function route() { const h = location.hash.slice(1); setView(['karte', 'dashboard', 'pipeline', 'vergleich', 'daten'].includes(h) ? h : 'karte'); }
 
 /* ---------- Ebenen-Schalter ---------- */
 function chip(id, label, col, on) { return `<label class="chip"><input type="checkbox" data-l="${id}" ${on ? 'checked' : ''}>${col ? `<i style="background:${col}"></i>` : ''}${esc(label)}</label>`; }
 function buildLayerUI() {
-  $('l_imm').innerHTML = chip('lst', 'Aktuelle Angebote', TYPCOL.ETW, L.lst) + chip('hist', 'Frühere Angebote', '#8a979d', L.hist) + chip('prj', 'Neubauprojekte', '#d6127e', L.prj);
+  $('l_imm').innerHTML = chip('lst', 'Aktuelle Angebote', TYPCOL.ETW, L.lst) + chip('hist', 'Frühere Angebote', '#8a979d', L.hist) + chip('prj', 'Neubauprojekte', '#d6127e', L.prj) + chip('sites', 'Baustellen', '#e8a317', L.sites) + chip('infra', 'Infrastrukturprojekte', '#0b6b57', L.infra);
   $('l_poi').innerHTML = POIG.map(([g, l, c]) => chip(g, l, c, L[g])).join('');
   $('l_base').innerHTML = chip('bld', 'Gebäude', null, L.bld) + chip('b3d', 'Gebäude 3D', null, L.b3d) + chip('gem', 'Gemeindegrenzen', '#a8551b', L.gem) + chip('kreis', 'Stadtkreise', '#566770', L.kreis) + chip('lbl', 'Strassennamen', null, L.lbl) + chip('green', 'Grünflächen', '#9ccf7a', true) + chip('rail', 'Bahn & Tram', null, true);
   $('l_onl').innerHTML = ONLINE.map(([id, l]) => chip(id, l, null, L[id])).join('');
@@ -999,7 +1233,7 @@ function buildLayerUI() {
 
 /* ---------- Region wechseln ---------- */
 async function switchRegion(rk, keepSel) {
-  S.reg = rk; S.box = null; S.circle = null; drawGeo();
+  S.reg = rk; S.box = S.circle = S.poly = null; drawGeo();
   for (const b of document.querySelectorAll('#regsel button')) b.setAttribute('aria-pressed', b.dataset.r === rk);
   closePanel();
   const R = await loadRegion(rk);
@@ -1020,40 +1254,49 @@ function restoreFields(o) {
   for (const id of ['f_typ', 'f_zust', 'f_stat', 'f_pst']) if (o[id]) for (const i of $(id).querySelectorAll('input')) i.checked = o[id].includes(i.value);
 }
 function saveHot() {
-  const st = { reg: S.reg, view: S.view, cmp: S.cmp, f: fieldVals(), L, sel: S.sel, box: S.box, circle: S.circle };
-  try { localStorage.setItem('immoatlas.ui.v1', JSON.stringify({ reg: S.reg, L, cmp: S.cmp })); } catch (e) { }
+  const st = { reg: S.reg, view: S.view, cmp: S.cmp, f: fieldVals(), L, sel: S.sel, box: S.box, circle: S.circle, poly: S.poly };
+  try { localStorage.setItem('immoatlas.ui.v1', JSON.stringify({ reg: S.reg, L, cmp: S.cmp, W: S.W, heat: S.heat, heatAdj: S.heatAdj })); } catch (e) { }
   S.hotState = st;
 }
 
 /* ---------- Ereignisse ---------- */
 function bind() {
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-lst],[data-prj],[data-cmp],[data-uncmp],[data-zoom],[data-clr]');
+    const t = e.target.closest('[data-infra],[data-lst],[data-prj],[data-cmp],[data-uncmp],[data-zoom],[data-clr]');
     if (!t) return;
     const R = S.R[S.reg];
     if (t.dataset.cmp) { const id = t.dataset.cmp; if (!S.cmp.includes(id)) { if (S.cmp.length >= 4) S.cmp.shift(); S.cmp.push(id); } t.textContent = 'Im Vergleich ✓'; $('cmpn').textContent = S.cmp.length; saveHot(); return; }
     if (t.dataset.uncmp) { S.cmp = S.cmp.filter(i => i !== t.dataset.uncmp); renderComp(); saveHot(); return; }
-    if (t.dataset.zoom) { const [lo, la] = t.dataset.zoom.split(',').map(Number); setView('karte'); map.flyTo({ center: [lo, la], zoom: 17 }); return; }
-    if (t.dataset.clr) { if (t.dataset.clr === 'box') S.box = null; else S.circle = null; drawGeo(); applyFilters(); return; }
-    if (t.dataset.lst) { const x = R.byId.get(t.dataset.lst); if (!x) return; if (S.view !== 'karte') { location.hash = 'karte'; } map.flyTo({ center: [x.lon, x.lat], zoom: Math.max(map.getZoom(), 15.5) }); openListing(x); return; }
-    if (t.dataset.prj) { const p = R.projects.find(q => q.id === t.dataset.prj); if (p) { map.flyTo({ center: [p.lon, p.lat], zoom: 15.5 }); openProject(p); } }
+    if (t.dataset.zoom) { const [lo, la] = t.dataset.zoom.split(',').map(Number); setView('karte'); fly([lo, la], 17); return; }
+    if (t.dataset.clr) { if (t.dataset.clr === 'box') S.box = null; else if (t.dataset.clr === 'poly') S.poly = null; else S.circle = null; drawGeo(); applyFilters(); return; }
+    if (t.dataset.lst) { const x = R.byId.get(t.dataset.lst); if (!x) return; if (S.view !== 'karte') { location.hash = 'karte'; } fly([x.lon, x.lat], Math.max(map.getZoom(), 15.5)); openListing(x); return; }
+    if (t.dataset.infra) { const p = R.infra.find(q => q.id === t.dataset.infra); location.hash = 'karte'; fly(p.pts[0], 13.5); return openInfra(p); }
+    if (t.dataset.prj) { if (S.view !== 'karte') location.hash = 'karte'; const p = R.projects.find(q => q.id === t.dataset.prj); if (p) { fly([p.lon, p.lat], 15.5); openProject(p); } }
   });
   document.addEventListener('submit', e => {
     if (e.target.id !== 'cform') return;
     e.preventDefault();
     const R = S.R[S.reg], f = e.target, lon = +f.dataset.lon, lat = +f.dataset.lat, loc = locate(R, lon, lat);
-    const o = { id: 'eigen-' + Date.now().toString(36), src: 'custom', typ: $('c_typ').value, preis: +$('c_preis').value, flaeche: +$('c_fl').value, zimmer: +$('c_zi').value, baujahr: +$('c_bj').value || null, etage: +$('c_et').value, zustand: $('c_zu').value, neubau: $('c_neu').value === '1', datum: todayStr(), status: 'aktiv', lon, lat, ...loc, quart: loc.kreis || loc.gem || '', dups: [] };
+    const o = { id: 'eigen-' + Date.now().toString(36), src: 'custom', typ: $('c_typ').value, preis: +$('c_preis').value, flaeche: +$('c_fl').value, zimmer: +$('c_zi').value, baujahr: +$('c_bj').value || null, etage: +$('c_et').value, zustand: $('c_zu').value, ausst: +$('c_au').value, neubau: $('c_neu').value === '1', datum: todayStr(), status: 'aktiv', lon, lat, ...loc, quart: loc.kreis || loc.gem || '', dups: [] };
     o.ppm = o.preis / o.flaeche; o.mic = micro(R, lon, lat); o.adresse = nearestAddr(R, lon, lat)?.s || 'Eigene Eingabe';
     (S.custom ||= {})[o.id] = o;
     $('cres').innerHTML = valHtml(R, o) + `<button class="btn acc sm" data-cmp="${o.id}">Zum Vergleich</button>`;
   });
+  $('detail').addEventListener('input', e => { const k = e.target.dataset.w; if (!k) return; S.W[k] = +e.target.value; e.target.nextElementSibling.textContent = e.target.value; clearTimeout(bind.w); bind.w = setTimeout(() => reval('w_' + k), 200); });
+  $('detail').addEventListener('click', e => { if (e.target.id === 'wreset') { S.W = { ...W0 }; reval('wreset'); } });
+  $('detail').addEventListener('toggle', e => { if (e.target.id === 'wbox') S.wOpen = e.target.open; }, true);
   $('regsel').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.r !== S.reg) switchRegion(b.dataset.r); });
   document.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of document.querySelectorAll('.tabs button')) x.setAttribute('aria-selected', x === b); $('pf').hidden = b.dataset.t !== 'f'; $('pl').hidden = b.dataset.t !== 'l'; });
   $('pf').addEventListener('input', e => { if (e.target.id === 'f_radius' && S.circle) drawGeo(); clearTimeout(bind.t); bind.t = setTimeout(applyFilters, 180); });
   $('pf').addEventListener('change', () => applyFilters());
   $('pl').addEventListener('change', e => { const k = e.target.dataset.l; if (!k) return; L[k] = e.target.checked; applyLayerVis(); saveHot(); });
   $('b_box').onclick = () => setMode('box'); $('b_rad').onclick = () => setMode('rad'); $('modex').onclick = () => setMode(null);
-  $('b_reset').onclick = () => { for (const id of FIELDS) { const e = $(id); if (e.type === 'checkbox') e.checked = id === 'f_dup' || id === 'f_out'; else if (id === 'f_radius') e.value = 1000; else e.value = ''; } for (const id of ['f_typ', 'f_zust', 'f_pst']) for (const i of $(id).querySelectorAll('input')) i.checked = true; for (const i of $('f_stat').querySelectorAll('input')) i.checked = i.value === 'aktiv'; S.box = S.circle = null; drawGeo(); applyFilters(); };
+  $('b_reset').onclick = () => { for (const id of FIELDS) { const e = $(id); if (e.type === 'checkbox') e.checked = id === 'f_dup' || id === 'f_out'; else if (id === 'f_radius') e.value = 1000; else e.value = ''; } for (const id of ['f_typ', 'f_zust', 'f_pst']) for (const i of $(id).querySelectorAll('input')) i.checked = true; for (const i of $('f_stat').querySelectorAll('input')) i.checked = i.value === 'aktiv'; S.box = S.circle = S.poly = null; drawGeo(); applyFilters(); };
+  $('b_poly').onclick = () => setMode('poly');
+  $('modeok').onclick = () => { S.poly = [...S.polyDraft]; setMode(null); applyFilters(); openArea(); };
+  $('geoinfo').addEventListener('click', e => { if (e.target.id === 'b_area') openArea(); });
+  $('heatbar').addEventListener('click', e => { const b = e.target.closest('[data-heat]'); if (!b) return; S.heat = b.dataset.heat; updateHeat(); saveHot(); });
+  $('heatadj').onchange = e => { S.heatAdj = e.target.checked; updateHeat(); saveHot(); };
   $('dclose').onclick = closePanel;
   $('b_side').onclick = () => $('side').classList.toggle('open');
   addEventListener('keydown', e => { if (e.key === 'Escape') { if (S.mode) setMode(null); else closePanel(); $('qres').style.display = 'none'; } });
@@ -1077,6 +1320,7 @@ function bind() {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', restyle);
   new MutationObserver(restyle).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 }
+function reval(focus) { const b = $('valbox'); if (!b || !S.valObj) return; b.innerHTML = valInner(S.R[S.reg], S.valObj); $(focus)?.focus(); saveHot(); }
 function restyle() { const R = S.R[S.reg]; if (!R || !map) return; const c = map.getCenter(), z = map.getZoom(); initMap(R); map.jumpTo({ center: c, zoom: z }); }
 function readFile(f) {
   const r = new FileReader();
@@ -1096,7 +1340,7 @@ async function runImport(text, quelle) {
 /* ---------- Start ---------- */
 async function start(hot) {
   buildLayerUI(); bind();
-  try { const u = JSON.parse(localStorage.getItem('immoatlas.ui.v1') || 'null'); if (u) { Object.assign(L, u.L || {}); S.cmp = u.cmp || []; S.reg = u.reg || 'zh'; } } catch (e) { }
+  try { const u = JSON.parse(localStorage.getItem('immoatlas.ui.v1') || 'null'); if (u) { Object.assign(L, u.L || {}); S.cmp = u.cmp || []; S.W = { ...W0, ...u.W }; if (u.heat) S.heat = u.heat; if (u.heatAdj != null) S.heatAdj = u.heatAdj; S.reg = u.reg || 'zh'; } } catch (e) { }
   try { S.imports = JSON.parse(localStorage.getItem('immoatlas.imports.v1') || '[]'); } catch (e) { S.imports = []; }
   if (hot && hot.reg) { S.reg = hot.reg; S.cmp = hot.cmp || S.cmp; Object.assign(L, hot.L || {}); S.restoreF = hot.f; S.pendingSel = hot.sel; if (hot.view && !location.hash) location.hash = hot.view; }
   buildLayerUI();
@@ -1104,8 +1348,9 @@ async function start(hot) {
   try {
     S.meta = await getJSON('data/meta.json', 'Start');
     S.projects = (await getJSON('data/projects.json', 'Projekte')).map(p => ({ ...p, src: 'recherche' }));
+    S.infra = await getJSON('data/infra.json', 'Infrastruktur');
     await switchRegion(S.reg);
-    if (hot) { S.box = hot.box || null; S.circle = hot.circle || null; drawGeo(); }
+    if (hot) { S.box = hot.box || null; S.circle = hot.circle || null; S.poly = hot.poly || null; drawGeo(); applyFilters(); }
     route();
   } catch (e) {
     console.error(e);

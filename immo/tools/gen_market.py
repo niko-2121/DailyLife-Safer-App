@@ -9,6 +9,7 @@ Inserate importiert werden.
 Aufruf: python3 gen_market.py <ordner-mit-pkl> <datenordner>
 """
 import sys, json, pickle, random, math, datetime
+from shapely import wkb
 from shapely.geometry import Point, shape
 from shapely.strtree import STRtree
 from shapely.ops import unary_union
@@ -40,6 +41,7 @@ def lonlat(x, y, o):
 
 projects_src = json.load(open(f"{TOOLS}/projects_src.json"))
 projects = []
+SITES = [r for r in pickle.load(open(f"{SRC}/land_use.pkl", "rb")) if r["class"] in ("construction", "brownfield")]
 for rk, R in meta["regions"].items():
     o = R["origin"]
     adr = json.load(open(f"{DST}/{rk}_adr.json"))
@@ -77,18 +79,22 @@ for rk, R in meta["regions"].items():
     for p in projects_src:
         if p["region"] != rk:
             continue
-        hit = [a for a in adr if a[0] == p["geo"]["street"] and a[1] == p["geo"]["plz"]]
-        pts = [(x, y) for a in hit for _, x, y in a[3]]
-        if not pts:
-            print("NICHT GEFUNDEN", p["name"])
-            continue
-        pts.sort()
-        x, y = pts[len(pts) // 2]
-        lon, lat = lonlat(x, y, o)
-        q = dict(p)
-        q.pop("geo")
-        q.update({"lon": round(lon, 6), "lat": round(lat, 6), "lageUngefaehr": p["geo"]["approx"],
-                  "lageText": f"{p['geo']['street']}, {p['geo']['plz']} (Strassenmitte, geocodiert)",
+        geo = p["geo"]
+        if "osm" in geo:  # Schwerpunkt der Baustelle aus OpenStreetMap
+            hit = [r for r in SITES if r["_r"] == rk and ((r["names"] or {}).get("primary") == geo["osm"])]
+            if not hit:
+                print("NICHT GEFUNDEN", p["name"]); continue
+            c = wkb.loads(hit[0]["geometry"]).representative_point()
+            lon, lat, text, appr = c.x, c.y, geo["t"] + " (OpenStreetMap)", False
+        else:
+            pts = sorted((x, y) for a in adr if a[0] == geo["street"] and a[1] == geo["plz"] for n, x, y in a[3] if geo.get("nr") in (None, n))
+            if not pts:
+                print("NICHT GEFUNDEN", p["name"]); continue
+            lon, lat = lonlat(*pts[len(pts) // 2], o)
+            text, appr = (f"{geo['street']} {geo['nr']}, {geo['plz']}", False) if geo.get("nr") else (f"Mitte der Strasse {geo['street']}, {geo['plz']}", True)
+        lon += geo.get("dx", 0) / 75900
+        q = {k: v for k, v in p.items() if k != "geo"}
+        q.update({"lon": round(lon, 6), "lat": round(lat, 6), "lageUngefaehr": appr, "lageText": text,
                   "erhoben": "2026-12-22", **locate(lon, lat)})
         projects.append(q)
 
@@ -169,6 +175,9 @@ for rk, R in meta["regions"].items():
         f *= (area / 100) ** -0.07
         f *= 1.09 if dlake < 400 else 1.04 if dlake < 900 else 1.0
         f *= 0.94 if droad < 40 else 0.98 if droad < 100 else 1.0
+        au = random.choices([1, 2, 3, 4], weights=[1, 3, 5, 2] if neu else [3, 6, 3, 1])[0]
+        f *= {1: 0.94, 2: 1.0, 3: 1.06, 4: 1.13}[au]
+        merk = [m for m, p in (("Balkon", .7), ("Lift", .5), ("Minergie", .5 if neu else .08), ("Parkplatz", .5), ("Aussicht", .2)) if random.random() < p]
         etage = None if typ != "ETW" else random.randint(0, max(1, (fl or 4) - 1))
         if etage is not None:
             f *= 1 + min(etage, 6) * 0.008
@@ -188,7 +197,7 @@ for rk, R in meta["regions"].items():
         nid += 1
         it = {
             "id": f"{rk}-b{nid:04d}", "demo": True, "typ": typ, "neubau": neu, "zimmer": rooms, "flaeche": area,
-            "baujahr": year, "zustand": zust, "etage": etage, "preis": price, "datum": d.isoformat(),
+            "baujahr": year, "zustand": zust, "ausst": au, "merk": merk, "etage": etage, "preis": price, "datum": d.isoformat(),
             "status": "historisch" if hist else "aktiv", "anbieter": random.choice(["Beispiel Immobilien AG", "Muster Treuhand", "Privat (Beispiel)", "Beispiel Makler GmbH"]),
             "portal": random.choice(PORTALE), "verfuegbar": "nach Vereinbarung" if random.random() < 0.6 else (TODAY + datetime.timedelta(days=random.randint(30, 300))).strftime("%m.%Y"),
             "adresse": a[2], "plz": a[3], "ort": a[4], "lon": lon, "lat": lat, **loc,
@@ -199,7 +208,7 @@ for rk, R in meta["regions"].items():
         if r < 0.04:
             it["baujahr"] = None
         elif r < 0.06:
-            it["etage"] = None if typ == "ETW" else it["etage"]
+            it["ausst"] = None
         elif r < 0.068:
             it["flaeche"] = it["flaeche"] * 10  # Tippfehler-Ausreisser
         listings.append(it)
