@@ -8,10 +8,11 @@ Quadratmeterpreis-Vergleich und Dashboard. Läuft komplett im Browser (keine Bui
 | Phase | Inhalt | Stand |
 |---|---|---|
 | 1 Karte | Strassen mit Namen, Gebäude (2D/3D), Gewässer, Grünflächen, Bahn/Tram, Gemeinde- und Kreisgrenzen, ÖV, Einkauf, Schulen, Kitas, Gastro, Freizeit, Gesundheit; Adresssuche | fertig (Overture/OSM) |
-| 2 Immobilien | 10 recherchierte Neubauprojekte mit Quellen; Inserate | Projekte echt, **Inserate synthetisch** |
+| 2 Immobilien | Bauvorhaben aus dem GWR (projektiert, bewilligt, im Bau), 16 recherchierte Neubauprojekte, 5 Infrastrukturprojekte, Parzellen und Bauzonen (Kanton Zürich), Inserate | amtlich bzw. recherchiert, **Inserate synthetisch** |
 | 3 Filter & Daten | Ort, PLZ, Kreis, Kartenausschnitt, Bereich, Radius, Erreichbarkeit, Objektfilter, Markt, Projektstatus; CSV/JSON-Import mit Geocoding, Dubletten- und Ausreisser-Erkennung | fertig im Browser |
-| 4 Standort | Mikrolage-Punkte (Distanzen, Gehzeiten, Lärmindikator); Makro je Gemeinde | Mikro fertig, Makro teilweise (BFS-Daten fehlen) |
-| 5 Preisvergleich | Vergleichsobjekte (gewichtete Ähnlichkeit), Median/Mittel/Bandbreite, Quartier/Gemeinde/Region, hedonisches Modell mit Zerlegung der Abweichung | fertig, mit echten Daten neu kalibrieren |
+| 4 Standort | Mikrolage-Punkte (Distanzen, Gehzeiten, Lärmindikator); Makro je Gemeinde | Mikro fertig, Makro mit Bevölkerung 2015–2025 (BFS); Einkommen, Beschäftigung, Leerstand fehlen |
+| 4b Potenzial | Neubauaktivität, Infrastruktur, Bevölkerungswachstum, Angebotsentwicklung (Gewichte 3/3/2/2) | fertig |
+| 5 Preisvergleich | Heatmap (Gebiet, Raster, freie Fläche, echte Kaufpreise Stadt Zürich); Vergleichsobjekte mit einstellbaren Gewichten (Lage, Baujahr, Zustand, Grösse, Ausstattung, Neubau, Aktualität), Median/Mittel/Bandbreite, Quartier/Gemeinde/Region, hedonisches Modell mit Zerlegung der Abweichung | fertig, mit echten Daten neu kalibrieren |
 | 6 KI | Exposé-Auslese, Lagetexte, Prognosen | offen |
 
 ## Dateien
@@ -24,6 +25,10 @@ Quadratmeterpreis-Vergleich und Dashboard. Läuft komplett im Browser (keine Bui
   2. `overture_extract.py <name> <spalten>` – lädt nur diese Blöcke, schneidet auf die Regionen zu
   3. `build_data.py <pkl-ordner> data/` – kompakte JSON-Pakete (Koordinaten delta-codiert, ~1 m)
   4. `gen_market.py <pkl-ordner> data/` – Projekte verorten (`projects_src.json`) und Beispielinserate erzeugen
+  5. `gen_sites.py <pkl-ordner> data/` – Baustellenflächen (OSM) und Infrastrukturprojekte (`infra_src.json`)
+  6. `build_official.py <pkl-ordner> <amtlich-ordner> data/` – Parzellen, Bauzonen, GWR, Bevölkerung, Kaufpreise.
+     **Immer nach `build_data.py` laufen lassen**, weil es `meta.json` ergänzt.
+- `data/parz/` – Kacheln von 2 km mit Parzellen (nur zh) und Gebäuden des GWR, werden erst beim Hineinzoomen geladen
 
 Neue Region: Bounding-Box in `overture_scan.py`, `overture_extract.py`, `build_data.py` (REG) ergänzen,
 Grundpreise in `gen_market.py`, Pipeline laufen lassen. Die App liest Regionen aus `meta.json`.
@@ -31,9 +36,14 @@ Grundpreise in `gen_market.py`, Pipeline laufen lassen. Die App liest Regionen a
 ## Datenherkunft und Grenzen
 
 - Geodaten: Overture Maps Release 2026-12-16.0 (OSM, ODbL; Places teils CDLA). Gebäude-Attribute (Höhe, Geschosse) lückenhaft.
-- Baujahr, Wohnungen, Energie je Gebäude: **nicht enthalten** → Import aus GWR (housing-stat.ch) vorgesehen.
+- Baujahr, Wohnungen, Bauvorhaben: BFS, Eidg. Gebäude- und Wohnungsregister (frei nutzbar, Quellenangabe Pflicht). Einzelne Meldungen sind veraltet.
+- Parzellen und Bauzonen: Kanton Zürich, amtliche Vermessung und Zonenpläne (frei nutzbar). Luzern gibt Parzellen nur mit
+  Freigabe und gegen Gebühr ab, darum fehlen sie. „Dichte“ und „Reserve“ vergleichen mit dem Median derselben Zone, das ist kein Baurecht.
+  Strassen, Gleise und schmale Streifen werden über OSM-Achsen und die Form erkannt und ausgenommen.
+- Kaufpreise je Quartier: Stadt Zürich, Freihandkäufe von Stockwerkeigentum 2009–2025 (CC0). Kleine Quartiere schwanken stark.
+- Bevölkerung: BFS, ständige Wohnbevölkerung.
 - Inserate: **synthetische Beispieldaten** auf echten Wohngebäuden, Preise aus einem Annahmemodell (`gen_market.py`).
-  Homegate, ImmoScout24, newhome und Comparis verbieten automatisches Auslesen. Echte Inserate deshalb über
+  Die Bedingungen der Portale (Homegate, ImmoScout24, newhome, Comparis) sind vor jedem automatischen Auslesen zu prüfen. Echte Inserate deshalb über
   CSV/JSON-Import, Lizenz/Schnittstelle oder Makler-Feeds.
 - Angebotspreise ≠ Transaktionspreise. Jede Bewertung zeigt Herkunft und Aussagekraft.
 - Online-Ebenen (Landeskarte, Luftbild, Parzellen, Strassenlärm, Bauzonen) kommen live von geo.admin.ch;
@@ -45,5 +55,5 @@ Grundpreise in `gen_market.py`, Pipeline laufen lassen. Die App liest Regionen a
   (jede Angabe mit Quelle, Erhebungs- und Aktualisierungsdatum, Verlässlichkeit, Flag gemessen/geschätzt)
 - FastAPI-Backend: Import-Jobs (CSV, Excel, PDF-Exposés, GIS), Dubletten-Abgleich, Vektor-Kacheln
 - Frontend: diese App als Basis, später React/Next.js
-- Weitere Quellen: GWR, BFS STATPOP/STATENT, Leerwohnungszählung, DiDok-Haltestellen, Lärmkataster,
-  kantonale Baugesuche (Amtsblatt), Handänderungen (wo öffentlich)
+- Weitere Quellen: BFS STATENT, Leerwohnungszählung, DiDok-Haltestellen, Lärmkataster,
+  Baugesuche mit Bauherrschaft (Amtsblatt), Handänderungen weiterer Orte
