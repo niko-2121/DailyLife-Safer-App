@@ -10,6 +10,7 @@ Quadratmeterpreis-Vergleich und Dashboard. Läuft komplett im Browser (keine Bui
 | 1 Karte | Strassen mit Namen, Gebäude (2D/3D), Gewässer, Grünflächen, Bahn/Tram, Gemeinde- und Kreisgrenzen, ÖV, Einkauf, Schulen, Kitas, Gastro, Freizeit, Gesundheit; Adresssuche | fertig (Overture/OSM) |
 | 2 Immobilien | Bauvorhaben aus dem GWR (projektiert, bewilligt, im Bau), 16 recherchierte Neubauprojekte, 5 Infrastrukturprojekte, Parzellen und Bauzonen (Kanton Zürich), Inserate | amtlich bzw. recherchiert, **Inserate synthetisch** |
 | 3 Filter & Daten | Ort, PLZ, Kreis, Kartenausschnitt, Bereich, Radius, Erreichbarkeit, Objektfilter, Markt, Projektstatus; CSV/JSON-Import mit Geocoding, Dubletten- und Ausreisser-Erkennung | fertig im Browser |
+| 3b Tabelle | Neubau, Inserate, Bahn und Strasse mit eigenen Filtern, Sortierung, Quellenlink je Zeile und „Treffer auf der Karte“ | fertig |
 | 4 Standort | Mikrolage-Punkte (Distanzen, Gehzeiten, Lärmindikator); Makro je Gemeinde | Mikro fertig, Makro mit Bevölkerung 2015–2025 (BFS); Einkommen, Beschäftigung, Leerstand fehlen |
 | 4b Potenzial | Neubauaktivität, Infrastruktur, Bevölkerungswachstum, Angebotsentwicklung (Gewichte 3/3/2/2) | fertig |
 | 5 Preisvergleich | Heatmap (Gebiet, Raster, freie Fläche, echte Kaufpreise Stadt Zürich); Vergleichsobjekte mit einstellbaren Gewichten (Lage, Baujahr, Zustand, Grösse, Ausstattung, Neubau, Aktualität), Median/Mittel/Bandbreite, Quartier/Gemeinde/Region, hedonisches Modell mit Zerlegung der Abweichung | fertig, mit echten Daten neu kalibrieren |
@@ -45,6 +46,9 @@ Grundpreise in `gen_market.py`, Pipeline laufen lassen. Die App liest Regionen a
 - Inserate: **synthetische Beispieldaten** auf echten Wohngebäuden, Preise aus einem Annahmemodell (`gen_market.py`).
   Die Bedingungen der Portale (Homegate, ImmoScout24, newhome, Comparis) sind vor jedem automatischen Auslesen zu prüfen. Echte Inserate deshalb über
   CSV/JSON-Import, Lizenz/Schnittstelle oder Makler-Feeds.
+- Quellenlinks: Projekte auf ihre Webseite, Bauvorhaben über die EGID auf den Eintrag im Bundesregister (api3.geo.admin.ch).
+- Haltestellen, Läden, Schulen sind auf der Karte nur Punkte und nicht antippbar. Tankstellen, Garagen, Parkplätze und Reisebüros
+  sind ausgeschlossen (`POI_OUT` in `build_data.py`), sie standen früher fälschlich bei „ÖV“.
 - Angebotspreise ≠ Transaktionspreise. Jede Bewertung zeigt Herkunft und Aussagekraft.
 - Online-Ebenen (Landeskarte, Luftbild, Parzellen, Strassenlärm, Bauzonen) kommen live von geo.admin.ch;
   in der Claude-Artefakt-Vorschau blockiert, auf einer eigenen Webseite (z. B. GitHub Pages) verfügbar.

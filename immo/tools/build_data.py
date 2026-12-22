@@ -72,7 +72,7 @@ divpts = load("division")
 POI_MAP = [
     # (gruppe, kategorien/hierarchie-schlüssel)
     ("bahn", {"train_station", "rail_facility_or_service"}),
-    ("oev", {"public_transit_facility_or_service", "ferry_service", "bus_station", "travel_and_transportation"}),
+    ("oev", {"public_transit_facility_or_service", "ferry_service", "bus_station"}),
     ("einkauf", {"food_and_beverage_store", "convenience_store", "shopping", "discount_store", "department_store",
                  "shopping_mall", "warehouse_club_store", "market", "farmers_market", "grocery_store", "supermarket"}),
     ("apotheke", {"pharmacy_and_drug_store"}),
@@ -88,6 +88,10 @@ POI_MAP = [
     ("gesundheit", {"hospital", "primary_care_or_general_clinic", "dental_clinic", "pediatric_clinic", "health_care",
                     "medical_service", "outpatient_care_facility"}),
 ]
+# gehören laut Overture zu "Verkehr" oder "Einkauf", sind für die Lagebewertung aber keine Haltestellen oder Läden
+POI_OUT = {"automotive_service", "travel_service", "gas_station", "fueling_station", "taxi_or_ride_share_service", "parking", "parking_lot",
+           "travel_and_transportation", "ev_charging_station", "airport", "air_transport_facility_or_service", "vehicle_service",
+           "auto_dealer", "vehicle_dealer", "rail_facility_or_service"}
 GROUP_OF = {}
 for g, cats in POI_MAP:
     for c in cats:
@@ -227,7 +231,7 @@ for rk, R in REG.items():
                 if h in GROUP_OF:
                     grp = GROUP_OF[h]
                     break
-        if not grp:
+        if not grp or cat in POI_OUT:
             continue
         p = wkb.loads(r["geometry"])
         if not (box[0] <= p.x <= box[2] and box[1] <= p.y <= box[3]):

@@ -130,7 +130,7 @@ for rk, R in meta["regions"].items():
         elif st == "1007" and w and num(r["GABBJ"], int):
             abbr[key][int(r["GABBJ"])] += w
         elif st in ("1001", "1002", "1003") and w:
-            bau.append({"x": x, "y": y, "lon": lon, "lat": lat, "s": int(st) - 1000, "w": w, "g": loc["gem"], "k": loc.get("kreis"), "f": num(r["GASTW"], int) or 0})
+            bau.append({"x": x, "y": y, "lon": lon, "lat": lat, "s": int(st) - 1000, "w": w, "g": loc["gem"], "k": loc.get("kreis"), "f": num(r["GASTW"], int) or 0, "e": r["EGID"], "t": r["GBEZ"].strip(), "p": r["LPARZ"]})
     # Gebäude desselben Status im Umkreis von 60 m zu einem Bauvorhaben zusammenfassen
     par = list(range(len(bau)))
 
@@ -151,13 +151,28 @@ for rk, R in meta["regions"].items():
     grp = collections.defaultdict(list)
     for i in range(len(bau)):
         grp[find(i)].append(bau[i])
+    # nächste bekannte Adresse (Neubauten haben oft noch keine eigene)
+    ag = collections.defaultdict(list)
+    for st_, plz, ort, nums in json.load(open(f"{DST}/{rk}_adr.json")):
+        for n_, ax, ay in nums:
+            px, py = ax / 1e5 * MX, ay / 1e5 * MY
+            ag[(int(px // 100), int(py // 100))].append((px, py, f"{st_} {n_}".strip(), f"{plz} {ort}".strip()))
+
+    def nah(lon, lat):
+        px, py = (lon - o[0]) * MX, (lat - o[1]) * MY
+        c = [((q[0] - px) ** 2 + (q[1] - py) ** 2, q) for i in range(-2, 3) for j in range(-2, 3) for q in ag.get((int(px // 100) + i, int(py // 100) + j), [])]
+        if not c:
+            return "", ""
+        d, q = min(c, key=lambda z: z[0])
+        return ("" if d < 900 else "bei ") + q[2], q[3]
+
     out = []
     for v in grp.values():
         w = sum(q["w"] for q in v)
         big = max(v, key=lambda q: q["w"])
-        out.append([round(sum(q["lon"] for q in v) / len(v), 5), round(sum(q["lat"] for q in v) / len(v), 5), big["s"], w, len(v), big["g"], big["k"]])
+        out.append([round(sum(q["lon"] for q in v) / len(v), 5), round(sum(q["lat"] for q in v) / len(v), 5), big["s"], w, len(v), big["g"], big["k"], int(big["e"]), next((q["t"] for q in sorted(v, key=lambda q: -q["w"]) if q["t"]), ""), *nah(big["lon"], big["lat"]), big["p"]])
     out.sort(key=lambda q: -q[3])
-    json.dump({"cols": ["lon", "lat", "s", "w", "n", "gem", "kreis"], "rows": out, "fert": fert, "abbr": abbr, "bestand": {k: v["w"] for k, v in best.items()}},
+    json.dump({"cols": ["lon", "lat", "s", "w", "n", "gem", "kreis", "egid", "name", "adr", "ort", "parz"], "rows": out, "fert": fert, "abbr": abbr, "bestand": {k: v["w"] for k, v in best.items()}},
               open(f"{DST}/{rk}_bau.json", "w"), ensure_ascii=False, separators=(",", ":"))
     c = collections.Counter()
     for q in out:
