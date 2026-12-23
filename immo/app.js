@@ -1146,7 +1146,10 @@ async function tile(R, i, j) {
   const k = i + '_' + j; R.tiles = R.tiles || {};
   if (!R.parzSet) R.parzSet = new Set(R.parz);
   if (!R.parzSet.has(k)) return null;
-  return R.tiles[k] || (R.tiles[k] = fetch(BASE + `data/parz/${R.key}_${k}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(t => {
+  // vier Kacheln liegen zusammen in einer Datei
+  const B = R.pzB ||= {}, bk = (i >> 1) + '_' + (j >> 1);
+  return R.tiles[k] || (R.tiles[k] = (B[bk] ||= fetch(BASE + `data/pz/${R.key}_${bk}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(e => { delete B[bk]; throw e; })).then(b => {
+    const t = b[k];
     t.p = t.p.map(p => { const z = R.zonen[p[2]], vk = p[8] || 0, ring = decLine6(p[7], R.origin); ring.push(ring[0]);
       // Dichte gegenüber dem Median bebauter Parzellen derselben Zone; nur Wohn- und Mischzonen
       const d = z && !vk && (z[2] === 'W' || z[2] === 'M') && z[8] && p[1] >= 300 ? p[4] / p[1] / z[8] : null;

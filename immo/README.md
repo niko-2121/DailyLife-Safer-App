@@ -39,7 +39,7 @@ Alle Daten sind echt. Erfundene Beispieldaten gibt es seit dem 23.12.2026 nicht 
 - `data/fein/` – Kacheln mit Gebäuden, kleinen Strassen und Grünflächen, werden beim Hineinzoomen geladen (`loadFein`). In `*_base.json` steht nur, was die Übersicht braucht
 - `data/*_adr.json` – Adressen im Kurzformat, gelesen mit `tools/adr.py` (`packe`, `lade`) und `decAdr` in `app.js`
 - `data/zh_bezahlt.json` – bezahlte Preise je Gemeinde, Quartier und Zimmerzahl (`tools/build_preise.py`)
-- `data/parz/` – Kacheln von 2 km mit Parzellen (nur zh) und Gebäuden des GWR, werden erst beim Hineinzoomen geladen
+- `data/pz/` – je vier Kacheln von 2 km in einer Datei, mit Parzellen (nur zh) und Gebäuden des GWR, werden erst beim Hineinzoomen geladen
 
 Neue Region: Bounding-Box in `overture_scan.py`, `overture_extract.py`, `build_data.py` (REG) ergänzen,
 Pipeline laufen lassen. Die App liest Regionen aus `meta.json`.

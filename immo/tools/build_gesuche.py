@@ -71,8 +71,8 @@ def ring(c):
 
 K = 1e6
 parz = collections.defaultdict(list)
-for f in glob.glob(f"{DST}/parz/zh_*.json"):
-    for p in json.load(open(f))["p"]:
+for f in glob.glob(f"{DST}/pz/zh_*.json"):
+    for p in [q for t in json.load(open(f)).values() for q in t["p"]]:
         g = Polygon(ring(p[7]))
         c = (g if g.is_valid and g.area else g.convex_hull).representative_point()
         if c.is_empty:

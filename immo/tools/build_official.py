@@ -91,8 +91,8 @@ json.dump({"quelle": "Stadt Zürich, Statistik (OD5157)", "stadt": sorted(preis[
           open(f"{DST}/zh_kauf.json", "w"), ensure_ascii=False, separators=(",", ":"))
 print("Quartiere", len(qs), "ohne Preis:", [q["n"] for q in qs if not q["p"]])
 
-shutil.rmtree(f"{DST}/parz", ignore_errors=True)
-os.makedirs(f"{DST}/parz")
+shutil.rmtree(f"{DST}/pz", ignore_errors=True)
+os.makedirs(f"{DST}/pz")
 stat = collections.Counter()
 for rk, R in meta["regions"].items():
     o, b = R["origin"], R["box"]
@@ -261,10 +261,13 @@ for rk, R in meta["regions"].items():
             z += [round(med, 3) if med > 0.15 else None, len(v)]
         stat["parz"] = len(seen)
     tot = 0
+    pack = collections.defaultdict(dict)  # vier Kacheln in einer Datei, sonst werden es zu viele Dateien
     for (i, j), t in tiles.items():
+        pack[i // 2, j // 2][f"{i}_{j}"] = t
+    for (i, j), t in pack.items():
         s = json.dumps(t, ensure_ascii=False, separators=(",", ":"))
         tot += len(s)
-        open(f"{DST}/parz/{rk}_{i}_{j}.json", "w").write(s)
+        open(f"{DST}/pz/{rk}_{i}_{j}.json", "w").write(s)
     R["parz"] = sorted(f"{i}_{j}" for i, j in tiles)
     R["zonen"] = zonen
     R["parzellen"] = rk == "zh"
