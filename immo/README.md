@@ -118,3 +118,12 @@ Bei 29 Projekten wichen Angaben ab, bei 183 kam etwas dazu (3347 einzelne Wohnun
 - Kaufen oder mieten: Vermögen nach Jahren, ohne Steuern und Verkaufskosten.
 - Vorgaben sind änderbare Annahmen: Zins 2 %, kalkulatorisch 5 %, Unterhalt 1 %, Kaufnebenkosten Zürich 0,3 % und Luzern 2 %. Zürich und der Luzerner Notartarif stammen aus nicht amtlichen Quellen.
 - Quellen stehen in der App unter „Regeln und Quellen“ (`calcQuellen`).
+
+### Reiter „Vermieten“ (seit 23.12.2026)
+`vermieten(i)` in `rechner.js` rechnet Monat für Monat: Nettomiete minus Leerstand, Verwaltung, Unterhalt, Steuern, Zins und Abzahlung, am Ende der Verkauf.
+- Kredit: feste Laufzeit bis schuldenfrei (gleiche Rate, nach der Zinsbindung neu gerechnet) oder nur das Nötige (zwei Drittel in zehn Jahren). Dazu Extra-Zahlung und Mietüberschuss.
+- `wege`: dreimal das gleiche Geld im Monat, zu 100, 50 oder 0 % in den Kredit, der Rest wird angelegt. Die Schwelle ist der Zins nach Steuern (`zNetto`).
+- `irr` ist die Rendite auf das eigene Geld samt Verkauf, `wertNoetig` die Wertsteigerung, ab der sie die andere Anlage erreicht.
+- Zinsabzug nach der Regel ab 2029 (Anteil der vermieteten Wohnung am Vermögen), für alle Jahre. Gewinnsteuer Zürich nach § 225 StG, Luzern nur grobe Annahme.
+- Annahmen ohne Quelle: Miete 3,5 % des Preises, Verwaltung 5 %, Verkaufskosten 3 %, Grenzsteuersatz 25 %, Empfehlung „anlegen“ erst ab 1 Punkt Abstand.
+- Fehlt: Abschreibung (Deutschland), grosse Sanierungen, Vermögenssteuer, Baurechtszins.
