@@ -4015,5 +4015,199 @@
   "stand": "2026-11-01",
   "vm": "Im Verkauf",
   "vmStand": "2026-11-01"
+ },
+ {
+  "region": "zh",
+  "architekt": null,
+  "zusaetzlich": null,
+  "id": "zh-5566",
+  "name": "55/66 Leutschenbach",
+  "geo": {
+   "street": "Leutschenbachstrasse",
+   "plz": "8050",
+   "nr": "55",
+   "gwr": "Leutschenbachstrasse 55"
+  },
+  "bauherr": null,
+  "wohnungen": 374,
+  "art": "Miete",
+  "status": "in_bau",
+  "jahr": 2029,
+  "fertig": "Frühling 2029",
+  "hinweis": "Zwischen Leutschenbachstrasse 55 und Thurgauerstrasse 66. Baustart im Frühling 2026.",
+  "quellen": [
+   {
+    "t": "Projektseite",
+    "u": "https://www.5566.ch/"
+   }
+  ]
+ },
+ {
+  "region": "zh",
+  "architekt": null,
+  "zusaetzlich": null,
+  "id": "zh-tulpenweg",
+  "name": "Siedlung Tulpenweg",
+  "geo": {
+   "street": "Tulpenweg",
+   "plz": "8051",
+   "nr": "20",
+   "gwr": "Tulpenweg 20"
+  },
+  "bauherr": "Baugenossenschaft Süd-Ost",
+  "wohnungen": 165,
+  "art": "Miete (gemeinnützig)",
+  "status": "in_bau",
+  "jahr": 2029,
+  "fertig": "ab 2029",
+  "zi": [
+   1,
+   5.5
+  ],
+  "hinweis": "45 kleine, 108 mittlere und 12 grosse Wohnungen. Grundstein am 29. August 2026. Anmelden kann man sich etwa ein Jahr vor dem Bezug, die Vermietung steht allen offen.",
+  "quellen": [
+   {
+    "t": "Projektseite der Genossenschaft",
+    "u": "https://www.sued-ost.ch/tulpenweg/uebersicht"
+   },
+   {
+    "t": "Meldung zum Baukredit",
+    "u": "https://www.sued-ost.ch/meldungen/ein-grosser-meilenstein-baukredit-tulpenweg-bewilligt"
+   }
+  ],
+  "kontakt": {
+   "wer": "Baugenossenschaft Süd-Ost",
+   "web": "https://www.sued-ost.ch/"
+  }
+ },
+ {
+  "region": "zh",
+  "architekt": "Liechti Graf Zumsteg Architekten",
+  "zusaetzlich": null,
+  "id": "zh-heidi-abel",
+  "name": "Wohnsiedlung Heidi Abel, Alterswohnungen",
+  "geo": {
+   "street": "Heidi-Abel-Weg",
+   "plz": "8050",
+   "nr": "8",
+   "gwr": "Heidi-Abel-Weg 8"
+  },
+  "bauherr": "Stiftung Alterswohnungen der Stadt Zürich (SAW)",
+  "wohnungen": 115,
+  "art": "Miete (Alterswohnungen)",
+  "status": "in_bau",
+  "jahr": 2028,
+  "fertig": "frühestens 2028 laut älterer Fachmeldung",
+  "hinweis": "Rund drei Viertel der Wohnungen sind subventioniert, Platz für etwa 140 Personen.",
+  "quellen": [
+   {
+    "t": "Stadt Zürich, Projektseite",
+    "u": "https://www.stadt-zuerich.ch/de/planen-und-bauen/projekte-und-ausschreibungen/hochbauvorhaben/planung-ausfuehrung/wohnsiedlung-heidi-abel.html"
+   },
+   {
+    "t": "Stadt Zürich, Meldung 2025",
+    "u": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2025/11/stadtrat-beantragt-baurecht-fuer-die-stiftung-alterswohnungen.html"
+   }
+  ]
+ },
+ {
+  "region": "zh",
+  "architekt": null,
+  "zusaetzlich": null,
+  "id": "zh-binz-terresta",
+  "name": "BINZ, Binzmühlestrasse",
+  "geo": {
+   "street": "Binzmühlestrasse",
+   "plz": "8050"
+  },
+  "bauherr": "Terresta Immobilien- und Verwaltungs AG",
+  "wohnungen": 39,
+  "art": "Miete",
+  "status": "in_bau",
+  "jahr": 2027,
+  "fertig": "Mitte 2027",
+  "hinweis": "Baustart im Mai 2025. Die Hausnummer ist nicht gesichert, der Punkt liegt darum in der Mitte der Strasse.",
+  "quellen": [
+   {
+    "t": "Projektseite Terresta",
+    "u": "https://www.terresta.ch/liegenschaften/bauprojekte/binz"
+   }
+  ]
+ },
+ {
+  "region": "zh",
+  "architekt": null,
+  "zusaetzlich": null,
+  "id": "zh-eichwaldhof",
+  "name": "Eichwaldhof",
+  "geo": {
+   "street": "Eichwaldhof",
+   "plz": "8404",
+   "nr": "3",
+   "gwr": "Eichwaldhof 3"
+  },
+  "bauherr": null,
+  "wohnungen": 330,
+  "art": "offen",
+  "status": "in_bau",
+  "jahr": null,
+  "fertig": "offen",
+  "hinweis": "330 Wohnungen laut Bundesregister, die Unterlagen zur Abstimmung vom 7. März 2021 nennen 340.",
+  "quellen": [
+   {
+    "t": "Stadt Winterthur, Abstimmungszeitung",
+    "u": "https://stadt.winterthur.ch/gemeinde/politik/startseite/abstimmungs-und-wahltermine/urnengang-vom-7-maerz-2021/ergebnisse-und-informationen-zu-den-vorlagen/abstimmungszeitung_eichwaldhof.pdf/download"
+   }
+  ]
+ },
+ {
+  "region": "zh",
+  "architekt": null,
+  "zusaetzlich": null,
+  "id": "zh-zoe",
+  "name": "ZOE Oerlikon",
+  "geo": {
+   "street": "Siewerdtstrasse",
+   "plz": "8050",
+   "nr": "20"
+  },
+  "bauherr": null,
+  "wohnungen": 20,
+  "art": "Eigentum, teils zur Miete",
+  "status": "offen",
+  "jahr": 2027,
+  "fertig": "Winter 2026/2027",
+  "hinweis": "Als 20 Eigentumswohnungen geplant, mindestens eine 3,5-Zimmer-Wohnung wird inzwischen zur Miete angeboten.",
+  "quellen": [
+   {
+    "t": "Projektseite",
+    "u": "https://www.zoe-oerlikon.ch/"
+   }
+  ]
+ },
+ {
+  "region": "zh",
+  "architekt": null,
+  "zusaetzlich": null,
+  "id": "zh-buehlwiesenpark",
+  "name": "Bühlwiesenpark",
+  "geo": {
+   "street": "Bühlwiesenstrasse",
+   "plz": "8052",
+   "nr": "15"
+  },
+  "bauherr": null,
+  "wohnungen": 18,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "jahr": 2026,
+  "fertig": "fertig gebaut",
+  "hinweis": "Laut Inserat vor Kurzem fertig geworden, eine Dachwohnung mit Terrasse war noch zu haben.",
+  "quellen": [
+   {
+    "t": "ImmoScout24, Neubau Seebach",
+    "u": "https://www.immoscout24.ch/de/immobilien/kaufen/quartier-seebach-zuerich?an=G"
+   }
+  ]
  }
 ]

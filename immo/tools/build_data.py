@@ -4,14 +4,18 @@ für die Karten-App: immo/data/<region>_<ebene>.json
 Koordinaten: auf 1e-5 Grad (~1 m) gerundet, relativ zum Regionsursprung, delta-codiert.
 Aufruf:  python3 build_data.py <ordner-mit-pkl> <ziel-datenordner>
 """
-import sys, json, pickle, re, collections
+import math
+import sys, json, pickle, re, collections, os, glob
+import adr as adrdatei
 from shapely import wkb
 from shapely.geometry import Point, mapping
 from shapely.strtree import STRtree
 
 SRC, DST = sys.argv[1], sys.argv[2]
+FEIN = 4000  # Kachelgrösse in Metern für Gebäude, kleine Strassen und Wiesen (data/fein/), geladen erst beim Hineinzoomen
+MX, MY = 75900, 111320
 REG = {
-    "zh": {"name": "Zürich", "box": (8.40, 47.30, 8.70, 47.47), "center": (8.5402, 47.3782)},
+    "zh": {"name": "Zürich", "box": (8.28, 47.20, 8.88, 47.58), "center": (8.5402, 47.3782), "start": (8.43, 47.31, 8.65, 47.45)},
     "lu": {"name": "Luzern", "box": (8.20, 46.98, 8.42, 47.10), "center": (8.3101, 47.0502)},
 }
 Q = 1e5
@@ -105,10 +109,13 @@ blds = load("building")
 addrs = load("address")
 
 meta = {"release": RELEASE, "regions": {}}
+os.makedirs(f"{DST}/fein", exist_ok=True)
+for f in glob.glob(f"{DST}/fein/*.json"):
+    os.remove(f)
 
 for rk, R in REG.items():
     box, o = R["box"], (R["box"][0], R["box"][1])
-    reg = {"key": rk, "name": R["name"], "origin": o, "box": box, "center": R["center"], "q": Q}
+    reg = {**({"start": R["start"]} if "start" in R else {}), "key": rk, "name": R["name"], "origin": o, "box": box, "center": R["center"], "q": Q}
 
     # Gemeinden (localadmin), Kreise (macrohood), Quartiere (neighborhood)
     gem, kreis, quart = [], [], []
@@ -126,7 +133,9 @@ for rk, R in REG.items():
             n = nm(r)
             if n in ("Oberstrass", "Unterstrass"):  # liegen in Kreis 6, doppelt
                 continue
-            kreis.append((KREIS_NAME.get(n, n), g))
+            n = KREIS_NAME.get(n, n)
+            if n.startswith("Kreis "):  # nur Stadt Zürich; Winterthur zählt als eine Gemeinde
+                kreis.append((n, g))
         elif st == "neighborhood":
             quart.append((nm(r), g))
     # Gemeinde Zürich / Luzern selbst ist die Kernstadt
@@ -169,6 +178,13 @@ for rk, R in REG.items():
     quart_tree = STRtree([g for _, g in quart]) if quart else None
     reg["locate"] = None
 
+    fein = collections.defaultdict(lambda: {"b": [], "r": [], "g": []})
+
+    def kachel(g):
+        c = g.centroid
+        i, j = int((c.x - o[0]) * MX // FEIN), int((c.y - o[1]) * MY // FEIN)
+        return fein[(i, j)] if box[0] <= c.x <= box[2] and box[1] <= c.y <= box[3] else None
+
     # ---------- Basis: Wasser, Grün, Strassen, Bahn ----------
     base = {"water": [], "river": [], "green": [], "road": [], "rail": []}
     for r in water:
@@ -196,6 +212,11 @@ for rk, R in REG.items():
             continue
         t, c = enc(g, o, 0.00002)
         k = "park" if r["subtype"] in ("park", "protected", "cemetery") else ("sport" if r["class"] in ("pitch", "playground") else "gras")
+        if k == "gras" and not nm(r) or g.area * MX * MY < 1500:
+            q = kachel(g)
+            if q is not None:
+                q["g"].append([c, k, t])
+            continue
         base["green"].append({"t": t, "c": c, "n": nm(r), "k": k})
     RANK = {"motorway": 1, "trunk": 1, "primary": 2, "secondary": 3, "tertiary": 4, "residential": 5,
             "living_street": 5, "unclassified": 5, "pedestrian": 6}
@@ -206,7 +227,12 @@ for rk, R in REG.items():
         g = wkb.loads(r["geometry"])
         if r["subtype"] == "road" and r["class"] in RANK:
             t, c = enc(g, o, 0.00001)
-            base["road"].append({"t": t, "c": c, "n": nm(r), "r": RANK[r["class"]]})
+            if RANK[r["class"]] >= 5:
+                q = kachel(g)
+                if q is not None:
+                    q["r"].append([c, nm(r), RANK[r["class"]]])
+            else:
+                base["road"].append({"t": t, "c": c, "n": nm(r), "r": RANK[r["class"]]})
             if RANK[r["class"]] <= 2:
                 major.append(enc_line(g.simplify(0.0002).coords, o))
         elif r["subtype"] == "rail" and r["class"] in ("standard_gauge", "narrow_gauge", "tram", "funicular"):
@@ -214,7 +240,6 @@ for rk, R in REG.items():
             base["rail"].append({"t": t, "c": c, "k": "tram" if r["class"] == "tram" else "bahn"})
     base["major"] = major
     base["bnd"] = bnd
-    dump(f"{DST}/{rk}_base.json", base)
 
     # ---------- POIs ----------
     pois = []
@@ -240,12 +265,15 @@ for rk, R in REG.items():
         # Haltestellen ohne Namen sind wertlos
         if grp in ("oev", "bahn") and not n:
             continue
+        # In den Quelldaten heissen auch entfernte Haltestellen "Zürich HB"
+        if grp in ("oev", "bahn") and n in ("Zürich HB", "Zürich Hauptbahnhof", "Zürich, HB", "Zürich, Hauptbahnhof") and math.hypot((p.x - 8.5403) * 75900, (p.y - 47.3779) * 111320) > 900:
+            continue
         pois.append([grp, n, cat or "", round((p.x - o[0]) * Q), round((p.y - o[1]) * Q)])
     print(rk, "POIs", len(pois), collections.Counter(p[0] for p in pois))
     dump(f"{DST}/{rk}_poi.json", {"cols": ["g", "n", "cat", "x", "y"], "rows": pois})
 
     # ---------- Gebäude ----------
-    out = []
+    nbld, siedl = 0, set()
     resid = []
     RES = {"apartments", "house", "detached", "residential", "terrace", "semidetached_house"}
     for r in blds:
@@ -263,12 +291,28 @@ for rk, R in REG.items():
         h = r.get("height")
         fl = r.get("num_floors")
         cl = r.get("class") or ""
-        out.append([c[0] if t == "a" and len(c) == 1 else c, round(h, 1) if h else 0, fl or 0, cl, round(area_m2)])
+        q = kachel(g)
+        if q is None:
+            continue
+        nbld += 1
+        q["b"].append([c[0] if t == "a" and len(c) == 1 else c, round(h, 1) if h else 0, fl or 0, cl, round(area_m2)])
+        if area_m2 >= 60:  # Siedlungsraster 200 m für die Preisfläche
+            p0 = g.centroid
+            a_, b_ = int((p0.x - o[0]) * MX // 200), int((p0.y - o[1]) * MY // 200)
+            siedl |= {(a_ + i, b_ + j) for i in (-1, 0, 1) for j in (-1, 0, 1)}
         if (cl in RES or (not cl and area_m2 > 80)) and area_m2 > 60:
             cp = g.representative_point()
             resid.append((round(cp.x, 6), round(cp.y, 6), cl, round(area_m2), fl or 0, round(h, 1) if h else 0))
-    print(rk, "Gebäude", len(out))
-    dump(f"{DST}/{rk}_bld.json", {"cols": ["rings", "h", "fl", "cl", "m2"], "rows": out})
+    z = sorted((a_ + 5) * 1000 + b_ + 5 for a_, b_ in siedl)
+    base["settle"] = [z[0]] + [b_ - a_ for a_, b_ in zip(z, z[1:])] if z else []
+    dump(f"{DST}/{rk}_base.json", base)
+    tot = 0
+    for (i, j), q in fein.items():
+        s = json.dumps(q, ensure_ascii=False, separators=(",", ":"))
+        tot += len(s)
+        open(f"{DST}/fein/{rk}_{i}_{j}.json", "w").write(s)
+    reg["fein"] = sorted(f"{i}_{j}" for i, j in fein)
+    print(rk, "Gebäude", nbld, "Kacheln", len(fein), round(tot / 1e6, 1), "MB, grösste", round(max(os.path.getsize(f"{DST}/fein/{rk}_{i}_{j}.json") for i, j in fein) / 1e6, 2))
     pickle.dump(resid, open(f"{SRC}/{rk}_resid.pkl", "wb"))
 
     # ---------- Adressen (Suchindex) ----------
@@ -284,7 +328,7 @@ for rk, R in REG.items():
         streets[key].append([r.get("number") or "", round((p.x - o[0]) * Q), round((p.y - o[1]) * Q)])
     adr = [[s, plz, ort, sorted(v, key=lambda a: (len(a[0]), a[0]))] for (s, plz, ort), v in streets.items()]
     print(rk, "Strassen", len(adr), "Adressen", sum(len(a[3]) for a in adr))
-    dump(f"{DST}/{rk}_adr.json", adr)
+    dump(f"{DST}/{rk}_adr.json", adrdatei.packe(adr))
 
     # Region-Metadaten + Ortszuordnung für spätere Schritte
     reg["gemeinden"] = sorted([{"n": b["n"], "pop": b.get("pop"), "popSrc": b.get("popSrc"), "km2": b["a"]} for b in bnd["gem"]], key=lambda x: x["n"])

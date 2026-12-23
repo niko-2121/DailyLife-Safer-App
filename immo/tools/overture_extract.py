@@ -1,7 +1,7 @@
 import sys,json,fsspec,pyarrow.parquet as pq,pyarrow as pa,pickle
 from concurrent.futures import ThreadPoolExecutor
 B="https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/"
-BOX={"zh":(8.40,47.30,8.70,47.47),"lu":(8.20,46.98,8.42,47.10)}
+BOX={"zh":(8.28,47.20,8.88,47.58),"lu":(8.20,46.98,8.42,47.10)}
 fs=fsspec.filesystem("https")
 name=sys.argv[1]; cols=sys.argv[2].split(",")
 rg=json.load(open(f"{name}.rg.json"))

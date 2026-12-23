@@ -5,6 +5,7 @@ Es werden keine Daten erfunden: was in den Quellen fehlt, bleibt leer.
 Aufruf: python3 build_projects.py <ordner-mit-pkl> data/
 """
 import sys, json, pickle
+import adr as adrdatei
 from shapely import wkb
 from shapely.geometry import Point
 from shapely.strtree import STRtree
@@ -80,7 +81,7 @@ projects = []
 SITES = [r for r in pickle.load(open(f"{SRC}/land_use.pkl", "rb")) if r["class"] in ("construction", "brownfield")]
 for rk, R in meta["regions"].items():
     o = R["origin"]
-    adr = json.load(open(f"{DST}/{rk}_adr.json"))
+    adr = adrdatei.lade(f"{DST}/{rk}_adr.json")
     areas = pickle.load(open(f"{SRC}/{rk}_areas.pkl", "rb"))
     trees = {k: (STRtree([g for _, g in v]), v) for k, v in areas.items() if v}
 
@@ -98,15 +99,33 @@ for rk, R in meta["regions"].items():
         D = json.load(open(f"{DST}/{rk}_{f}.json"))
         for r in D["rows"]:
             r = dict(zip(D["cols"], r))
-            if r["w"] >= 3 and (r["adr"] not in reg or ("j" in reg[r["adr"]] and f == "bau") or r["w"] > reg[r["adr"]]["w"]):
-                reg[r["adr"]] = r
+            if r["w"] >= 3:
+                reg.setdefault(r["adr"], []).append(r)
+
+    def register(p):
+        """Eintrag im Bundesregister zur Adresse. Gleiche Strassennamen gibt es in vielen Orten, darum zählt auch die Postleitzahl."""
+        geo = p["geo"]
+        L = reg.get(geo.get("gwr") or geo.get("bei"), [])
+        if geo.get("plz"):
+            L = [r for r in L if (r["ort"] or "").startswith(geo["plz"])]
+        elif geo.get("gem"):
+            L = [r for r in L if r["gem"] == geo["gem"]]
+        orte = {r["ort"] for r in L}
+        if len(orte) > 1:
+            print("REGISTER MEHRDEUTIG", p["id"], p["name"], geo, sorted(orte))
+            return None
+        b = None
+        for r in L:  # laufender Bau vor fertigem Haus, sonst das grösste
+            if b is None or ("j" in b and "j" not in r) or r["w"] > b["w"]:
+                b = r
+        return b
 
     # --- Projekte verorten ---
     for p in projects_src:
         if p["region"] != rk:
             continue
         geo = p["geo"]
-        amt = reg.get(geo.get("gwr") or geo.get("bei"))
+        amt = register(p)
         if (geo.get("gwr") or geo.get("bei")) and not amt:
             print("REGISTER FEHLT", p["name"])
         if amt:

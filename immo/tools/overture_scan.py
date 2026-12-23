@@ -2,7 +2,7 @@ import sys,re,json,requests,fsspec,pyarrow.parquet as pq
 from concurrent.futures import ThreadPoolExecutor
 B="https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/"
 R="release/2026-12-16.0/"
-BOX={"zh":(8.40,47.30,8.70,47.47),"lu":(8.20,46.98,8.42,47.10)}
+BOX={"zh":(8.28,47.20,8.88,47.58),"lu":(8.20,46.98,8.42,47.10)}
 fs=fsspec.filesystem("https")
 def keys(t):
     out=[];tok=None

@@ -7,6 +7,7 @@ src/preis.json (data.stadt-zuerich.ch, bau_hae_preis_stockwerkeigentum_stadtquar
 Luzern: Parzellendaten sind kostenpflichtig und brauchen eine Freigabe -> hier nicht enthalten.
 """
 import sys, json, pickle, glob, csv, collections, os, shutil, math
+import adr as adrdatei
 from lxml import etree
 from pyproj import Transformer
 from shapely.geometry import Point, Polygon, MultiPolygon, LineString
@@ -18,6 +19,7 @@ TR = Transformer.from_crs(2056, 4326, always_xy=True)
 meta = json.load(open(f"{DST}/meta.json"))
 MX, MY = 75900, 111320
 GML = "{http://www.opengis.net/gml/3.2}"
+KERN = (8.40, 47.30, 8.70, 47.47)  # Stadt und nahe Agglomeration: alle Parzellen
 KL_WOHN = {"1110", "1121", "1122", "1130"}
 
 
@@ -153,7 +155,7 @@ for rk, R in meta["regions"].items():
         grp[find(i)].append(bau[i])
     # nächste bekannte Adresse (Neubauten haben oft noch keine eigene)
     ag = collections.defaultdict(list)
-    for st_, plz, ort, nums in json.load(open(f"{DST}/{rk}_adr.json")):
+    for st_, plz, ort, nums in adrdatei.lade(f"{DST}/{rk}_adr.json"):
         for n_, ax, ay in nums:
             px, py = ax / 1e5 * MX, ay / 1e5 * MY
             ag[(int(px // 100), int(py // 100))].append((px, py, f"{st_} {n_}".strip(), f"{plz} {ort}".strip()))
@@ -172,7 +174,7 @@ for rk, R in meta["regions"].items():
         big = max(v, key=lambda q: q["w"])
         out.append([round(sum(q["lon"] for q in v) / len(v), 5), round(sum(q["lat"] for q in v) / len(v), 5), big["s"], w, len(v), big["g"], big["k"], int(big["e"]), next((q["t"] for q in sorted(v, key=lambda q: -q["w"]) if q["t"]), ""), *nah(big["lon"], big["lat"]), big["p"]])
     out.sort(key=lambda q: -q[3])
-    json.dump({"cols": ["lon", "lat", "s", "w", "n", "gem", "kreis", "egid", "name", "adr", "ort", "parz"], "rows": out, "fert": fert, "abbr": abbr, "bestand": {k: v["w"] for k, v in best.items()}},
+    json.dump({"cols": ["lon", "lat", "s", "w", "n", "gem", "kreis", "egid", "name", "adr", "ort", "parz"], "rows": out, "egids": {max(v, key=lambda q: q["w"])["e"]: [int(q["e"]) for q in v] for v in grp.values() if len(v) > 1}, "fert": fert, "abbr": abbr, "bestand": {k: v["w"] for k, v in best.items()}},
               open(f"{DST}/{rk}_bau.json", "w"), ensure_ascii=False, separators=(",", ":"))
     c = collections.Counter()
     for q in out:
@@ -199,9 +201,10 @@ for rk, R in meta["regions"].items():
         # Verkehrsflächen: Strassen- und Gleisachsen (OSM) als Band; deckt es einen guten Teil der Parzelle, ist sie kein Bauland
         INV = Transformer.from_crs(4326, 2056, always_xy=True)
         base, band = json.load(open(f"{DST}/{rk}_base.json")), []
-        for key, half in (("road", 4.5), ("rail", 5)):
-            for f in base[key]:
-                for l in f["c"]:
+        klein = [q[0] for f in glob.glob(f"{DST}/fein/{rk}_*.json") for q in json.load(open(f))["r"]]
+        for linien, half in (([f["c"] for f in base["road"]] + klein, 4.5), ([f["c"] for f in base["rail"]], 5)):
+            for c_ in linien:
+                for l in c_:
                     x = y = 0; pts = []
                     for i in range(0, len(l), 2):
                         x += l[i]; y += l[i + 1]; pts.append((o[0] + x / 1e5, o[1] + y / 1e5))
@@ -225,6 +228,8 @@ for rk, R in meta["regions"].items():
                 if not (b[0] <= lon <= b[2] and b[1] <= lat <= b[3]):
                     continue
                 m2 = num(a["flaechenmass"]) or p.area
+                if not (KERN[0] <= lon <= KERN[2] and KERN[1] <= lat <= KERN[3]) and not len(zt.query(c, predicate="within")) and not len(gt.query(p, predicate="contains")):
+                    continue  # ausserhalb des Kerns keine Äcker und Wälder ohne Gebäude
                 h = zt.query(c, predicate="within")
                 zi = -1
                 if len(h):

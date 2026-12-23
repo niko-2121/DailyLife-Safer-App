@@ -2,13 +2,14 @@ import os; IMMO=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__f
 # novanest-Rohangaben -> Fakten im Format von projects_src.json (ohne Beschreibungstexte)
 import json,re,sys,os,math,collections
 import sel
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')); import adr
 IM=IMMO; B=json.load(open('raw.json')); SRC=json.load(open('src0.json')); NOW=json.load(open(IM+'data/projects.json'))
 SRCIDS={p['id'] for p in SRC}; NOW=[p for p in NOW if p['id'] in SRCIDS]
 MON=dict((m,i+1) for i,m in enumerate('Januar Februar März April Mai Juni Juli August September Oktober November Dezember'.split()))
 ADR={}; STR=collections.defaultdict(list)
-O={'zh':(8.4,47.3),'lu':(8.2,46.98)}
+O={'zh':(8.28,47.2),'lu':(8.2,46.98)}
 for r in O:
-    for st,plz,town,nn in json.load(open(IM+f'data/{r}_adr.json')):
+    for st,plz,town,nn in adr.lade(IM+f'data/{r}_adr.json'):
         STR[r].append((st,plz,town,nn))
 REG={r:[dict(zip(D['cols'],x),f=f) for f in('bau','fertig') for D in[json.load(open(IM+f'data/{r}_{f}.json'))] for x in D['rows']] for r in O}
 def ab(s): return re.sub(r'str\.','strasse',re.sub(r'Str\.','Strasse',s or ''))
@@ -19,9 +20,22 @@ def towns(b):
         if k in('zurich','zurichzurich'): return {'zurich'}
         if k: out.append(k)
     return set(out)
-NACH={'uitikon':['uitikonwaldegg'],'winkel':['bulach'],'kusnacht':['kusnachtzh','forch','itschnach'],'zollikon':['zollikerberg'],'opfikon':['glattbrugg','glattpark'],'emmen':['emmenbrucke'],'emmenbrucke':['emmen'],'kriens':['obernau'],'horw':['kastanienbaum','stniklausen'],'maur':['ebmatingen','forch','binz'],'lindau':['tagelswangen','winterberg','grafstal'],'regensdorf':['watt','adlikon'],'niederhasli':['oberhasli'],'luzern':['luzern'],'volketswil':['gutenswil'],'uster':['nanikon','niederuster','wermatswil','freudwil'],'fallanden':['pfaffhausen','benglen'],'dubendorf':['gockhausen'],'illnaueffretikon':['effretikon'],'wangenbruttisellen':['bruttisellen','wangen']}
+NACH={'uitikon':['uitikonwaldegg'],'winkel':['bulach'],'kusnacht':['kusnachtzh','forch','itschnach'],'zollikon':['zollikerberg'],'opfikon':['glattbrugg','glattpark'],'emmen':['emmenbrucke'],'emmenbrucke':['emmen'],'kriens':['obernau'],'horw':['kastanienbaum','stniklausen'],'maur':['ebmatingen','forch','binz'],'lindau':['tagelswangen','winterberg','grafstal'],'regensdorf':['watt','adlikon'],'niederhasli':['oberhasli'],'luzern':['luzern'],'volketswil':['gutenswil'],'uster':['nanikon','niederuster','wermatswil','freudwil'],'fallanden':['pfaffhausen','benglen'],'dubendorf':['gockhausen'],'illnaueffretikon':['effretikon'],'wangenbruttisellen':['bruttisellen','wangen'],
+ 'rapperswiljona':['rapperswil','jona','wagen'],'jona':['rapperswil'],'wadenswil':['au','schonenberg'],'horgen':['horgenberg','hirzel'],'bubikon':['wolfhausen'],'stafa':['uerikon'],'egg':['esslingen','hinteregg'],'durnten':['tann'],'hombrechtikon':['feldbach'],
+ 'richterswil':['samstagern'],'russikon':['rumlikon','madetswil'],'zell':['kollbrunn','rikonimtosstal','ramismuhle'],'gossau':['grut','ottikon','bertschikon'],'glattfelden':['zweidlen'],'baden':['dattwil'],'badenturgi':['baden'],'illnau':['effretikon'],'effretikon':['illnau'],
+ 'wiesendangen':['attikon','bertschikon','gundetswil'],'pfaffikon':['pfaffikon','auslikon'],'bauma':['saland'],'affolternamalbis':['zwillikon'],'merenschwand':['benzenschwil'],'wettswilamalbis':['wettswil'],'freienbach':['pfaffikon','bach','wilen'],'cham':['hagendorn'],'aeugstamalbis':['aeugstertal'],'neftenbach':['aesch','riet','hunikon']}
+# Kanton nach Postleitzahl, damit gleichnamige Orte (Pfäffikon, Wangen, Gossau, Buchs) nicht verwechselt werden
+def plzkt(p):
+    p=int(p or 0)
+    if 6000<=p<6300: return {'Luzern','Nidwalden'}
+    if 6300<=p<6400: return {'Zug'}
+    if p<6000 or p in(8109,8905,8956,8957) or 8916<=p<=8919 or 8962<=p<=8967: return {'Aargau'}
+    if p in(8806,8807,8808,8832,8852,8853,8855): return {'Schwyz'}
+    if p==8640: return {'Schwyz','St. Gallen'}
+    return {'St. Gallen'} if p in(8645,8646,8715,8734) else {'Zürich','Thurgau','Schaffhausen'}
 def okstadt(r,b,town,plz):
-    T=towns(b); k=sel.nz(re.sub(r'\b(ZH|NW|LU|AG)$|\(.*|b\. .*| am Rigi','',town)); k2=sel.nz(town); al=set(T)
+    if r=='zh' and b.get('kt') and b['kt'] not in plzkt(plz): return False
+    T=towns(b); k=sel.nz(re.sub(r'\b(ZH|NW|LU|AG|SZ|SG|ZG)$|\(.*|b\. .*| am Rigi','',town)); k2=sel.nz(town); al=set(T)
     for t in T: al|=set(NACH.get(t,[]))
     return k in al or k2 in al or any(a and k.startswith(a) and len(a)>4 for a in al)
 def strfind(b,text,strict):
@@ -77,7 +91,7 @@ def conv(b):
     art='Miete und Eigentum' if kauf and miet else 'Eigentum' if kauf else 'Miete' if miet else 'offen'
     m=re.search(r'(\w+ )?(20\d\d)',b.get('bz') or ''); jahr=int(m[2]) if m else None; vor=False
     if jahr: mo=MON.get((m[1] or '').strip(),12); vor=(jahr,mo)<=(2026,12)
-    p=dict(id='nn-'+b['id'][:8],region=b['r'],name=re.sub(r'\s+',' ',b['name']).strip(),bauherr=b.get('bt'),architekt=b.get('ar'),wohnungen=b.get('w'),zusaetzlich=None,art=art,jahr=jahr,fertig=b.get('bz') or 'offen',quellen=[],stand=b.get('stand'))
+    p=dict(id='nn-'+b['id'][:8],region=b['r'],name=re.sub(r'\s+',' ',b['name']).strip(),bauherr=b.get('bt'),architekt=b.get('ar'),wohnungen=b.get('w') or None,zusaetzlich=None,art=art,jahr=jahr,fertig=b.get('bz') or 'offen',quellen=[],stand=b.get('stand'))
     p['_vor']=vor; p['_b']=bad
     if b.get('frei') is not None: p['frei']=b['frei']
     lo,hi=b.get('p0'),b.get('p1')
@@ -124,7 +138,7 @@ def conv(b):
             for r in REG[p['region']]:
                 if r['w']<3: continue
                 rs,rn=(r['adr'].replace('bei ','').rsplit(' ',1)+[''])[:2]; dd=math.hypot((r['lon']-p['_pos'][0])*75900,(r['lat']-p['_pos'][1])*111200)
-                same=rs==st
+                same=rs==st and dd<400  # gleiche Strasse in einem anderen Ort zählt nicht
                 if (same and rn==p['geo'].get('nr')) or (r['f']=='bau' and dd<(60 if same else 25)) or (r['f']=='fertig' and r.get('j',0)>=2024 and dd<(35 if same else 0)): c.append((dd,r))
             c.sort(key=lambda a:a[0])
             if c: p['geo']['gwr']=c[0][1]['adr']; p['_r']=c[0][1]

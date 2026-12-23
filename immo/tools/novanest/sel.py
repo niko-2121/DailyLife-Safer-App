@@ -1,10 +1,11 @@
 import os; IMMO=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../..'))+'/'
-import re,html,json,glob,unicodedata
+import re,html,json,glob,unicodedata,sys
+sys.path.append(IMMO+'tools'); import adr
 def nz(s): return re.sub(r'[^a-z]','',unicodedata.normalize('NFD',s.lower().replace('ü','u').replace('ä','a').replace('ö','o')).encode('ascii','ignore').decode())
 P=IMMO+'data/'; O={}
 for r in('zh','lu'):
-    for x in json.load(open(P+r+'_adr.json')):
-        n=x[2]; O.setdefault(nz(n),r); O.setdefault(nz(re.sub(r'\b(ZH|NW|LU|AG)$|\(.*|b\. .*| am Rigi','',n)),r)
+    for x in adr.lade(P+r+'_adr.json'):
+        n=x[2]; O.setdefault(nz(n),r); O.setdefault(nz(re.sub(r'\b(ZH|NW|LU|AG|SZ|SG|ZG)$|\(.*|b\. .*| am Rigi','',n)),r)
 def cards(f):
     h=open(f).read(); out=[]
     for m in re.finditer(r'<a class="group[^>]+href="/de/projets-neufs/projets/([0-9a-f-]{36})">([\s\S]*?)</a>',h):

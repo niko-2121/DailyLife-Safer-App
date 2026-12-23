@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Immo-Atlas Luzern Zürich</title>
-<meta name="claude:search" content="Interaktive Karte zu Neubau und Standorten in Zürich, Luzern und Umgebung. Zeigt über 400 Neubauprojekte (Websuche und novanest.ch) samt Link zur Quelle, amtliche Bauvorhaben (projektiert, bewilligt, im Bau), Baugesuche im Kanton Zürich und fertige Mehrfamilienhäuser seit 2020. Kaufen oder mieten, Filter nach Ort, Preis und Zimmern, Kostenrechner für Hypothek, Vermietung und Rendite, Preise pro m², vorbereitete E-Mail-Anfrage an Anbieter, bezahlte Quartierpreise der Stadt Zürich, Parzellen, Mikrolage und Projektvergleich.">
+<meta name="claude:search" content="Interaktive Karte zu Neubau und Standorten in Zürich, Luzern und Umgebung. Zeigt über 800 Neubauprojekte (Websuche und novanest.ch) samt Link zur Quelle, von Baden bis Winterthur und Rapperswil, amtliche Bauvorhaben (projektiert, bewilligt, im Bau), Baugesuche im Kanton Zürich und fertige Mehrfamilienhäuser seit 2020 mit Zimmern und Flächen. Kaufen oder mieten, Filter nach Ort, Preis und Zimmern, Kostenrechner für Hypothek, Vermietung und Rendite, Preise pro m², vorbereitete E-Mail-Anfrage an Anbieter, bezahlte Preise nach Quartier und Gemeinde, Parzellen, Mikrolage und Projektvergleich.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
@@ -143,7 +143,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 tr.clk{cursor:pointer}tr.clk:hover{background:var(--soft)}
 .score{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:50%;font-weight:700;font-size:20px;color:#fff;background:var(--brown)}
 
-#list,#dash,#pipe,#comp,#data,#calc{position:absolute;inset:84px 0 0;overflow:auto;background:var(--bg);z-index:10;padding:10px 20px 60px}#list,#dash,#pipe{top:138px}
+#list,#dash,#pipe,#sold,#comp,#data,#calc{position:absolute;inset:84px 0 0;overflow:auto;background:var(--bg);z-index:10;padding:10px 20px 60px}#list,#dash,#pipe,#sold{top:138px}
 #app:not([data-v=karte],[data-v=projekte]) #mapwrap{background:var(--bg)}#app:not([data-v=karte],[data-v=projekte]) :is(#map,#lp,#lbar,#legbox,#pickbar){visibility:hidden}
 .wrap{max-width:1240px;margin:0 auto}
 .wrap h2{font-size:clamp(25px,2.8vw,34px);font-weight:700;letter-spacing:-.02em;margin:4px 0 14px;max-width:30ch}
@@ -162,7 +162,7 @@ svg text{fill:var(--mute);font-size:11px}
 
 /* Filterleiste */
 #fbar{position:absolute;z-index:13;top:84px;left:384px;right:12px;display:flex;flex-wrap:wrap;gap:8px;pointer-events:none}#app:has(#detail.open) #fbar{right:428px}#fbar>*{pointer-events:auto}
-#app[data-v=liste] #fbar,#app[data-v=dashboard] #fbar,#app[data-v=pipeline] #fbar{left:max(20px,calc(50% - 620px))}
+#app[data-v=liste] #fbar,#app[data-v=dashboard] #fbar,#app[data-v=pipeline] #fbar,#app[data-v=verkauft] #fbar{left:max(20px,calc(50% - 620px))}
 #app:is([data-v=vergleich],[data-v=rechner],[data-v=daten]) #fbar{display:none}
 .seg2{display:flex;background:var(--panel);border-radius:22px;box-shadow:var(--sh);padding:3px;flex:none}.seg2 button{border:0;background:none;min-height:38px;padding:0 15px;border-radius:19px;font-weight:600;font-size:15px}.seg2 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .fp{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--panel);box-shadow:var(--sh);font-weight:600;font-size:15px;white-space:nowrap}.fp.on{background:var(--ink);color:var(--bg)}.fp.leer{background:none;box-shadow:none;text-decoration:underline;text-underline-offset:3px;padding:0 8px}
@@ -202,7 +202,7 @@ dialog#startd{border:0;border-radius:22px;background:var(--panel);color:var(--in
 .ptag{background:#1f6fb2;color:#fff;border-radius:4px;padding:2px 5px;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap}
 #legend img{flex:none}
 .srcbox{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin:2px 0 10px}.srcbox b{flex-basis:100%;font-size:13px}.srcbox a{border:1px solid var(--acc);border-radius:8px;padding:9px 12px;font-size:14px;font-weight:700;text-decoration:none}
-.sub,.ltabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:14px}.sub a,.ltabs button{background:none;border:0;border-bottom:3px solid transparent;padding:9px 0;min-height:44px;font-size:17px;font-weight:700;color:var(--mute);text-decoration:none}.sub a[aria-current],.ltabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
+.sub,.ltabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:14px}.sub a,.ltabs button{background:none;border:0;border-bottom:3px solid transparent;padding:9px 0;min-height:44px;font-size:17px;font-weight:700;color:var(--mute);text-decoration:none}.sub{overflow-x:auto;scrollbar-width:none}.sub a{white-space:nowrap;flex:none}.sub a[aria-current],.ltabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
 .lfilt label.chip{margin:0}.lfilt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:4px 10px}.lfilt .wide{grid-column:span 2}.lfilt input[type=text],.lfilt select{min-height:44px;background:var(--panel)}.lfilt .chip{min-height:40px;background:var(--panel)}
 .lbarx{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 8px}.lbarx b{margin-right:auto;font-size:17px}.lbarx .btn{min-height:40px}
 .ltab{padding:0;overflow-x:auto}.ltab table{font-size:14px}.ltab td{padding:9px 10px}.ltab th{padding:0 10px;background:var(--soft)}.ltab th:last-child{padding-block:10px}.ltab th button{background:none;border:0;padding:10px 0;font-weight:700;color:var(--mute);white-space:nowrap}.ltab th[aria-sort$=ending] button{color:var(--ink)}
@@ -245,7 +245,7 @@ dialog#anf::backdrop{background:#0008}
  #detail .hd{padding:4px 18px 10px}#detail .x{top:0}
  .peek .prest,.peek #dfoot{display:none!important}.peek #dmore{display:flex;width:100%;margin-bottom:0}.peek .psum{padding-bottom:12px}.peek .bd{padding-bottom:14px!important}
  #dfoot{padding:10px 10px calc(10px + env(safe-area-inset-bottom));gap:6px}#dfoot .btn{padding:8px 11px;font-size:14px}
- #list,#dash,#pipe,#comp,#data,#calc{inset:56px 0 64px;padding:8px 12px 40px}#list,#dash,#pipe{top:110px}
+ #list,#dash,#pipe,#sold,#comp,#data,#calc{inset:56px 0 64px;padding:8px 12px 40px}#list,#dash,#pipe,#sold{top:110px}
  #bnav{position:absolute;z-index:14;left:0;right:0;bottom:0;height:64px;display:flex;background:var(--panel);border-top:1px solid var(--line)}#bnav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mute);text-decoration:none;position:relative}#bnav a[aria-current=page]{color:var(--acc)}#bnav .badge{position:absolute;top:4px;left:calc(50% + 6px);font-size:11px;padding:0 5px}
  .rgrid{grid-template-columns:1fr}#rout .rbig{position:static;box-shadow:none}#calcc .ltabs{gap:15px}#calcc .ltabs button{font-size:15px}#rmini{display:flex;position:sticky;bottom:-28px;z-index:3;width:100%;align-items:center;justify-content:space-between;border:0;border-radius:16px;background:var(--ink);color:var(--bg);min-height:52px;padding:0 18px;margin-top:10px;font-size:15px}#rmini b{font-size:18px}.steps{margin-inline:-12px;padding-inline:12px}.card{padding:14px}.wahl button{padding:16px 13px}
  .kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:12px}.kpi b{font-size:22px}
@@ -375,6 +375,7 @@ dialog#anf::backdrop{background:#0008}
     <div id="list" hidden><div class="wrap" id="listc"></div></div>
     <div id="dash" hidden><div class="wrap" id="dashc"></div></div>
     <div id="pipe" hidden><div class="wrap" id="pipec"></div></div>
+    <div id="sold" hidden><div class="wrap" id="soldc"></div></div>
     <div id="comp" hidden><div class="wrap" id="compc"></div></div>
     <div id="calc" hidden><div class="wrap" id="calcc"></div></div>
     <div id="data" hidden><div class="wrap" id="datac"></div></div>

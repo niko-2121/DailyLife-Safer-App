@@ -6,6 +6,7 @@ Mehrere Ausschreibungen zur gleichen Parzelle werden zusammengefasst, die neuste
 Aufruf (nach build_neubau.py und build_official.py): python3 build_gesuche.py <baugesuche.csv> <ordner-mit-pkl> data/
 """
 import sys, csv, json, re, glob, math, pickle, collections
+import adr as adrdatei
 from shapely.geometry import Point, Polygon
 from shapely.strtree import STRtree
 
@@ -79,7 +80,7 @@ for f in glob.glob(f"{DST}/parz/zh_*.json"):
         parz[p[0]].append((c.x, c.y, p[1]))
 adr = collections.defaultdict(list)
 norm = lambda s: re.sub(r"[^a-zäöü]", "", s.lower().replace("str.", "strasse"))
-for s, plz, ort, L in json.load(open(f"{DST}/zh_adr.json")):
+for s, plz, ort, L in adrdatei.lade(f"{DST}/zh_adr.json"):
     for n, x, y in L:
         adr[(norm(s), plz)].append((n.lower(), o[0] + x / 1e5, o[1] + y / 1e5))
 areas = pickle.load(open(f"{SRC}/zh_areas.pkl", "rb"))
@@ -189,7 +190,7 @@ for q in fin:
     else:
         keep.append(q)
 fin = keep
-name = {norm(s): s for s, *_ in json.load(open(f"{DST}/zh_adr.json"))}
+name = {norm(s): s for s, *_ in adrdatei.lade(f"{DST}/zh_adr.json")}
 for q in fin:
     if "_n" in q:
         s, n = q.pop("_n"); q["adr"] = f"{name[s]} {n}"

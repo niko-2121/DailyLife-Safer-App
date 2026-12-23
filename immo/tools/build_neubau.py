@@ -4,6 +4,7 @@ Mehrfamilienhaus = Gebäude mit mindestens 3 Wohnungen.
 Aufruf: python3 build_neubau.py <pkl-ordner> <amtlich-ordner> data/   (nach build_official.py)
 """
 import sys, csv, json, pickle, collections
+import adr as adrdatei
 from pyproj import Transformer
 from shapely.geometry import Point
 from shapely.strtree import STRtree
@@ -14,6 +15,19 @@ TR = Transformer.from_crs(2056, 4326, always_xy=True)
 MX, MY = 75900, 111320
 meta = json.load(open(f"{DST}/meta.json"))
 num = lambda s: int(float(s)) if s else 0
+
+
+def mix(L):
+    """Wohnungen nach Zimmern: [[Zimmer, Anzahl, mittlere Fläche], ...]; Flächen nur, wenn das Register sie kennt."""
+    d = collections.defaultdict(list)
+    for z, m in L:
+        if z:
+            d[min(z, 7)].append(m)
+    out = []
+    for z, v in sorted(d.items()):
+        f = sorted(m for m in v if 15 <= m <= 500)
+        out.append([z, len(v), f[len(f) // 2] if len(f) >= len(v) / 2 else None])
+    return out
 
 for rk, R in meta["regions"].items():
     b, o = R["box"], R["origin"]
@@ -27,8 +41,14 @@ for rk, R in meta["regions"].items():
                 res[k] = v[h[0]][0]
         return res
 
+    # einzelne Wohnungen laut Register (src/whg_<region>.csv: EGID, Status, Fläche, Zimmer), ohne abgebrochene
+    WHG = collections.defaultdict(list)
+    for l in open(f"{OFF}/src/whg_{rk}.csv"):
+        e_, s_, m_, z_ = l.strip().split(",")
+        if s_ in ("3001", "3002", "3003", "3004"):
+            WHG[int(e_)].append((num(z_), num(m_)))
     ag = collections.defaultdict(list)
-    for st, plz, ort, nums in json.load(open(f"{DST}/{rk}_adr.json")):
+    for st, plz, ort, nums in adrdatei.lade(f"{DST}/{rk}_adr.json"):
         for n, x, y in nums:
             px, py = x / 1e5 * MX, y / 1e5 * MY
             ag[(int(px // 100), int(py // 100))].append((px, py, f"{st} {n}".strip(), f"{plz} {ort}".strip()))
@@ -83,21 +103,24 @@ for rk, R in meta["regions"].items():
     for v in grp.values():
         big = max(v, key=lambda q: q["w"])
         name = next((q["t"] for q in sorted(v, key=lambda q: -q["w"]) if len(q["t"]) > 3), "")
-        rows.append([round(big["lon"], 5), round(big["lat"], 5), big["j"], sum(q["w"] for q in v), len(v), max(q["f"] for q in v), big["g"], big["k"], big["e"], name, *nah(big["lon"], big["lat"]), big["p"]])
+        rows.append([round(big["lon"], 5), round(big["lat"], 5), big["j"], sum(q["w"] for q in v), len(v), max(q["f"] for q in v), big["g"], big["k"], big["e"], name, *nah(big["lon"], big["lat"]), big["p"], mix([x for q in v for x in WHG.get(q["e"], [])])])
     rows.sort(key=lambda q: (-q[2], -q[3]))
-    json.dump({"cols": ["lon", "lat", "j", "w", "n", "f", "gem", "kreis", "egid", "name", "adr", "ort", "parz"], "rows": rows}, open(f"{DST}/{rk}_fertig.json", "w"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({"cols": ["lon", "lat", "j", "w", "n", "f", "gem", "kreis", "egid", "name", "adr", "ort", "parz", "mix"], "rows": rows}, open(f"{DST}/{rk}_fertig.json", "w"), ensure_ascii=False, separators=(",", ":"))
 
     # laufende Vorhaben: enthält die Gruppe ein Mehrfamilienhaus?
     B = json.load(open(f"{DST}/{rk}_bau.json"))
-    if "mfh" in B["cols"]:
-        k = B["cols"].index("mfh"); B["cols"].pop(k); [q.pop(k) for q in B["rows"]]
+    for n_ in ("mfh", "mix"):
+        if n_ in B["cols"]:
+            k = B["cols"].index(n_); B["cols"].pop(k); [q.pop(k) for q in B["rows"]]
     e = {int(r["EGID"]): num(r["GANZWHG"]) for r in csv.DictReader(open(f"{OFF}/src/gwr_{rk}.csv", encoding="utf-8-sig"), delimiter="\t")}
     ie = B["cols"].index("egid")
-    B["cols"].append("mfh")
-    for q in B["rows"]:  # egid = grösstes Gebäude der Gruppe
-        q.append(1 if e.get(q[ie], 0) >= MINW else 0)
+    B["cols"] += ["mfh", "mix"]
+    for q in B["rows"]:  # egid = grösstes Gebäude der Gruppe; Wohnungsmix nur, wenn das Register alle Gebäude der Gruppe kennt
+        L = [x for i_ in B.get("egids", {}).get(str(q[ie]), [q[ie]]) for x in WHG.get(i_, [])]
+        q += [1 if e.get(q[ie], 0) >= MINW else 0, mix(L) if len(L) >= 0.8 * q[3] else []]
+    B.pop("egids", None)
     alle = sorted(p for v in wohn.values() for p in v)
     pick = lambda v, n: sorted(v)[::max(1, len(v) // n)][:n]
     B["ref"] = {"alle": pick(alle, 200), "gebiet": {k: pick(v, 12) for k, v in sorted(wohn.items())}}  # Vergleichsorte
     json.dump(B, open(f"{DST}/{rk}_bau.json", "w"), ensure_ascii=False, separators=(",", ":"))
-    print(rk, "fertig:", len(rows), "Überbauungen,", sum(q[3] for q in rows), "Wohnungen; laufend mit MFH:", sum(q[-1] for q in B["rows"]), "von", len(B["rows"]))
+    print(rk, "fertig:", len(rows), "Überbauungen,", sum(q[3] for q in rows), "Wohnungen; laufend mit MFH:", sum(q[-2] for q in B["rows"]), "mit Wohnungsmix:", sum(1 for q in B["rows"] if q[-1]), "von", len(B["rows"]))

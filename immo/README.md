@@ -10,7 +10,7 @@ Alle Daten sind echt. Erfundene Beispieldaten gibt es seit dem 23.12.2026 nicht 
 | Phase | Inhalt | Stand |
 |---|---|---|
 | 1 Karte | Strassen mit Namen, Gebäude (2D/3D), Gewässer, Grünflächen, Bahn/Tram, Gemeinde- und Kreisgrenzen, ÖV, Einkauf, Schulen, Kitas, Gastro, Freizeit, Gesundheit; Adresssuche | fertig (Overture/OSM) |
-| 2 Immobilien | Bauvorhaben aus dem GWR (projektiert, bewilligt, im Bau), fertige Mehrfamilienhäuser seit 2020 (GWR, ab 3 Wohnungen), 692 Baugesuche für Mehrfamilienhäuser aus dem Amtsblatt (nur Kanton Zürich, seit 2024), 472 Neubauprojekte mit Quellen (90 aus der Websuche, 382 von novanest.ch; 204 mit dem GWR abgeglichen), davon 86 mit Kaufpreisen (aus der Websuche 85 einzelne Wohnungen, 73 mit Preis und Fläche), 5 Infrastrukturprojekte, Parzellen und Bauzonen (Kanton Zürich) | amtlich bzw. recherchiert |
+| 2 Immobilien | Bauvorhaben aus dem GWR (projektiert, bewilligt, im Bau), fertige Mehrfamilienhäuser seit 2020 (GWR, ab 3 Wohnungen), 1437 Baugesuche für Mehrfamilienhäuser aus dem Amtsblatt (nur Kanton Zürich, seit 2024), 813 Neubauprojekte mit Quellen (97 aus der Websuche, 716 von novanest.ch; 307 mit dem GWR abgeglichen), davon 198 mit Kaufpreisen, 5 Infrastrukturprojekte, Parzellen und Bauzonen (Kanton Zürich) | amtlich bzw. recherchiert |
 | 3 Filter & Daten | Ort, PLZ, Kreis, Kartenausschnitt, Bereich, Radius, Erreichbarkeit, Objektfilter, Markt, Projektstatus; CSV/JSON-Import mit Geocoding, Dubletten- und Ausreisser-Erkennung | fertig im Browser |
 | 3b Tabelle | Neubau (auch fertige Bauten), Bahn und Strasse, eigene Inserate nach Import, mit eigenen Filtern, Sortierung, Quellenlink je Zeile und „Treffer auf der Karte“ | fertig |
 | 4 Standort | Mikrolage-Punkte (Distanzen, Gehzeiten, Lärmindikator); Makro je Gemeinde | Mikro fertig, Makro mit Bevölkerung 2015–2025 (BFS); Einkommen, Beschäftigung, Leerstand fehlen |
@@ -31,10 +31,14 @@ Alle Daten sind echt. Erfundene Beispieldaten gibt es seit dem 23.12.2026 nicht 
   5. `build_official.py <pkl-ordner> <amtlich-ordner> data/` – Parzellen, Bauzonen, GWR, Bevölkerung, Kaufpreise.
      **Immer nach `build_data.py` laufen lassen**, weil es `meta.json` ergänzt.
   6. `build_neubau.py <pkl-ordner> <amtlich-ordner> data/` – fertige Mehrfamilienhäuser seit 2020, Kennzeichen `mfh`, Vergleichsorte für das Potenzial
+  6b. `build_preise.py <roh-ordner> <bev.json> data/` – bezahlte Preise aus den offenen Daten von Stadt und Kanton Zürich. `build_neubau.py` braucht die frische Ausgabe von `build_official.py` (Feld `egids`)
   7. `build_projects.py <pkl-ordner> data/` – Projekte aus `projects_src.json` verorten und mit dem GWR abgleichen (Feld `geo.gwr` = Adresse im Register)
   7b. `novanest/` – Fakten von novanest.ch in `novanest_src.json` umwandeln, siehe „Novanest“ unten. `build_projects.py` liest beide Dateien
   8. `build_gesuche.py <baugesuche.csv> <pkl-ordner> data/` – Baugesuche (Quelle und Regeln im Kopf des Skripts). CSV wird täglich neu veröffentlicht.
      Steht ein Vorhaben schon im GWR (gleiche Parzelle), hängt das Gesuch am Bauvorhaben, sonst ist es ein eigener Eintrag (blaues Blatt)
+- `data/fein/` – Kacheln mit Gebäuden, kleinen Strassen und Grünflächen, werden beim Hineinzoomen geladen (`loadFein`). In `*_base.json` steht nur, was die Übersicht braucht
+- `data/*_adr.json` – Adressen im Kurzformat, gelesen mit `tools/adr.py` (`packe`, `lade`) und `decAdr` in `app.js`
+- `data/zh_bezahlt.json` – bezahlte Preise je Gemeinde, Quartier und Zimmerzahl (`tools/build_preise.py`)
 - `data/parz/` – Kacheln von 2 km mit Parzellen (nur zh) und Gebäuden des GWR, werden erst beim Hineinzoomen geladen
 
 Neue Region: Bounding-Box in `overture_scan.py`, `overture_extract.py`, `build_data.py` (REG) ergänzen,
@@ -60,6 +64,15 @@ Pipeline laufen lassen. Die App liest Regionen aus `meta.json`.
 - Angebotspreise ≠ Transaktionspreise. Jede Bewertung zeigt Herkunft und Aussagekraft.
 - Online-Ebenen (Landeskarte, Luftbild, Parzellen, Strassenlärm, Bauzonen) kommen live von geo.admin.ch;
   in der Claude-Artefakt-Vorschau blockiert, auf einer eigenen Webseite (z. B. GitHub Pages) verfügbar.
+
+## Erweiterter Umkreis Zürich (seit 23.12.2026)
+
+- **Gebiet:** 8,28 bis 8,88 Ost, 47,20 bis 47,58 Nord, 200 Gemeinden von Baden bis Rapperswil und Winterthur. Startansicht (`start` in `meta.json`) bleibt Zürich mit Glattal.
+- **Register:** 2179 laufende Bauvorhaben (16'889 Wohnungen im Bau) und 3358 fertige Überbauungen seit 2020 mit 61'367 Wohnungen. Feld `mix` = [Zimmer, Anzahl, mittlere Fläche] aus dem Wohnungsregister. Halbe Zimmer zählt das Register nicht.
+- **Ansicht `#verkauft`** (`renderSold`): fertige Häuser, verkaufte Wohnungen mit zuletzt verlangtem Preis, bezahlte Neubaupreise der Stadt, bezahlte Preise je Gemeinde.
+- **Bezahlte Preise:** Stadt Zürich (Stockwerkeigentum nach Baualter und Zimmerzahl, CC0) und Statistik Kanton Zürich (Median je Gemeinde). Einzelne Kaufpreise sind in der Schweiz nicht öffentlich. In zwölf kleinen Quartieren gilt der Wert des Kreises.
+- **Nur Kanton Zürich:** Parzellen, Bauzonen, Baugesuche und Gemeindepreise. Für Aargau, Schwyz, Zug und St. Gallen fehlen sie.
+- **Adressen im Register:** Gleiche Strassennamen gibt es in mehreren Orten, darum zählt in `build_projects.py` auch die Postleitzahl (`register`).
 
 ## Zielarchitektur (nächste Ausbaustufe)
 
@@ -89,6 +102,7 @@ dem Kartenausschnitt, 43 gehören zu Projekten aus der Websuche (dort ergänzt, 
 - **Lage:** Adressliste, sonst amtlicher Adressdienst (geo.admin.ch). 62 nur ungefähr, 71 ohne Adresse (`ohneLage`): nur in der Tabelle, nicht auf der Karte und nicht in Umkreisen.
 - **Status:** `miete` = In Vermietung, `vergeben` = verkauft oder vermietet, `offen` = Stand unklar. Bei Treffern im Bestand bleibt der Baustand, die Angabe von novanest steht in `vm`.
 - **Kontakte:** nur Firmen- und Projektadressen. Adressen einzelner Personen werden weggelassen.
+- **Erweiterung:** 394 weitere Einträge für den grösseren Umkreis geladen, 334 übernommen (die übrigen liegen ausserhalb oder sind doppelt). Dafür statt `write.py` das Skript `write_neu.py` nehmen, es hängt nur Neues an. Diese 334 sind noch nicht mit den Projektseiten verglichen, die Umgebung erreichte sie nicht.
 - Baugesuche führt novanest nur für GE, VD, VS, FR, JU und BE, nichts für Zürich oder Luzern.
 
 ## Abgleich mit den Projektseiten (Stand 23.12.2026)
