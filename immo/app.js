@@ -27,7 +27,7 @@ const BAUCOL = { 1: '#f5c26b', 2: '#e07b1a', 3: '#96400c' };
 const BAUST = { 1: 'projektiert', 2: 'bewilligt', 3: 'im Bau' };
 const FCOL = '#6a4fa3'; // fertig gebaute Mehrfamilienhäuser
 const GCOL = '#1666c5'; // Baugesuche aus dem Amtsblatt
-const PSTAT = { geplant: 'Geplant', baugesuch: 'Baugesuch eingereicht', bewilligt: 'Baubewilligung erteilt', in_bau: 'Im Bau', kurz_vor: 'Kurz vor Fertigstellung', verkauf: 'Im Verkauf', fertig: 'Fertig' };
+const PSTAT = { geplant: 'Geplant', baugesuch: 'Baugesuch eingereicht', bewilligt: 'Baubewilligung erteilt', in_bau: 'Im Bau', kurz_vor: 'Kurz vor Fertigstellung', verkauf: 'Im Verkauf', miete: 'In Vermietung', vergeben: 'Verkauft oder vermietet', offen: 'Stand unklar', fertig: 'Fertig' };
 const POIG = [
   ['bahn', 'Bahnhöfe', '#13242e'], ['oev', 'ÖV-Haltestellen', '#0b7285'], ['einkauf', 'Einkauf', '#e67700'],
   ['schule', 'Schulen', '#5f3dc4'], ['kita', 'Kitas / Kindergärten', '#9c36b5'], ['gastro', 'Gastronomie', '#d9480f'],
@@ -54,9 +54,11 @@ const W0 = Object.fromEntries(DIMS.map(d => [d[0], d[2]]));
 const S = { pick: null, ls: { q: '' }, reg: 'zh', meta: null, R: {}, view: 'karte', cmp: [], imports: [], sel: null, mode: null, box: null, circle: null, boxA: null, poly: null, polyDraft: [], W: { ...W0 }, heat: 'aus', heatAdj: true, kaufj: 2025, layers: {}, onlineErr: false };
 const L = { lst: true, hist: true, prj: true, bauv: true, ges: true, fert: true, sites: false, infra: true, parz: true, res: false, bld: true, b3d: false, gem: true, kreis: true, lbl: true, bahn: true };
 // Gruppen der Tabelle: 1 geplant, 2 bewilligt, 3 im Bau, 4 im Verkauf, 5 fertig
-const STG = { 1: 'Geplant / Baugesuch', 2: 'Bewilligt', 3: 'Im Bau', 4: 'Im Verkauf', 5: 'Fertig seit 2020' };
-const PGR = { geplant: 1, baugesuch: 1, bewilligt: 2, in_bau: 3, kurz_vor: 3, verkauf: 4, fertig: 5 };
-const LS0 = { tab: 'neu', q: '', ort: '', st: [1, 2, 3, 4, 5], herk: '', min: '3', jahr: '', art: '', sort: '', dir: 1, typ: '', neu: '', pbis: '', zab: '', zim: '', wtyp: '', mab: '', kst: '', n: 50 };
+const STG = { 1: 'Geplant / Baugesuch', 2: 'Bewilligt', 3: 'Im Bau', 4: 'Im Verkauf oder in Vermietung', 5: 'Fertig seit 2020', 6: 'Vergeben oder Stand unklar' };
+const PGR = { geplant: 1, baugesuch: 1, bewilligt: 2, in_bau: 3, kurz_vor: 3, verkauf: 4, miete: 4, fertig: 5, vergeben: 6, offen: 6 };
+const LS0 = { tab: 'neu', q: '', ort: '', st: [1, 2, 3, 4, 5, 6], sv: 2, herk: '', min: '3', jahr: '', art: '', sort: '', dir: 1, typ: '', neu: '', pbis: '', zab: '', zim: '', wtyp: '', mab: '', kst: '', n: 50 };
+// gespeicherte Filter aus der Fassung mit nur 5 Gruppen ergänzen
+const lsOf = o => ({ ...LS0, ...o, ...(!o.sv && o.st?.length === 5 ? { st: LS0.st } : {}), sv: 2 });
 const LCOL = '#1f6fb2', PCOL = '#d6127e';
 
 /* ---------- Laden mit Fortschritt ---------- */
@@ -414,6 +416,8 @@ function readF() {
   };
 }
 const rng = (v, a, b) => (a == null || (v != null && v >= a)) && (b == null || (v != null && v <= b));
+// Projekte ohne bekannte Adresse zählen nur über Ort und Kreis, nicht über Ausschnitt, Umkreis oder Wege
+function prjGeo(R, F, p) { return p.ohneLage ? !(F.view || S.box || S.circle || S.poly || F.doev != null || F.dschule != null || F.deink != null || F.dbahn != null || F.plz) && (!F.gem || p.gem === F.gem) && (!F.kreis || p.kreis === F.kreis) : geoOK(F, p.lon, p.lat, p.gem, p.kreis, p.plz) && reachOK(R, F, p); }
 function geoOK(F, lon, lat, gem, kreis, plz) {
   if (F.gem && gem !== F.gem) return false;
   if (F.kreis && kreis !== F.kreis) return false;
@@ -444,7 +448,7 @@ function filterListings(R, F, ignoreStatus) {
     return reachOK(R, F, x) && geoOK(F, x.lon, x.lat, x.gem, x.kreis, x.plz);
   });
 }
-function filterProjects(R, F) { return R.projects.filter(p => F.pst.includes(p.status) && (F.w0 == null || (pw(p) || 0) >= F.w0) && geoOK(F, p.lon, p.lat, p.gem, p.kreis, p.plz) && reachOK(R, F, p)); }
+function filterProjects(R, F) { return R.projects.filter(p => F.pst.includes(p.status) && (F.w0 == null || (pw(p) || 0) >= F.w0) && prjGeo(R, F, p)); }
 const doneF = (R, F) => R.done.filter(q => q.j >= F.fj && (F.w0 == null || q.w >= F.w0) && geoOK(F, q.lon, q.lat, q.gem, q.kreis, q.ort) && reachOK(R, F, q));
 
 let FL = [], FP = [];
@@ -453,7 +457,8 @@ function applyFilters() {
   const F = readF();
   FL = filterListings(R, F); FP = filterProjects(R, F);
   const B = bauF(R, F), D = doneF(R, F), GE = gesF(R, F), ins = R.listings.length > 0;
-  $('fcount').innerHTML = `<b>${fmt(FP.length)}</b> Neubauprojekte, <b>${fmt(B.length)}</b> laufende Bauvorhaben, ${R.gesStand ? `<b>${fmt(GE.length)}</b> weitere Baugesuche, ` : ''}<b>${fmt(D.length)}</b> fertige Überbauungen seit ${F.fj}${ins ? `, <b>${fmt(FL.length)}</b> eigene Inserate` : ''}`;
+  const ohne = FP.filter(p => p.ohneLage).length;
+  $('fcount').innerHTML = `<b>${fmt(FP.length)}</b> Neubauprojekte${ohne ? ` (${fmt(ohne)} ohne Adresse, nur in der Tabelle)` : ''}, <b>${fmt(B.length)}</b> laufende Bauvorhaben, ${R.gesStand ? `<b>${fmt(GE.length)}</b> weitere Baugesuche, ` : ''}<b>${fmt(D.length)}</b> fertige Überbauungen seit ${F.fj}${ins ? `, <b>${fmt(FL.length)}</b> eigene Inserate` : ''}`;
   $('insf').hidden = !ins; for (const b of document.querySelectorAll('[data-ins]')) b.hidden = !ins;
   if (!ins && (S.heat === 'gebiet' || S.heat === 'raster')) S.heat = 'aus';
   if (map && map.getSource('lst')) {
@@ -461,7 +466,7 @@ function applyFilters() {
     map.getSource('bauv').setData(FC((S.pick ? R.bau.filter((q, i) => S.pick.bau.has(i)) : B).map(q => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [q.lon, q.lat] }, properties: { i: R.bau.indexOf(q), s: q.s, w: q.w } }))));
     map.getSource('fert').setData(FC((S.pick ? R.done.filter((q, i) => S.pick.fert.has(i)) : D).map(q => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [q.lon, q.lat] }, properties: { i: R.done.indexOf(q), w: q.w, j: q.j } }))));
     map.getSource('ges').setData(FC((S.pick ? R.ges.filter((q, i) => S.pick.ges.has(i)) : GE).map(q => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [q.lon, q.lat] }, properties: { i: R.ges.indexOf(q), w: q.w || 0 } }))));
-    map.getSource('prj').setData(FC((S.pick ? R.projects.filter(p => S.pick.prj.has(p.id)) : FP).map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { id: p.id, n: p.name, st: p.status } }))));
+    map.getSource('prj').setData(FC((S.pick ? R.projects.filter(p => S.pick.prj.has(p.id)) : FP).filter(p => !p.ohneLage).map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { id: p.id, n: p.name, st: p.status } }))));
   }
   if (map?.getLayer('fert-pt')) { const z = S.pick && S.pick.fert.size < 250 ? 9 : 13.2; map.setLayerZoomRange('fert-pt', z, 24); map.setLayerZoomRange('fert-dot', 0, z); }
   updateHeat(); layerBar();
@@ -655,7 +660,7 @@ function styleFor(R) {
       { id: 'bauv-dot', type: 'circle', source: 'bauv', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9.5, ['interpolate', ['linear'], ['get', 'w'], 1, 1.6, 200, 5], 12, ['interpolate', ['linear'], ['get', 'w'], 1, 2.6, 200, 8], 14, 5], 'circle-color': ['match', ['get', 's'], 1, BAUCOL[1], 2, BAUCOL[2], BAUCOL[3]], 'circle-stroke-color': '#fff', 'circle-stroke-width': 0.8 } },
       { id: 'bauv-pt', type: 'symbol', source: 'bauv', minzoom: 11.8, layout: { 'icon-image': ['concat', 'bau', ['to-string', ['get', 's']]], 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, ['interpolate', ['linear'], ['get', 'w'], 1, 0.5, 150, 0.8], 14, ['interpolate', ['linear'], ['get', 'w'], 1, 0.75, 150, 1.2]], 'icon-padding': 1, 'symbol-sort-key': ['-', 0, ['get', 'w']], 'text-field': ['step', ['zoom'], '', 13, ['concat', ['to-string', ['get', 'w']], ' Whg.']], 'text-font': ['notom'], 'text-size': 11, 'text-offset': [0, 1.25], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': dark() ? '#ffc27a' : '#7a3208', 'text-halo-color': P.halo, 'text-halo-width': 2 } },
       { id: 'infra-pt', type: 'symbol', source: 'infra', layout: { 'icon-image': 'infra', 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.7, 14, 1], 'icon-allow-overlap': true, 'text-field': ['step', ['zoom'], '', 11.5, ['get', 'n']], 'text-font': ['notom'], 'text-size': 12, 'text-offset': [0, 1.3], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': dark() ? '#7fdcc4' : '#0b6b57', 'text-halo-color': P.halo, 'text-halo-width': 2 } },
-      { id: 'prj-pt', type: 'symbol', source: 'prj', layout: { 'icon-image': ['match', ['get', 'st'], ['geplant', 'baugesuch'], 'prjo', 'prj'], 'icon-anchor': 'bottom', 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.75, 14, 1.1], 'icon-allow-overlap': true, 'text-field': ['step', ['zoom'], '', 11, ['get', 'n']], 'text-font': ['notom'], 'text-size': 12, 'text-offset': [0, 0.3], 'text-anchor': 'top', 'text-optional': true }, paint: { 'text-color': dark() ? '#ff8ccb' : '#b00d66', 'text-halo-color': P.halo, 'text-halo-width': 2 } },
+      { id: 'prj-pt', type: 'symbol', source: 'prj', layout: { 'icon-image': ['match', ['get', 'st'], ['geplant', 'baugesuch'], 'prjo', 'prj'], 'icon-anchor': 'bottom', 'symbol-sort-key': ['match', ['get', 'st'], ['vergeben', 'offen'], 0, ['geplant', 'baugesuch'], 1, 2], 'icon-size': ['interpolate', ['linear'], ['zoom'], 9.5, 0.42, 12, 0.72, 14, 1.1], 'icon-allow-overlap': true, 'text-field': ['step', ['zoom'], '', 12.2, ['get', 'n']], 'text-font': ['notom'], 'text-size': 12, 'text-offset': [0, 0.3], 'text-anchor': 'top', 'text-optional': true }, paint: { 'icon-opacity': ['match', ['get', 'st'], ['vergeben', 'offen'], 0.45, 1], 'text-color': dark() ? '#ff8ccb' : '#b00d66', 'text-halo-color': P.halo, 'text-halo-width': 2 } },
       { id: 'sel-pt', type: 'circle', source: 'sel', paint: { 'circle-radius': 14, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': '#d6127e', 'circle-stroke-width': 3 } }
     ]
   };
@@ -744,7 +749,7 @@ function applyLayerVis() {
     vis(id, !!L[id]);
   }
   const lg = [];
-  if (L.prj) lg.push(`<div>${icoImg('prj', 22)}Neubauprojekt mit Webseite</div><div>${icoImg('prjo', 22)}Neubauprojekt, erst geplant</div>`);
+  if (L.prj) lg.push(`<div>${icoImg('prj', 22)}Neubauprojekt mit Webseite</div><div>${icoImg('prjo', 22)}Neubauprojekt, erst geplant</div><div><span style="opacity:.45">${icoImg('prj', 22)}</span>vergeben oder Stand unklar</div>`);
   if (L.bauv) lg.push([3, 2, 1].map(k => `<div>${icoImg('bau' + k)}Bauvorhaben ${BAUST[k]}</div>`).join(''));
   if (L.ges && S.R[S.reg]?.ges.length) lg.push(`<div>${icoImg('ges')}Baugesuch, noch nicht im Register</div>`);
   if (L.fert) lg.push(`<div>${icoImg('fert')}Fertiges Mehrfamilienhaus seit 2020</div>`);
@@ -829,7 +834,7 @@ function macroHtml(R, gem) {
     ['Leerstandsquote', 'noch nicht angebunden', null]])}<p class="hint">Einwohner: BFS, ständige Wohnbevölkerung Ende 2025.</p></section>`;
 }
 function nearbyHtml(R, lon, lat, exceptId) {
-  const prj = R.projects.map(p => ({ p, d: distM(lon, lat, p.lon, p.lat) })).filter(a => a.d < 2500 && a.p.id !== exceptId).sort((a, b) => a.d - b.d).slice(0, 6);
+  const prj = R.projects.filter(p => !p.ohneLage).map(p => ({ p, d: distM(lon, lat, p.lon, p.lat) })).filter(a => a.d < 2500 && a.p.id !== exceptId).sort((a, b) => a.d - b.d).slice(0, 6);
   const in1 = a => a.filter(q => distM(lon, lat, q.lon, q.lat) < 1000), bv = in1(R.bau), dn = in1(R.done), gs = in1(R.ges);
   return `<section class="blk"><h3>Neubau in der Nähe</h3>${prj.length ? '<table><tbody>' + prj.map(a => `<tr class="clk" data-prj="${esc(a.p.id)}"><td><b>${esc(a.p.name)}</b><br><small>${esc(PSTAT[a.p.status] || a.p.status)} · ${esc(a.p.fertig || '')}</small></td><td class="n">${fmt(a.d)} m</td></tr>`).join('') + '</tbody></table>' : '<p class="hint">Keine recherchierten Projekte im Umkreis von 2,5 km.</p>'}
   ${kv([['Im Bau (1 km)', fmt(wsum(bv, 3)) + ' Wohnungen', 'ver'], ['Bewilligt oder projektiert (1 km)', fmt(wsum(bv, 1) + wsum(bv, 2)) + ' Wohnungen', 'ver'], gs.length ? ['Weitere Baugesuche (1 km)', `${gs.length}, davon ${gs.filter(q => q.w).length} mit Zahl: ${fmt(wsum(gs))} Wohnungen`, 'ver'] : null, ['Fertig seit 2020 (1 km)', `${fmt(wsum(dn))} Wohnungen in ${dn.length} Überbauungen`, 'ver']])}</section>`;
@@ -903,29 +908,30 @@ const istKauf = p => /eigentum/i.test(p.art || ''), istMiete = p => /miete/i.tes
 const anfBtn = (p, c = 'btn acc sm') => `<button class="${c}" data-anf="${esc(p.id)}">Anfrage stellen</button>`;
 const anfLog = id => { const g = AN.get().log?.[id]; return g ? `<p class="hint">Anfrage vorbereitet am ${dCH(g)}. Ob sie gesendet wurde, weiss diese Seite nicht.</p>` : ''; };
 function whgHtml(R, p) {
-  const W = p.whg || [], q = quartOf(R, p.lon, p.lat), k = q && kaufInfo(q).m, gr = [p.zi && spanT(p.zi, zh) + ' Zimmer', p.m2 && spanT(p.m2, qm) + ' m²'].filter(Boolean).join(', ');
+  const W = p.whg || [], q = p.ohneLage ? null : quartOf(R, p.lon, p.lat), k = q && kaufInfo(q).m, gr = [p.zi && spanT(p.zi, zh) + ' Zimmer', p.m2 && spanT(p.m2, qm) + ' m²'].filter(Boolean).join(', ');
   const head = `<section class="blk"><h3>${istKauf(p) || W.length ? 'Wohnungen und Kaufpreise' : 'Wohnungen'}</h3>${gr ? `<p style="margin:0 0 6px">Im Projekt: <b>${gr}</b></p>` : ''}`;
   if (!W.length) return head + `<p class="hint">${p.preisVon ? `Kaufpreise ${priceT(p)}. Preise einzelner Wohnungen habe ich nicht gefunden, darum fehlt der Quadratmeterpreis.` : istMiete(p) && !istKauf(p) ? 'Mietprojekt, es gibt keinen Kaufpreis.' : 'Keine Grössen und Preise einzelner Wohnungen gefunden.'} Du kannst sie direkt anfragen.</p>${anfBtn(p)}${anfLog(p.id)}</section>`;
   const fehlt = W.some(w => !w.p || !w.m);
   return head + `<div class="ltab wt"><table><thead><tr><th>Zimmer</th><th class="n">m²</th><th class="n">Kaufpreis</th><th class="n">CHF/m²</th></tr></thead><tbody>${[...W].sort((x, y) => x.z - y.z || (x.p || 9e9) - (y.p || 9e9)).map(w => `<tr><td><b>${zh(w.z)} Zimmer</b>${stTag(w.st)}<small>${esc(wArt(w))}</small><small>${srcA({ t: 'Quelle', u: w.u })}</small></td><td class="n">${qm(w.m)}</td><td class="n">${w.p ? fmt(w.p) : 'fehlt'}</td><td class="n"><b>${wppm(w) ? fmt(wppm(w)) : '–'}</b></td></tr>`).join('')}</tbody>${p.ppmMed && W.filter(wppm).length > 1 ? `<tfoot><tr><td colspan="3"><b>Mitte aller Angebote</b>${k ? `<small>Bezahlt im Quartier ${esc(q.n)}: ${fmt(k)}</small>` : ''}</td><td class="n"><b>${fmt(p.ppmMed)}</b></td></tr></tfoot>` : ''}</table></div>
   <p class="hint">Angebotspreise aus Inseraten und Projektseiten, keine bezahlten Preise. Vergeben oder geändert kann inzwischen einiges sein.${p.preisBis ? ` Ganzes Projekt: ${priceT(p)}.` : ''}</p>${fehlt || W.length < (p.wohnungen || 0) ? `<p style="margin:0 0 8px">${fehlt ? 'Bei einzelnen Wohnungen fehlen Angaben.' : `Gefunden sind ${W.length} von ${p.wohnungen} Wohnungen.`}</p>` : ''}${anfBtn(p)}${anfLog(p.id)}</section>`;
 }
+const vergabe = p => p.frei == null ? null : ['Noch frei', `${fmt(p.frei)}${p.wohnungen ? ' von ' + fmt(p.wohnungen) : ''} Wohnungen${p.stand ? ', Stand ' + dCH(p.stand) : ''}`, 'ver'];
 const priceT = p => p.preisBis ? `CHF ${fmt(p.preisVon)} bis ${fmt(p.preisBis)}` : `ab ${chf(p.preisVon)}`;
 function openProject(p) {
   if (!p) return;
   const R = S.R[S.reg]; S.sel = { t: 'prj', id: p.id };
-  setSel(p.lon, p.lat);
-  const mic = micro(R, p.lon, p.lat);
-  const q = quartOf(R, p.lon, p.lat), k = q && kaufInfo(q), src = [...(p.quellen || []), ...(p.reg ? [{ t: 'Amtlicher Registereintrag', u: egidLink(p.reg.egid) }] : [])];
-  const html = `${srcBox(src)}<p class="note">${p.src === 'import' ? 'Eigener Import vom' : 'Stand der Websuche:'} ${esc((p.erhoben || '').split('-').reverse().join('.'))}. Nicht amtlich geprüft.${p.unsicher ? ' <b>Nur schwach belegt.</b>' : ''}${p.lageUngefaehr ? ' <b>Lage nur ungefähr</b> (' + esc(p.lageText) + ').' : ''}</p>
-  <div class="row pbtn"><button class="btn ghost sm" data-cmp="${esc(p.id)}">${S.cmp.includes(p.id) ? 'Im Vergleich ✓' : 'Zum Vergleich'}</button>${anfBtn(p)}</div>
+  if (p.ohneLage) setSel(null); else setSel(p.lon, p.lat);
+  const mic = p.ohneLage ? null : micro(R, p.lon, p.lat);
+  const q = p.ohneLage ? null : quartOf(R, p.lon, p.lat), k = q && kaufInfo(q), src = [...(p.quellen || []), ...(p.reg ? [{ t: 'Amtlicher Registereintrag', u: egidLink(p.reg.egid) }] : [])];
+  const html = `${srcBox(src)}<p class="note">${p.src === 'import' ? 'Eigener Import vom' : p.nn ? 'Angaben laut novanest vom' : 'Stand der Websuche:'} ${esc((p.erhoben || '').split('-').reverse().join('.'))}. Nicht amtlich geprüft.${p.unsicher ? ' <b>Nur schwach belegt.</b>' : ''}${p.ohneLage ? ' <b>Die Quelle nennt keine Adresse</b>, darum steht das Projekt nur in der Tabelle und nicht auf der Karte.' : p.lageUngefaehr ? ' <b>Lage nur ungefähr</b> (' + esc(p.lageText) + ').' : ''}</p>
+  <div class="row pbtn">${p.ohneLage ? '' : `<button class="btn ghost sm" data-cmp="${esc(p.id)}">${S.cmp.includes(p.id) ? 'Im Vergleich ✓' : 'Zum Vergleich'}</button>`}${anfBtn(p)}</div>
   ${istKauf(p) || p.whg ? whgHtml(R, p) : ''}
-  ${kv([['Status', esc(PSTAT[p.status] || p.status), 'ver'], p.reg ? ['Stand im Bundesregister', p.reg.j ? 'fertig, Baujahr ' + p.reg.j : BAUST[p.reg.s], 'ver'] : null, ['Fertigstellung', esc(p.fertig || 'offen'), p.fertig && p.fertig !== 'offen' ? 'ver' : null], ['Bauherrschaft', esc(p.bauherr || 'nicht recherchiert'), p.bauherr ? 'ver' : null],
-    ['Architektur / GU', esc(p.architekt || 'nicht recherchiert'), p.architekt ? 'ver' : null], ['Wohnungen', p.wohnungen ? fmt(p.wohnungen) + (p.zusaetzlich != null && p.zusaetzlich !== p.wohnungen ? `, davon ${fmt(p.zusaetzlich)} zusätzlich` : '') : p.reg ? fmt(p.reg.w) + ' laut Register' : 'nicht bekannt', pw(p) ? 'ver' : null], p.reg && p.wohnungen && p.reg.w !== p.wohnungen ? ['Wohnungen im Register', `${fmt(p.reg.w)} in ${p.reg.n} ${p.reg.n === 1 ? 'Gebäude' : 'Gebäuden'}`, 'ver'] : null, ['Eigentum / Miete', esc(p.art || '–'), 'ver'],
+  ${kv([['Status', esc(PSTAT[p.status] || p.status) + (p.umbau ? ', Umbau oder Sanierung' : ''), 'ver'], p.vm ? ['Vermarktung laut novanest', esc(p.vm) + (p.vmStand ? ', Stand ' + dCH(p.vmStand) : ''), 'ver'] : null, vergabe(p), p.reg ? ['Stand im Bundesregister', p.reg.j ? 'fertig, Baujahr ' + p.reg.j : BAUST[p.reg.s], 'ver'] : null, ['Fertigstellung', esc(p.fertig || 'offen'), p.fertig && p.fertig !== 'offen' ? 'ver' : null], ['Bauherrschaft', esc(p.bauherr || (p.nn ? 'nicht genannt' : 'nicht recherchiert')), p.bauherr ? 'ver' : null],
+    ['Architektur / GU', esc(p.architekt || (p.nn ? 'nicht genannt' : 'nicht recherchiert')), p.architekt ? 'ver' : null], ['Wohnungen', p.wohnungen ? fmt(p.wohnungen) + (p.zusaetzlich != null && p.zusaetzlich !== p.wohnungen ? `, davon ${fmt(p.zusaetzlich)} zusätzlich` : '') : p.reg ? fmt(p.reg.w) + ' laut Register' : 'nicht bekannt', pw(p) ? 'ver' : null], p.reg && p.wohnungen && p.reg.w !== p.wohnungen ? ['Wohnungen im Register', `${fmt(p.reg.w)} in ${p.reg.n} ${p.reg.n === 1 ? 'Gebäude' : 'Gebäuden'}`, 'ver'] : null, ['Eigentum / Miete', esc(p.art || '–'), 'ver'],
     ['Preise', p.preisVon ? priceT(p) : 'nicht veröffentlicht oder nicht gefunden', p.preisVon ? 'ver' : null], p.groessen ? ['Wohnungsgrössen / Flächen', esc(p.groessen), 'ver'] : null, p.ppmVon ? ['Preis pro m² im Angebot', p.ppmBis > p.ppmVon ? `${fmt(p.ppmVon)} bis ${fmt(p.ppmBis)} CHF` : 'rund ' + chf(p.ppmVon), 'calc'] : null,
-    ['Gemeinde', esc(p.gem || '–'), 'ver'], p.kreis ? ['Stadtkreis', esc(p.kreis), 'ver'] : null, ['Hinweis', esc(p.hinweis || '–'), null]])}
+    ['Gemeinde', esc(p.gem || '–'), 'ver'], p.kreis ? ['Stadtkreis', esc(p.kreis), 'ver'] : null, p.hinweis ? ['Hinweis', esc(p.hinweis), null] : null])}
   ${k ? `<section class="blk"><h3>Preisumfeld</h3>${kv([['Bezahlt im Quartier ' + esc(q.n), `${chf(k.m)}/m² (${k.y0} bis ${k.y1})`, 'ver'], p.ppmMed ? ['Projekt gegenüber Quartier', pct(p.ppmMed / k.m - 1, 0), 'calc'] : null])}<p class="hint">Echte Käufe von Wohnungen aller Baujahre. Neubau liegt meist darüber.</p></section>` : ''}
-  ${gesBlk(p.reg && R.gesReg[p.reg.egid] || (p.lageUngefaehr ? [] : R.gesAll.filter(g => distM(p.lon, p.lat, g.lon, g.lat) < 80).slice(0, 2)), 'Mögliches Baugesuch dazu')}${potHtml(R, p.lon, p.lat, p)}${microHtml(mic)}${nearbyHtml(R, p.lon, p.lat, p.id)}${macroHtml(R, p.gem)}`;
+  ${p.ohneLage ? macroHtml(R, p.gem) : `${gesBlk(p.reg && R.gesReg[p.reg.egid] || (p.lageUngefaehr ? [] : R.gesAll.filter(g => distM(p.lon, p.lat, g.lon, g.lat) < 80).slice(0, 2)), 'Mögliches Baugesuch dazu')}${potHtml(R, p.lon, p.lat, p)}${microHtml(mic)}${nearbyHtml(R, p.lon, p.lat, p.id)}${macroHtml(R, p.gem)}`}`;
   openPanel(p.name, `Neubauprojekt · ${esc(PSTAT[p.status] || p.status)}${p.src === 'import' ? ' <span class="tag t-ver">Import</span>' : ''}`, html);
   saveHot();
 }
@@ -978,7 +984,7 @@ function openById(sel) {
 }
 
 /* ---------- Neubau-Pipeline ---------- */
-const FIX = new Set(['bewilligt', 'in_bau', 'kurz_vor', 'verkauf', 'fertig']); // Bau gesichert
+const FIX = new Set(['bewilligt', 'in_bau', 'kurz_vor', 'verkauf', 'miete', 'vergeben', 'fertig']); // Bau gesichert
 const units = a => a.reduce((s, p) => s + (p.wohnungen || 0), 0);
 const ha = m2 => (m2 / 1e4).toFixed(1).replace('.', ',') + ' ha';
 const bauF = (R, F) => R.bau.filter(q => (!F.mfh || q.mfh) && (F.w0 == null || q.w >= F.w0) && geoOK(F, q.lon, q.lat, q.gem, q.kreis, q.ort) && reachOK(R, F, q));
@@ -991,12 +997,12 @@ const gesAdr = q => q.adr ? (q.bei ? 'bei ' : '') + q.adr : 'Parzelle ' + q.parz
 const gesKv = q => kv([['Ausgeschrieben', dCH(q.d) + (q.v?.length ? `, früher auch ${q.v.map(dCH).join(', ')}` : ''), 'ver'], ['Vorhaben', esc(q.a) + (q.c ? ', Projektänderung' : ''), 'calc'], ['Wohnungen', q.w ? fmt(q.w) : 'im Text nicht genannt', q.w ? 'ver' : null], q.frist ? ['Frist im Amtsblatt', dCH(q.frist), 'ver'] : null, q.bh ? ['Bauherrschaft', esc(q.bh), 'ver'] : null, q.z ? ['Bauzone laut Gesuch', esc(q.z), 'ver'] : null, q.parz ? ['Parzelle', esc(q.parz), 'ver'] : null, ['Nummer', esc(q.nr), 'ver']]);
 const gesBlk = (a, h = 'Baugesuch an dieser Stelle') => a?.length ? `<section class="blk"><h3>${h}</h3>${a.map(q => `<p>„${esc(q.t)}“</p>${gesKv(q)}${srcBox(gesSrc(q))}`).join('')}</section>` : '';
 function openGes(q) {
-  if (!q) return; const R = S.R[S.reg], near = R.projects.map(p => ({ p, d: distM(q.lon, q.lat, p.lon, p.lat) })).filter(a => a.d < 200).sort((a, b) => a.d - b.d)[0];
+  if (!q) return; const R = S.R[S.reg], near = R.projects.filter(p => !p.ohneLage).map(p => ({ p, d: distM(q.lon, q.lat, p.lon, p.lat) })).filter(a => a.d < 200).sort((a, b) => a.d - b.d)[0];
   openSite(q.lon, q.lat, q.w ? `Baugesuch, ${q.w} Wohnungen` : 'Baugesuch Mehrfamilienhaus', srcBox(gesSrc(q)) + `<p>„${esc(q.t)}“</p><p class="note">Amtliche Ausschreibung vom ${dCH(q.d)}. Ob das Gesuch bewilligt ist, steht dort nicht. Im Bundesregister gibt es auf dieser Parzelle noch keinen Eintrag.${q.u ? ' <b>Lage nur ungefähr.</b>' : ''}${near ? ` Mögliches Projekt: <button class="btn ghost sm" data-prj="${esc(near.p.id)}">${esc(near.p.name)}</button>` : ''}</p>` + gesKv(q));
 }
 const wsum = (a, s) => a.reduce((t, q) => t + (s && q.s !== s ? 0 : q.w), 0);
 function openBauv(q) {
-  const R = S.R[S.reg], near = R.projects.map(p => ({ p, d: distM(q.lon, q.lat, p.lon, p.lat) })).filter(a => a.d < 250).sort((a, b) => a.d - b.d)[0];
+  const R = S.R[S.reg], near = R.projects.filter(p => !p.ohneLage).map(p => ({ p, d: distM(q.lon, q.lat, p.lon, p.lat) })).filter(a => a.d < 250).sort((a, b) => a.d - b.d)[0];
   openSite(q.lon, q.lat, bauName(q) ? `${bauName(q)}, ${q.w} Wohnungen` : `Bauvorhaben mit ${q.w} Wohnungen`, srcBox(bauSrc(q)) + `<p class="note"><b>${BAUST[q.s][0].toUpperCase() + BAUST[q.s].slice(1)}</b>: ${q.w} Wohnungen in ${q.n} ${q.n === 1 ? 'Gebäude' : 'Gebäuden'}. Quelle: Eidg. Gebäude- und Wohnungsregister (BFS). Gebäude mit gleichem Stand im Abstand bis 60 m sind zusammengefasst.${near ? ` Mögliches Projekt: <button class="btn ghost sm" data-prj="${esc(near.p.id)}">${esc(near.p.name)}</button>` : ''}</p>` + gesBlk(R.gesReg[q.egid], 'Baugesuch dazu'));
 }
 function openDone(q) {
@@ -1004,7 +1010,7 @@ function openDone(q) {
   openSite(q.lon, q.lat, bauName(q) ? `${bauName(q)}, ${q.w} Wohnungen` : `Neubau ${q.j}, ${q.w} Wohnungen`, srcBox(bauSrc(q)) + `<p class="note"><b>Fertig, Baujahr ${q.j}</b>: ${q.w} Wohnungen in ${q.n} ${q.n === 1 ? 'Mehrfamilienhaus' : 'Mehrfamilienhäusern'}${q.f ? ', bis ' + q.f + ' Geschosse' : ''}. Quelle: Eidg. Gebäude- und Wohnungsregister (BFS). Häuser mit gleichem Baujahr im Abstand bis 60 m sind zusammengefasst.${near ? ` Projekt: <button class="btn ghost sm" data-prj="${esc(near.id)}">${esc(near.name)}</button>` : ''}</p>` + gesBlk(R.gesReg[q.egid], 'Baugesuch dazu'));
 }
 function pipeAreaHtml(R, test) {
-  const pr = FP.filter(test), bv = R.bau.filter(test), dn = R.done.filter(test);
+  const pr = FP.filter(p => !p.ohneLage && test(p)), bv = R.bau.filter(test), dn = R.done.filter(test);
   return `<section class="blk"><h3>Neubau im Gebiet</h3>${kv([['Neubauprojekte', String(pr.length), 'ver'], ['Wohnungen im Bau', fmt(wsum(bv, 3)), 'ver'], ['Wohnungen bewilligt', fmt(wsum(bv, 2)), 'ver'], ['Wohnungen projektiert', fmt(wsum(bv, 1)), 'ver'], ['Fertig seit 2020', `${fmt(wsum(dn))} Wohnungen in ${dn.length} Überbauungen`, 'ver']])}
   <p class="hint">Wohnungszahlen aus dem Gebäuderegister des Bundes.</p>
   ${pr.length ? '<table><tbody>' + pr.map(p => `<tr class="clk" data-prj="${esc(p.id)}"><td><b>${esc(p.name)}</b><br><small>${esc(PSTAT[p.status])}, ${esc(p.fertig)}</small></td><td class="n">${pw(p) ? fmt(pw(p)) + ' Whg.' : '–'}</td></tr>`).join('') + '</tbody></table>' : ''}</section>`;
@@ -1039,7 +1045,7 @@ function renderPipe() {
   <div class="card" style="margin-top:14px"><h3>Grösste laufende Bauvorhaben</h3><div class="scroll"><table class="stack"><thead><tr><th>Ort</th><th>Stand</th><th class="n">Wohnungen</th><th class="n">Gebäude</th></tr></thead><tbody>${[...B].sort((a, b) => b.w - a.w).slice(0, 20).map(q => `<tr class="clk" data-bau="${R.bau.indexOf(q)}"><td><b>${esc(q.adr || '')}</b><br><small>${esc((q.kreis ? q.kreis + ', ' : '') + q.gem)}</small></td><td>${BAUST[q.s]}</td><td class="n">${q.w}</td><td class="n">${q.n}</td></tr>`).join('')}</tbody></table></div></div>
   ${R.ges.length ? gesDash(R, F) : ''}
   <div class="card" style="margin-top:14px"><h3>Grösste fertige Überbauungen seit ${F.fj}</h3><div class="scroll"><table class="stack"><thead><tr><th>Ort</th><th class="n">Baujahr</th><th class="n">Wohnungen</th><th class="n">Gebäude</th></tr></thead><tbody>${doneF(R, F).sort((a, b) => b.w - a.w).slice(0, 20).map(q => `<tr class="clk" data-done="${R.done.indexOf(q)}"><td><b>${esc(q.adr)}</b><br><small>${esc((q.kreis ? q.kreis + ', ' : '') + q.gem)}</small></td><td class="n">${q.j}</td><td class="n">${q.w}</td><td class="n">${q.n}</td></tr>`).join('')}</tbody></table></div></div>
-  <div class="grid2" style="margin-top:14px"><div class="card"><h3>Bekannte Projekte <small>mit Namen, aus der Websuche und deinen Importen</small></h3><table><tbody>${P.map(p => `<tr class="clk" data-prj="${esc(p.id)}"><td><b>${esc(p.name)}</b><br><small>${esc(PSTAT[p.status])}, ${esc(p.kreis || p.gem || '')}, Bezug: ${esc(p.fertig)}</small></td><td class="n">${pw(p) ? fmt(pw(p)) + ' Whg.' : '–'}</td></tr>`).join('')}</tbody></table></div>
+  <div class="grid2" style="margin-top:14px"><div class="card"><h3>Grösste Projekte mit Namen <small>25 von ${P.length}, alle stehen in der <a href="#liste">Tabelle</a></small></h3><table><tbody>${[...P].sort((a, b) => (pw(b) || 0) - (pw(a) || 0)).slice(0, 25).map(p => `<tr class="clk" data-prj="${esc(p.id)}"><td><b>${esc(p.name)}</b><br><small>${esc(PSTAT[p.status])}, ${esc(p.kreis || p.gem || '')}, Bezug: ${esc(p.fertig)}</small></td><td class="n">${pw(p) ? fmt(pw(p)) + ' Whg.' : '–'}</td></tr>`).join('')}</tbody></table></div>
   <div class="card"><h3>Infrastrukturprojekte</h3><table><tbody>${R.infra.map(p => `<tr class="clk" data-infra="${p.id}"><td><b>${esc(p.name)}</b><br><small>${esc(ISTAT[p.stand])}. ${esc(p.text)}</small></td><td class="n">${p.jahr}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 const subNav = v => `<nav class="sub" aria-label="Zahlen"><a href="#dashboard" ${v === 'dashboard' ? 'aria-current="page"' : ''}>Preise</a><a href="#pipeline" ${v === 'pipeline' ? 'aria-current="page"' : ''}>Neubau</a></nav>`;
@@ -1153,7 +1159,7 @@ function search(qs) {
     }
   }
   for (const f of R.fc.lbl.features) if (norm(f.properties.n).includes(q)) out.unshift({ t: f.properties.n, s: f.properties.k === 'gem' ? 'Gemeinde' : 'Stadtkreis', lon: f.geometry.coordinates[0], lat: f.geometry.coordinates[1], k: 'area', z: f.properties.k === 'gem' ? 13 : 14 });
-  for (const p of R.projects) if (norm(p.name).includes(q)) out.unshift({ t: p.name, s: 'Neubauprojekt · ' + (PSTAT[p.status] || ''), lon: p.lon, lat: p.lat, k: 'prj', id: p.id });
+  for (const p of R.projects) if (norm(p.name).includes(q)) out.unshift({ t: p.name, s: 'Neubauprojekt · ' + (PSTAT[p.status] || ''), lon: p.lon, lat: p.lat, z: p.ohneLage ? 12.5 : 16, k: 'prj', id: p.id });
   let np = 0;
   for (const p of R.poi) { if (np > 5) break; if (p.n && (p.g === 'bahn' || p.g === 'oev' || p.g === 'schule' || p.g === 'einkauf') && norm(p.n).includes(q)) { out.push({ t: p.n, s: POIG.find(g => g[0] === p.g)[1], lon: p.lon, lat: p.lat, k: 'poi' }); np++; } }
   for (const x of R.listings) if (x.id.toLowerCase() === q) out.unshift({ t: x.adresse, s: 'Inserat ' + x.id, lon: x.lon, lat: x.lat, k: 'lst', id: x.id });
@@ -1374,13 +1380,13 @@ function renderData() {
    ${R.kauf ? '<tr><td><b>Bezahlte Preise</b> je Quartier</td><td><a href="https://data.stadt-zuerich.ch/dataset/bau_hae_preis_stockwerkeigentum_stadtquartier_od5157" target="_blank" rel="noopener">Stadt Zürich, Handänderungen Stockwerkeigentum</a></td><td>2009 bis 2025</td><td>amtlich, kleine Quartiere schwanken</td></tr>' : ''}
    <tr><td>Haltestellen, Läden, Schulen, Gastro …</td><td>Overture Places (Meta, Microsoft, OSM u. a.)</td><td>Dez. 2026</td><td>mittel (Vertrauenswert ≥ 0,55)</td></tr>
    <tr><td>Adressen (Suche, Geocoding)</td><td>Overture Addresses</td><td>Dez. 2026</td><td>hoch</td></tr>
-   <tr><td>Neubauprojekte (${R.projects.filter(p => p.src !== 'import').length})</td><td>Websuche, je Projekt verlinkt in der <a href="#liste">Tabelle</a>. ${R.projects.filter(p => p.reg).length} davon mit dem Bundesregister abgeglichen</td><td>23.12.2026</td><td>mittel, Termine und Zahlen in der Quelle prüfen</td></tr>
+   <tr><td>Neubauprojekte (${R.projects.filter(p => p.src !== 'import').length})</td><td>${R.projects.filter(p => p.nn).length} von <a href="https://novanest.ch/de" target="_blank" rel="noopener">novanest.ch</a> (nur Fakten, jedes Projekt mit Link), die übrigen aus der Websuche. Je Projekt verlinkt in der <a href="#liste">Tabelle</a>. ${R.projects.filter(p => p.reg).length} davon mit dem Bundesregister abgeglichen</td><td>23.12.2026</td><td>mittel, Termine und Zahlen in der Quelle prüfen</td></tr>
    <tr><td>Baustellen (${R.sites.length})</td><td>OpenStreetMap über Overture Maps</td><td>Dez. 2026</td><td>Lage hoch, Nutzung meist unbekannt</td></tr>
    <tr><td>Infrastrukturprojekte (${R.infra.length})</td><td>Websuche, je Projekt verlinkt in der <a href="#liste">Tabelle</a></td><td>22.12.2026</td><td>mittel, Termine verschieben sich</td></tr>
    ${L2.length ? `<tr><td>Inserate (${fmt(L2.length)})</td><td>deine Importe, nur in diesem Browser</td><td>laufend</td><td>wie beim Import angegeben</td></tr>` : ''}
    <tr><td>Landeskarte, Luftbild, Lärm</td><td>geo.admin.ch (online, nur ausserhalb der Claude-Vorschau)</td><td>laufend</td><td>amtlich</td></tr>
   </tbody></table></div>
-  <p class="hint">Homegate und ImmoScout24 verbieten das systematische Auslesen laut einem Bericht über ihre AGB vom Juli 2026. Den Originaltext habe ich nicht geprüft, für die übrigen Portale ist es offen. Diese Version liest deshalb keine Portale aus. Vorgesehen sind: Export/CSV-Import, Partner-Schnittstellen (z. B. Datenlizenz bei Portalen oder Anbietern wie Wüest Partner, IAZI, PriceHubble), Makler-Feeds und manuelle Erfassung.</p></div>
+  <p class="hint">Homegate und ImmoScout24 verbieten das systematische Auslesen laut einem Bericht über ihre AGB vom Juli 2026. Den Originaltext habe ich nicht geprüft, für die übrigen Portale ist es offen. Diese Version liest diese Portale deshalb nicht aus. Novanest.ch erlaubt das Lesen seiner Projektseiten. Texte, Darstellung und Auswahl dürfen dort aber nicht ohne Zustimmung gewerblich verwendet werden, darum stehen hier nur Fakten mit Link. Vorgesehen sind: Export/CSV-Import, Partner-Schnittstellen (z. B. Datenlizenz bei Portalen oder Anbietern wie Wüest Partner, IAZI, PriceHubble), Makler-Feeds und manuelle Erfassung.</p></div>
   ${L2.length ? `<div class="card"><h3>Datenqualität ${esc(R.name)}</h3>${barsHtml(Object.entries(iss).map(([k, v]) => ({ k, v, c: 'var(--warn)' })).sort((a, b) => b.v - a.v))}
    ${kv([['Inserate gesamt', fmt(L2.length), null], ['davon Dubletten (zusammengeführt)', fmt(L2.filter(x => x.dupOf).length), 'calc'], ['Ausreisser beim m²-Preis', fmt(L2.filter(x => x.out).length), 'calc'], ['Projekte mit ungefährer Lage', `${approx} von ${R.projects.length}`, null], ['Modell ETW', R.model.w ? `R² ${R.model.w.r2.toFixed(2)} · ${R.model.w.n} Objekte` : '–', 'calc'], ['Modell Häuser', R.model.h ? `R² ${R.model.h.r2.toFixed(2)} · ${R.model.h.n} Objekte` : '–', 'calc']])}
    <p class="hint">Dubletten: gleiche Objektart und Zimmerzahl, &lt; 40 m entfernt, Fläche und Preis ±3 %. Ausreisser: robuste Abweichung &gt; 3,5 vom Median.</p></div>
@@ -1447,7 +1453,7 @@ function listRows(R) {
   const q = norm(S.ls.q || ''), l = S.ls, hit = (...a) => !q || a.some(t => t && norm(String(t)).includes(q)), ortOk = o => !l.ort || o.kreis === l.ort || o.gem === l.ort, min = +l.min || 0;
   if (l.tab === 'neu') {
     const jOk = x => !l.jahr || (l.jahr === 'neu' ? x.j >= 2027 : x.j === +l.jahr), artOk = x => !l.art || (x.k === 'prj' && new RegExp(l.art, 'i').test(x.art || ''));
-    const P = l.herk === 'reg' || l.herk === 'ges' ? [] : R.projects.map(p => ({ k: 'prj', key: p.id, name: p.name, sub: [p.bauherr, p.art, p.preisVon ? priceT(p) : ''].filter(Boolean).join(', '), art: p.art, ort: p.kreis || p.gem || '', plz: p.plz, kreis: p.kreis, gem: p.gem, st: PGR[p.status] || 1, stt: PSTAT[p.status] || p.status, w: pw(p), mfh: 1, j: p.jahr || null, jt: p.fertig && p.fertig !== 'offen' ? p.fertig : '', src: [...(p.quellen || []), ...(p.reg ? [{ t: 'Bundesregister', u: egidLink(p.reg.egid) }] : [])], rank: 0 }));
+    const P = l.herk === 'reg' || l.herk === 'ges' ? [] : R.projects.map(p => ({ k: 'prj', key: p.id, name: p.name, sub: [p.haus ? 'Einfamilienhäuser' : '', p.umbau ? 'Umbau oder Sanierung' : '', p.bauherr, p.art === 'offen' ? '' : p.art, p.preisVon ? priceT(p) : '', p.frei ? p.frei + ' frei' : ''].filter(Boolean).join(', '), art: p.art, ort: p.kreis || p.gem || '', plz: p.plz, kreis: p.kreis, gem: p.gem, st: PGR[p.status] || 1, stt: PSTAT[p.status] || p.status, w: pw(p), mfh: !p.haus && (pw(p) ?? 3) >= 3, j: p.jahr || null, jt: p.fertig && p.fertig !== 'offen' ? p.fertig : '', src: [...(p.quellen || []), ...(p.reg ? [{ t: 'Bundesregister', u: egidLink(p.reg.egid) }] : [])], rank: 0 }));
     const inPrj = new Map(R.projects.filter(p => p.reg).map(p => [p.reg.egid, p.name]));
     const reg = (b, i, k) => ({ k, key: i, name: bauName(b) || b.adr || 'ohne Adresse', sub: [bauName(b) ? b.adr : '', b.n > 1 ? b.n + ' Gebäude' : '', inPrj.has(b.egid) ? 'Projekt „' + inPrj.get(b.egid) + '“' : ''].filter(Boolean).join(', '), plz: b.ort, ort: b.kreis || b.gem, kreis: b.kreis, gem: b.gem, w: b.w, src: [{ t: 'Bundesregister', u: egidLink(b.egid) }, ...(R.gesReg[b.egid] || []).slice(0, 1).flatMap(q => gesSrc(q).slice(0, 1).map(s => ({ t: 'Baugesuch ' + dCH(q.d), u: s.u })))] });
     const GS = l.herk && l.herk !== 'ges' ? [] : R.ges.map((q, i) => ({ k: 'ges', key: i, name: gesAdr(q), sub: `${q.a}: ${q.t.length > 110 ? q.t.slice(0, 108).replace(/\s+\S*$/, '') + ' …' : q.t}`, plz: q.plz + ' ' + q.parz, ort: q.kreis || q.gem, kreis: q.kreis, gem: q.gem, w: q.w, mfh: 1, st: 1, stt: 'Baugesuch', j: null, d: q.d, jt: 'offen, ausgeschrieben ' + dCH(q.d), src: gesSrc(q), rank: 1 }));
@@ -1491,7 +1497,7 @@ function listUpd() {
   const R = S.R[S.reg], l = S.ls, A = listRows(R), V = A.slice(0, l.n); let head, body, note = '';
   if (l.tab === 'neu') {
     head = Lh('name', 'Projekt') + Lh('ort', 'Ort', 'hm') + Lh('st', 'Stand') + Lh('w', '<span class="hm">Wohnungen</span><span class="om">Whg.</span>', 'n') + Lh('j', 'Bezug', 'hm') + '<th>Quelle</th>';
-    body = V.map(x => `<tr class="clk" data-${x.k}="${esc(x.key)}"><td><span class="nm">${x.k === 'prj' ? icoImg(x.st === 1 ? 'prjo' : 'prj', 22) : icoImg(x.k === 'done' ? 'fert' : x.k === 'ges' ? 'ges' : 'bau' + x.st, 18)}<span><button class="lnk">${esc(x.name)}</button><small>${esc(x.sub)}</small><small class="om">${esc(x.ort)}${x.jt ? '. Bezug: ' + esc(x.jt) : ''}</small></span></span></td><td class="hm">${esc(x.ort)}</td><td><span class="hm">${esc(x.stt)}</span><span class="om">${{ 1: 'Geplant', 2: 'Bewilligt', 3: 'Im Bau', 4: 'Verkauf', 5: 'Fertig' }[x.st]}</span></td><td class="n">${x.w ? fmt(x.w) : '–'}</td><td class="hm">${esc(x.jt || '–')}</td><td class="src">${srcT(x.src, x.k === 'prj' ? 'Webseite' : x.k === 'ges' ? 'Datensatz' : 'Register') || '–'}</td></tr>`).join('');
+    body = V.map(x => `<tr class="clk" data-${x.k}="${esc(x.key)}"><td><span class="nm">${x.k === 'prj' ? icoImg(x.st === 1 ? 'prjo' : 'prj', 22) : icoImg(x.k === 'done' ? 'fert' : x.k === 'ges' ? 'ges' : 'bau' + x.st, 18)}<span><button class="lnk">${esc(x.name)}</button><small>${esc(x.sub)}</small><small class="om">${esc(x.ort)}${x.jt ? '. Bezug: ' + esc(x.jt) : ''}</small></span></span></td><td class="hm">${esc(x.ort)}</td><td><span class="hm">${esc(x.stt)}</span><span class="om">${{ 1: 'Geplant', 2: 'Bewilligt', 3: 'Im Bau', 4: x.stt === PSTAT.miete ? 'Miete' : 'Verkauf', 5: 'Fertig', 6: x.stt === PSTAT.offen ? 'Unklar' : 'Vergeben' }[x.st]}</span></td><td class="n">${x.w ? fmt(x.w) : '–'}</td><td class="hm">${esc(x.jt || '–')}</td><td class="src">${srcT(x.src, x.k === 'prj' ? 'Webseite' : x.k === 'ges' ? 'Datensatz' : 'Register') || '–'}</td></tr>`).join('');
     note = 'Pin: Projekt mit Name und Webseite, aus der Websuche. Quadrat: laufendes Bauvorhaben, amtliche Meldung der Gemeinde. Blaues Blatt: Baugesuch aus dem Amtsblatt des Kantons Zürich, das im Register noch fehlt, ein Entscheid steht dort nicht. Violettes Haus: fertiges Mehrfamilienhaus aus dem Register. „Bundesregister“ öffnet den Eintrag zum grössten Gebäude des Vorhabens. Bei „Miete oder Kauf“ erscheinen nur Projekte mit Webseite, das Register kennt diese Angabe nicht.';
   } else if (l.tab === 'kauf') {
     head = Lh('std', 'Projekt') + Lh('z', 'Wohnung', 'hm') + Lh('m', 'm²', 'n') + Lh('preis', 'Kaufpreis', 'n') + Lh('ppm', 'CHF/m²', 'n') + '<th class="hm">Quelle</th>';
@@ -1506,7 +1512,7 @@ function listUpd() {
     head = Lh('name', 'Projekt') + Lh('st', 'Stand') + Lh('j', 'Jahr', 'n') + '<th>Quelle</th>';
     body = V.map(p => `<tr class="clk" data-infra="${esc(p.id)}"><td><span class="nm">${icoImg('infra', 16)}<span><button class="lnk">${esc(p.name)}</button><small>${esc(p.art)}</small></span></span></td><td>${esc(ISTAT[p.stand])}</td><td class="n">${p.jahr}</td><td class="src">${srcT(p.quellen, 'Webseite')}</td></tr>`).join('');
   }
-  $('lres').innerHTML = `<div class="lbarx"><b>${fmt(A.length)} ${l.tab === 'kauf' ? 'Angebote' : 'Treffer'} in ${esc(R.name)}</b><button class="btn acc sm" id="l_map" ${A.length ? '' : 'disabled'}>Treffer auf der Karte</button>${l.q || (l.tab !== 'inf' && l.ort) || (l.tab === 'neu' && (l.min !== '3' || l.herk || l.jahr || l.art || l.st.length < 5)) || (l.tab === 'ins' && (l.typ || l.neu || l.pbis || l.zab)) || (l.tab === 'kauf' && (l.zim || l.wtyp || l.mab || l.pbis || l.kst)) ? '<button class="btn ghost sm" id="l_reset">Filter löschen</button>' : ''}</div>
+  $('lres').innerHTML = `<div class="lbarx"><b>${fmt(A.length)} ${l.tab === 'kauf' ? 'Angebote' : 'Treffer'} in ${esc(R.name)}</b><button class="btn acc sm" id="l_map" ${A.length ? '' : 'disabled'}>Treffer auf der Karte</button>${l.q || (l.tab !== 'inf' && l.ort) || (l.tab === 'neu' && (l.min !== '3' || l.herk || l.jahr || l.art || l.st.length < 6)) || (l.tab === 'ins' && (l.typ || l.neu || l.pbis || l.zab)) || (l.tab === 'kauf' && (l.zim || l.wtyp || l.mab || l.pbis || l.kst)) ? '<button class="btn ghost sm" id="l_reset">Filter löschen</button>' : ''}</div>
   ${l.tab === 'kauf' ? kaufSum(A) : ''}${A.length ? `<div class="card ltab"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>` : '<p class="note">Kein Treffer. Weniger Filter setzen oder die Suche leeren.</p>'}
   ${A.length > l.n ? `<p><button class="btn ghost" id="l_more">Weitere ${Math.min(100, A.length - l.n)} zeigen</button></p>` : ''}${note ? `<p class="hint">${note}</p>` : ''}<p><button class="btn ghost sm" id="l_copy">Tabelle kopieren</button></p>${l.tab === 'kauf' ? ohnePreis(R) : ''}`;
 }
@@ -1517,14 +1523,15 @@ function kaufSum(A) {
   return `<div class="grid2 ksum"><div class="card"><h3>CHF/m² nach Zimmern <small>Mitte (Zahl der Angebote)</small></h3>${barsHtml(g1)}</div><div class="card"><h3>CHF/m² nach Art <small>Mitte (Zahl der Angebote)</small></h3>${g2.length ? barsHtml(g2) : '<p class="hint">Zu wenige Angebote mit dieser Angabe.</p>'}</div></div>${A.some(x => x.p.baurecht) ? '<p class="hint">Angebote im Baurecht sind in diesen Balken nicht dabei, weil dort das Land nicht im Preis ist.</p>' : ''}`;
 }
 function ohnePreis(R) {
-  const l = S.ls, P = R.projects.filter(p => istKauf(p) && !p.preisVon && !(p.whg || []).some(w => w.p) && (!l.ort || p.kreis === l.ort || p.gem === l.ort)); if (!P.length) return '';
-  return `<div class="card" style="margin-top:14px"><h3>${P.length} ${P.length === 1 ? 'Projekt' : 'Projekte'} mit Eigentum, aber ohne veröffentlichten Preis</h3><div class="olist">${P.map(p => `<div class="clk" data-prj="${esc(p.id)}"><span><button class="lnk">${esc(p.name)}</button><small>${esc([p.kreis || p.gem, p.zi && spanT(p.zi, zh) + ' Zimmer', p.m2 && spanT(p.m2, qm) + ' m²', p.fertig].filter(Boolean).join(', '))}</small></span>${anfBtn(p)}</div>`).join('')}</div></div>`;
+  const l = S.ls, P = R.projects.filter(p => istKauf(p) && p.status !== 'vergeben' && !p.preisVon && !(p.whg || []).some(w => w.p) && (!l.ort || p.kreis === l.ort || p.gem === l.ort)); if (!P.length) return '';
+  return `<div class="card" style="margin-top:14px"><h3>${P.length} ${P.length === 1 ? 'Projekt' : 'Projekte'} mit Eigentum, aber ohne veröffentlichten Preis</h3><div class="olist">${P.slice(0, S.opAll ? P.length : 12).map(p => `<div class="clk" data-prj="${esc(p.id)}"><span><button class="lnk">${esc(p.name)}</button><small>${esc([p.kreis || p.gem, p.zi && spanT(p.zi, zh) + ' Zimmer', p.m2 && spanT(p.m2, qm) + ' m²', p.fertig].filter(Boolean).join(', '))}</small></span>${anfBtn(p)}</div>`).join('')}</div>${P.length > 12 && !S.opAll ? `<p><button class="btn ghost" id="op_all">Alle ${P.length} zeigen</button></p>` : ''}</div>`;
 }
 function bindList() {
   const c = $('list'), upd = () => { S.ls.n = 50; listUpd(); saveHot(); };
   c.addEventListener('input', e => { const k = e.target.dataset.f; if (k) { S.ls[k] = e.target.value; clearTimeout(bindList.t); bindList.t = setTimeout(upd, k === 'q' ? 180 : 0); } else if (e.target.closest('#l_st')) { S.ls.st = checked('l_st').map(Number); upd(); } });
   c.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b) return; const R = S.R[S.reg];
+    if (b.id === 'op_all') { S.opAll = true; upd(); return; }
     if (b.dataset.tab) { Object.assign(S.ls, { tab: b.dataset.tab, sort: '', dir: 1, n: 50 }); renderList(); saveHot(); }
     else if (b.dataset.sort) { const k = b.dataset.sort; if (S.ls.sort === k) S.ls.dir = -S.ls.dir; else { S.ls.sort = k; S.ls.dir = ['w', 'm2'].includes(k) ? -1 : 1; } upd(); c.querySelector(`[data-sort=${k}]`)?.focus(); }
     else if (b.id === 'l_more') { S.ls.n += 100; listUpd(); }
@@ -1583,7 +1590,7 @@ function renderAnf() {
   <fieldset><legend>Was willst du wissen?</legend><div class="chips">${FRAGEN.map(f => chk('fr', f[0], A.fr.includes(f[0]), mi && f[2] || f[1])).join('')}</div></fieldset>
   <fieldset><legend>Von dir</legend><div class="row"><div><label for="an_name">Name</label><input type="text" id="an_name" name="name" value="${esc(A.name)}" autocomplete="name"></div><div><label for="an_tel">Telefon (freiwillig)</label><input type="text" inputmode="tel" id="an_tel" name="tel" value="${esc(A.tel)}" autocomplete="tel"></div></div><p class="hint">Bleibt auf diesem Gerät gespeichert.</p></fieldset>
   <fieldset><legend>An den Anbieter</legend><label for="an_mail">E-Mail-Adresse</label><input type="text" inputmode="email" id="an_mail" name="mail" value="${esc(A.mail)}" placeholder="Adresse von der Webseite" autocomplete="off" autocapitalize="none" spellcheck="false">
-  <p class="hint">${k.mail ? `${k.wer ? 'Hinterlegt: ' + esc(k.wer) + '. ' : ''}Adresse aus der Websuche vom 23. Dezember 2026.` : `Für dieses Projekt habe ich keine E-Mail-Adresse gefunden${k.wer ? `. Anbieter: ${esc(k.wer)}` : ''}. Schau auf der Webseite nach und trage sie hier ein, dann ist sie beim nächsten Mal da.`}${k.note ? ' ' + esc(k.note) : ''}</p>${web ? `<p style="margin:0"><a class="btn ghost sm" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(web)}" target="_blank" rel="noopener">Webseite öffnen&nbsp;↗</a></p>` : ''}</fieldset>
+  <p class="hint">${k.mail ? `${k.wer ? 'Hinterlegt: ' + esc(k.wer) + '. ' : ''}Adresse aus der Websuche oder von novanest, Stand 23. Dezember 2026.` : `Für dieses Projekt habe ich keine E-Mail-Adresse gefunden${k.wer ? `. Anbieter: ${esc(k.wer)}` : ''}. Schau auf der Webseite nach und trage sie hier ein, dann ist sie beim nächsten Mal da.`}${k.note ? ' ' + esc(k.note) : ''}</p>${web ? `<p style="margin:0"><a class="btn ghost sm" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(web)}" target="_blank" rel="noopener">Webseite öffnen&nbsp;↗</a></p>` : ''}</fieldset>
   <fieldset><legend>Dein Text</legend><label for="an_bet">Betreff</label><input type="text" id="an_bet" name="betreff"><label for="an_text">Nachricht</label><textarea id="an_text" name="text" rows="14"></textarea><p id="an_auto" hidden><button type="button" class="btn ghost sm" id="an_neu">Text neu erstellen</button></p></fieldset>
   <div class="ft"><a class="btn acc" id="an_go">Im Mailprogramm absenden</a><button type="button" class="btn ghost" id="an_copy">Text kopieren</button><button type="button" class="btn ghost" id="an_copym">Adresse kopieren</button><p class="hint" id="an_msg" role="status"></p></div></form>`;
   anfUpd();
@@ -1647,10 +1654,10 @@ async function switchRegion(rk, keepSel) {
 }
 
 /* ---------- Zustand über Neuladen hinweg ---------- */
-function fieldVals() { const o = {}; for (const id of FIELDS) { const e = $(id); o[id] = e.type === 'checkbox' ? e.checked : e.value; } for (const id of ['f_typ', 'f_zust', 'f_stat', 'f_pst']) o[id] = checked(id); return o; }
+function fieldVals() { const o = {}; for (const id of FIELDS) { const e = $(id); o[id] = e.type === 'checkbox' ? e.checked : e.value; } for (const id of ['f_typ', 'f_zust', 'f_stat', 'f_pst']) o[id] = checked(id); o.pst2 = 1; return o; }
 function restoreFields(o) {
   for (const id of FIELDS) { const e = $(id); if (!e || !(id in o)) continue; if (e.type === 'checkbox') e.checked = o[id]; else e.value = o[id]; }
-  for (const id of ['f_typ', 'f_zust', 'f_stat', 'f_pst']) if (o[id]) for (const i of $(id).querySelectorAll('input')) i.checked = o[id].includes(i.value);
+  for (const id of ['f_typ', 'f_zust', 'f_stat', 'f_pst']) if (o[id]) for (const i of $(id).querySelectorAll('input')) i.checked = o[id].includes(i.value) || (id === 'f_pst' && !o.pst2 && o[id].length === 7);
 }
 function saveHot() {
   const st = { v: 3, ls: S.ls, reg: S.reg, view: S.view, cmp: S.cmp, f: fieldVals(), L, sel: S.sel, box: S.box, circle: S.circle, poly: S.poly, anf: S.anf };
@@ -1676,7 +1683,7 @@ function bind() {
     if (t.dataset.ges) { const q = R.ges[+t.dataset.ges]; location.hash = 'karte'; fly([q.lon, q.lat], 16); return openGes(q); }
     if (t.dataset.done) { const q = R.done[+t.dataset.done]; location.hash = 'karte'; fly([q.lon, q.lat], 16); return openDone(q); }
     if (t.dataset.infra) { const p = R.infra.find(q => q.id === t.dataset.infra); location.hash = 'karte'; fly(p.pts[0], 13.5); return openInfra(p); }
-    if (t.dataset.prj) { if (S.view !== 'karte') location.hash = 'karte'; const p = R.projects.find(q => q.id === t.dataset.prj); if (p) { fly([p.lon, p.lat], 15.5); openProject(p); } }
+    if (t.dataset.prj) { if (S.view !== 'karte') location.hash = 'karte'; const p = R.projects.find(q => q.id === t.dataset.prj); if (p) { fly([p.lon, p.lat], p.ohneLage ? 12.5 : 15.5); openProject(p); } }
   });
   document.addEventListener('submit', e => {
     if (e.target.id !== 'cform') return;
@@ -1753,9 +1760,9 @@ async function runImport(text, quelle) {
 async function start(hot) {
   S.ls = { ...LS0 };
   buildLayerUI(); bind();
-  try { const u = JSON.parse(localStorage.getItem('immoatlas.ui.v3') || 'null'); if (u) { Object.assign(L, u.L || {}); S.cmp = u.cmp || []; S.W = { ...W0, ...u.W }; if (u.heat) S.heat = u.heat; if (u.heatAdj != null) S.heatAdj = u.heatAdj; S.reg = u.reg || 'zh'; if (u.ls) S.ls = { ...LS0, ...u.ls }; } } catch (e) { }
+  try { const u = JSON.parse(localStorage.getItem('immoatlas.ui.v3') || 'null'); if (u) { Object.assign(L, u.L || {}); S.cmp = u.cmp || []; S.W = { ...W0, ...u.W }; if (u.heat) S.heat = u.heat; if (u.heatAdj != null) S.heatAdj = u.heatAdj; S.reg = u.reg || 'zh'; if (u.ls) S.ls = lsOf(u.ls); } } catch (e) { }
   try { S.imports = JSON.parse(localStorage.getItem('immoatlas.imports.v1') || '[]'); } catch (e) { S.imports = []; }
-  if (hot && hot.reg) { S.reg = hot.reg; S.cmp = hot.cmp || S.cmp; if (hot.v === 3) Object.assign(L, hot.L || {}); if (hot.v === 3 && hot.ls) S.ls = { ...LS0, ...hot.ls }; S.restoreF = hot.v === 3 ? hot.f : null; S.pendingSel = hot.sel; if (hot.view && !location.hash) location.hash = hot.view; }
+  if (hot && hot.reg) { S.reg = hot.reg; S.cmp = hot.cmp || S.cmp; if (hot.v === 3) Object.assign(L, hot.L || {}); if (hot.v === 3 && hot.ls) S.ls = lsOf(hot.ls); S.restoreF = hot.v === 3 ? hot.f : null; S.pendingSel = hot.sel; if (hot.view && !location.hash) location.hash = hot.view; }
   buildLayerUI();
   $('cmpn').textContent = S.cmp.length;
   try {

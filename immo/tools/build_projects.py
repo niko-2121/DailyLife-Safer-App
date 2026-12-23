@@ -19,6 +19,8 @@ def lonlat(x, y, o):
 
 
 projects_src = json.load(open(f"{TOOLS}/projects_src.json"))
+# Fakten von novanest.ch (Stand je Eintrag im Feld "stand"), gleiches Format, Lage teils schon mit Koordinaten
+projects_src += json.load(open(f"{TOOLS}/novanest_src.json"))
 projects = []
 SITES = [r for r in pickle.load(open(f"{SRC}/land_use.pkl", "rb")) if r["class"] in ("construction", "brownfield")]
 for rk, R in meta["regions"].items():
@@ -54,6 +56,8 @@ for rk, R in meta["regions"].items():
             print("REGISTER FEHLT", p["name"])
         if amt:
             lon, lat, text, appr = amt["lon"], amt["lat"], "bei " + amt["adr"].replace("bei ", ""), "bei" in geo
+        elif "lon" in geo:  # Lage vom amtlichen Adressdienst; "ohne" = nur Ort bekannt
+            lon, lat, text, appr = geo["lon"], geo["lat"], geo["t"], bool(geo.get("ungenau") or geo.get("ohne"))
         elif "osm" in geo:  # Schwerpunkt der Baustelle aus OpenStreetMap
             hit = [r for r in SITES if r["_r"] == rk and ((r["names"] or {}).get("primary") == geo["osm"])]
             if not hit:
@@ -70,8 +74,16 @@ for rk, R in meta["regions"].items():
             lon += geo.get("dx", 0) / 75900
         q = {k: v for k, v in p.items() if k != "geo"}
         q.update({"lon": round(lon, 6), "lat": round(lat, 6), "lageUngefaehr": appr, "lageText": text,
-                  "erhoben": "2026-12-23", **locate(lon, lat)})
-        q["plz"] = (amt["ort"][:4] if amt else geo.get("plz"))
+                  "erhoben": p.get("stand") if p.get("nn") else "2026-12-23", **locate(lon, lat)})
+        ort = q.pop("ort", None)
+        if not q.get("gem") and ort:  # knapp ausserhalb der geladenen Gemeindegrenzen
+            q["gem"] = ort
+        if geo.get("ohne"):
+            q["ohneLage"] = True
+            q.pop("kreis", None)  # Mittelpunkt des Orts sagt nichts über den Kreis
+            if p.get("kreis"):
+                q["kreis"] = p["kreis"]
+        q["plz"] = (amt["ort"][:4] if amt else geo.get("plz") or None)
         if amt and "gwr" in geo:
             q["reg"] = {"egid": amt["egid"], "w": amt["w"], "n": amt["n"], **({"j": amt["j"]} if "j" in amt else {"s": amt["s"]})}
         # Kaufpreis je m² aus den einzelnen Wohnungen (Angebotspreise)

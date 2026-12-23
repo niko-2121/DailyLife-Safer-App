@@ -10,7 +10,7 @@ Alle Daten sind echt. Erfundene Beispieldaten gibt es seit dem 23.12.2026 nicht 
 | Phase | Inhalt | Stand |
 |---|---|---|
 | 1 Karte | Strassen mit Namen, Gebäude (2D/3D), Gewässer, Grünflächen, Bahn/Tram, Gemeinde- und Kreisgrenzen, ÖV, Einkauf, Schulen, Kitas, Gastro, Freizeit, Gesundheit; Adresssuche | fertig (Overture/OSM) |
-| 2 Immobilien | Bauvorhaben aus dem GWR (projektiert, bewilligt, im Bau), fertige Mehrfamilienhäuser seit 2020 (GWR, ab 3 Wohnungen), 692 Baugesuche für Mehrfamilienhäuser aus dem Amtsblatt (nur Kanton Zürich, seit 2024), 90 recherchierte Neubauprojekte mit Quellen (53 mit dem GWR abgeglichen), davon 24 mit Kaufpreisen (85 einzelne Wohnungen, 73 mit Preis und Fläche), 5 Infrastrukturprojekte, Parzellen und Bauzonen (Kanton Zürich) | amtlich bzw. recherchiert |
+| 2 Immobilien | Bauvorhaben aus dem GWR (projektiert, bewilligt, im Bau), fertige Mehrfamilienhäuser seit 2020 (GWR, ab 3 Wohnungen), 692 Baugesuche für Mehrfamilienhäuser aus dem Amtsblatt (nur Kanton Zürich, seit 2024), 472 Neubauprojekte mit Quellen (90 aus der Websuche, 382 von novanest.ch; 204 mit dem GWR abgeglichen), davon 86 mit Kaufpreisen (aus der Websuche 85 einzelne Wohnungen, 73 mit Preis und Fläche), 5 Infrastrukturprojekte, Parzellen und Bauzonen (Kanton Zürich) | amtlich bzw. recherchiert |
 | 3 Filter & Daten | Ort, PLZ, Kreis, Kartenausschnitt, Bereich, Radius, Erreichbarkeit, Objektfilter, Markt, Projektstatus; CSV/JSON-Import mit Geocoding, Dubletten- und Ausreisser-Erkennung | fertig im Browser |
 | 3b Tabelle | Neubau (auch fertige Bauten), Bahn und Strasse, eigene Inserate nach Import, mit eigenen Filtern, Sortierung, Quellenlink je Zeile und „Treffer auf der Karte“ | fertig |
 | 4 Standort | Mikrolage-Punkte (Distanzen, Gehzeiten, Lärmindikator); Makro je Gemeinde | Mikro fertig, Makro mit Bevölkerung 2015–2025 (BFS); Einkommen, Beschäftigung, Leerstand fehlen |
@@ -32,6 +32,7 @@ Alle Daten sind echt. Erfundene Beispieldaten gibt es seit dem 23.12.2026 nicht 
      **Immer nach `build_data.py` laufen lassen**, weil es `meta.json` ergänzt.
   6. `build_neubau.py <pkl-ordner> <amtlich-ordner> data/` – fertige Mehrfamilienhäuser seit 2020, Kennzeichen `mfh`, Vergleichsorte für das Potenzial
   7. `build_projects.py <pkl-ordner> data/` – Projekte aus `projects_src.json` verorten und mit dem GWR abgleichen (Feld `geo.gwr` = Adresse im Register)
+  7b. `novanest/` – Fakten von novanest.ch in `novanest_src.json` umwandeln, siehe „Novanest“ unten. `build_projects.py` liest beide Dateien
   8. `build_gesuche.py <baugesuche.csv> <pkl-ordner> data/` – Baugesuche (Quelle und Regeln im Kopf des Skripts). CSV wird täglich neu veröffentlicht.
      Steht ein Vorhaben schon im GWR (gleiche Parzelle), hängt das Gesuch am Bauvorhaben, sonst ist es ein eigener Eintrag (blaues Blatt)
 - `data/parz/` – Kacheln von 2 km mit Parzellen (nur zh) und Gebäuden des GWR, werden erst beim Hineinzoomen geladen
@@ -74,3 +75,18 @@ Pipeline laufen lassen. Die App liest Regionen aus `meta.json`.
 - Alle Preise sind Angebotspreise aus der Websuche vom 23.12.2026, keine bezahlten Preise. Widersprüchliche Angaben sind weggelassen oder im Hinweis genannt. Projekte im Baurecht zählen in den Balken nicht mit.
 - „Anfrage stellen“ (`openAnf`, `anfText`): Auswahl der Wohnungen, Fragen und Text. Die Seite sendet nichts selbst, sie öffnet das Mailprogramm (`mailto:`), der Text lässt sich auch kopieren. Gespeichert wird nur im Browser (`immoatlas.anfrage.v1`: Name, Telefon, eigene Adressen, Datum).
 - Nur öffentlich belegte Firmenadressen hinterlegen, keine Adressen einzelner Personen.
+
+## Novanest (Stand 23.12.2026)
+
+Von 790 Einträgen für die Kantone Zürich und Luzern liegen 521 in Gemeinden, die die Karte berührt. 87 davon liegen neben
+dem Kartenausschnitt, 43 gehören zu Projekten aus der Websuche (dort ergänzt, mit Link), 9 sind Doppel. Bleiben 382 eigene Projekte (`nn-…`).
+
+- **Rechte:** `robots.txt` erlaubt die Projektseiten (nicht `/api/`). Texte, Darstellung und Auswahl dürfen laut Bedingungen nicht ohne
+  Zustimmung gewerblich verwendet werden, Bilder gehören ihren Urhebern. Darum nur Fakten in eigener Form, keine Beschreibungen, keine Bilder,
+  jeder Eintrag mit Link. Vor einer öffentlichen oder gewerblichen Nutzung bei hello@novanest.ch nachfragen.
+- **Ablauf** (in einem leeren Arbeitsordner, langsam, eine Verbindung): `lists.py zurich` / `lists.py lucerne` → `sel.py` → `det.py` → `parse.py` → `conv.py` → `geo.py` → `merge.py` → `write.py`,
+  dann `build_projects.py`. `write.py` braucht `src0.json` (= `projects_src.json` ohne novanest-Ergänzungen, aus Commit 545b495).
+- **Lage:** Adressliste, sonst amtlicher Adressdienst (geo.admin.ch). 62 nur ungefähr, 71 ohne Adresse (`ohneLage`): nur in der Tabelle, nicht auf der Karte und nicht in Umkreisen.
+- **Status:** `miete` = In Vermietung, `vergeben` = verkauft oder vermietet, `offen` = Stand unklar. Bei Treffern im Bestand bleibt der Baustand, die Angabe von novanest steht in `vm`.
+- **Kontakte:** nur Firmen- und Projektadressen. Adressen einzelner Personen werden weggelassen.
+- Baugesuche führt novanest nur für GE, VD, VS, FR, JU und BE, nichts für Zürich oder Luzern.
