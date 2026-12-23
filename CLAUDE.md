@@ -42,6 +42,7 @@ python3 test/ui_app.py       # Playwright, App mit Supabase-Mock, testet auch Ka
 - Ein `<style>` mit vielen Schichten; spätere Blöcke am Ende überschreiben frühere (Notizzettel-/Post-it-Design, Klebestreifen, Pastellfarben pro Kategorie).
 - Startseite „Reisetagebuch“: `jHub`, `jHead`, `jTrips` (Bordkarte), `jPlaces`, `jShop`, `jWine`, `jHike`, `jCustom`, `jList` (Einkaufszettel, Fenster `#lwin`, Funktionen `lz*`); Konstanten `JCOL`, `JNOTE`, `PHL`, `JKICK`. Teilen-Symbol pro Zettel: `catShareIcon` → `shareCategory` (App: `window.dlsSnapShare`, Artefakt: Live-Teilen-Fenster `openShare`).
 - Fenster: `#swin` Shopping, `#twin` Reisen, `#rwin` Restaurants/Bars, `#vwin` Weine (Reiter `#vwTabs`, `S.wlist`), `#hwin` Wanderungen, `#cwin` eigene Kategorien.
+- Shopping: gekaufte Artikel haben `bought:true`/`boughtAt` und liegen im Archiv (`#arch`, `archBtn`, `buyItem`); `openItems()` = nicht gekauft. Langes Drücken auf einen Artikel öffnet `openItemSheet` (verschieben, Stern, gekauft). Feste, auch leere Kategorien: `layout.shopCats` (Standard `Parfüme`).
 - Flaggen: `FLAG_SVG`, `flagCode`, `cuisineIcon`.
 - Zustand in `S`, Rendering über `render()`, `h()` als DOM-Helfer.
 
