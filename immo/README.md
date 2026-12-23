@@ -10,7 +10,7 @@ Alle Daten sind echt. Erfundene Beispieldaten gibt es seit dem 23.12.2026 nicht 
 | Phase | Inhalt | Stand |
 |---|---|---|
 | 1 Karte | Strassen mit Namen, Gebäude (2D/3D), Gewässer, Grünflächen, Bahn/Tram, Gemeinde- und Kreisgrenzen, ÖV, Einkauf, Schulen, Kitas, Gastro, Freizeit, Gesundheit; Adresssuche | fertig (Overture/OSM) |
-| 2 Immobilien | Bauvorhaben aus dem GWR (projektiert, bewilligt, im Bau), fertige Mehrfamilienhäuser seit 2020 (GWR, ab 3 Wohnungen), 86 recherchierte Neubauprojekte mit Quellen (49 mit dem GWR abgeglichen), 5 Infrastrukturprojekte, Parzellen und Bauzonen (Kanton Zürich) | amtlich bzw. recherchiert |
+| 2 Immobilien | Bauvorhaben aus dem GWR (projektiert, bewilligt, im Bau), fertige Mehrfamilienhäuser seit 2020 (GWR, ab 3 Wohnungen), 692 Baugesuche für Mehrfamilienhäuser aus dem Amtsblatt (nur Kanton Zürich, seit 2024), 86 recherchierte Neubauprojekte mit Quellen (49 mit dem GWR abgeglichen), 5 Infrastrukturprojekte, Parzellen und Bauzonen (Kanton Zürich) | amtlich bzw. recherchiert |
 | 3 Filter & Daten | Ort, PLZ, Kreis, Kartenausschnitt, Bereich, Radius, Erreichbarkeit, Objektfilter, Markt, Projektstatus; CSV/JSON-Import mit Geocoding, Dubletten- und Ausreisser-Erkennung | fertig im Browser |
 | 3b Tabelle | Neubau (auch fertige Bauten), Bahn und Strasse, eigene Inserate nach Import, mit eigenen Filtern, Sortierung, Quellenlink je Zeile und „Treffer auf der Karte“ | fertig |
 | 4 Standort | Mikrolage-Punkte (Distanzen, Gehzeiten, Lärmindikator); Makro je Gemeinde | Mikro fertig, Makro mit Bevölkerung 2015–2025 (BFS); Einkommen, Beschäftigung, Leerstand fehlen |
@@ -32,6 +32,8 @@ Alle Daten sind echt. Erfundene Beispieldaten gibt es seit dem 23.12.2026 nicht 
      **Immer nach `build_data.py` laufen lassen**, weil es `meta.json` ergänzt.
   6. `build_neubau.py <pkl-ordner> <amtlich-ordner> data/` – fertige Mehrfamilienhäuser seit 2020, Kennzeichen `mfh`, Vergleichsorte für das Potenzial
   7. `build_projects.py <pkl-ordner> data/` – Projekte aus `projects_src.json` verorten und mit dem GWR abgleichen (Feld `geo.gwr` = Adresse im Register)
+  8. `build_gesuche.py <baugesuche.csv> <pkl-ordner> data/` – Baugesuche (Quelle und Regeln im Kopf des Skripts). CSV wird täglich neu veröffentlicht.
+     Steht ein Vorhaben schon im GWR (gleiche Parzelle), hängt das Gesuch am Bauvorhaben, sonst ist es ein eigener Eintrag (blaues Blatt)
 - `data/parz/` – Kacheln von 2 km mit Parzellen (nur zh) und Gebäuden des GWR, werden erst beim Hineinzoomen geladen
 
 Neue Region: Bounding-Box in `overture_scan.py`, `overture_extract.py`, `build_data.py` (REG) ergänzen,
@@ -49,6 +51,8 @@ Pipeline laufen lassen. Die App liest Regionen aus `meta.json`.
 - Inserate: keine mitgeliefert. Die Portale (Homegate, ImmoScout24, newhome, Comparis) werden nicht ausgelesen. Eigene Inserate über CSV/JSON-Import;
   erst dann erscheinen Reiter, Filter, Heatmap und Vergleichsmodell für Inserate.
 - Neubauprojekte: aus Suchergebnissen vom 22./23.12.2026, die Originalseiten waren aus der Umgebung nicht erreichbar. Widersprüche stehen im Feld `hinweis`.
+- Baugesuche: Auswahl und Wohnungszahl liest das Skript aus dem Ausschreibungstext, Fehler sind möglich. Ob bewilligt wurde, steht dort nicht.
+  Links ins Amtsblatt (`amtsblatt.zh.ch`) waren aus der Umgebung nicht prüfbar. Für Luzern fehlt ein offener Datensatz.
 - Quellenlinks: Projekte auf ihre Webseite, Bauvorhaben über die EGID auf den Eintrag im Bundesregister (api3.geo.admin.ch).
 - Haltestellen, Läden, Schulen sind auf der Karte nur Punkte und nicht antippbar. Tankstellen, Garagen, Parkplätze und Reisebüros
   sind ausgeschlossen (`POI_OUT` in `build_data.py`), sie standen früher fälschlich bei „ÖV“.
