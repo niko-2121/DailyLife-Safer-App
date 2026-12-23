@@ -9,6 +9,7 @@ Jede Design- oder Funktionsänderung kommt in **beide** Versionen, gleiches Layo
    - Quelle: `dev/schweberegal.html` (einzige Quelle der Wahrheit für Design und Logik)
    - Daten in der Artefakt-Datenbank (Sammlungen `items`, `trips` (`wish:true` = Wunschreise), `places` (`kind` rest/bar), `wines` (`list` fav/try), `hikes`, `entries` (eigene Kategorien), `lists/einkauf` (Einkaufszettel: `items[{id,t,done}]`, `trash`), `pub/layout`, `pub/meta`, `pub/<kat>/list` für Live-Freigaben)
    - Veröffentlichen: Artifact-Tool mit `file_path` = dev/schweberegal.html und `url` = Artefakt-URL oben. `capabilities` weglassen (werden übernommen). Vorher einmal `action: read` auf die URL, sonst wird der Publish abgelehnt.
+   - Falls es nur die `claude-artifacts`-Werkzeuge gibt: Slug `92cc2a10-88ad-45a5-a970-dbbc28626359`; `schweberegal.html` vorher in das HTML-Gerüst einpacken, das `read_artifact` in Zeile 1 zeigt, und als `index.html` mit `publish_files` und aktueller `base_version` hochladen.
 2. **Eigenständige App (PWA)** https://niko-2121.github.io/DailyLife-Safer-App/ (Pfad mit Groß-/Kleinschreibung!)
    - GitHub Pages aus diesem Repo, Branch `main`, Ordner `/`. `index.html` wird **gebaut**, nicht von Hand bearbeitet.
    - Backend Supabase: `https://qkbxdfyivtmjinsdgbsl.supabase.co`, Publishable Key steht in `config.js`.
