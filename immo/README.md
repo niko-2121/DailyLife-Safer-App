@@ -72,6 +72,7 @@ Pipeline laufen lassen. Die App liest Regionen aus `meta.json`.
 - **Ansicht `#verkauft`** (`renderSold`): fertige Häuser, verkaufte Wohnungen mit zuletzt verlangtem Preis, bezahlte Neubaupreise der Stadt, bezahlte Preise je Gemeinde.
 - **Bezahlte Preise:** Stadt Zürich (Stockwerkeigentum nach Baualter und Zimmerzahl, CC0) und Statistik Kanton Zürich (Median je Gemeinde). Einzelne Kaufpreise sind in der Schweiz nicht öffentlich. In zwölf kleinen Quartieren gilt der Wert des Kreises.
 - **Nur Kanton Zürich:** Parzellen, Bauzonen, Baugesuche und Gemeindepreise. Für Aargau, Schwyz, Zug und St. Gallen fehlen sie.
+- **Andere Verzeichnisse:** Wohnify diente als Hinweisgeber für fünf Projekte (Link je Projekt, drei mit dem Register bestätigt). Baulens und GenosSenschaffen verbieten in ihren AGB das automatische Auslesen, von dort sind keine Daten übernommen.
 - **Adressen im Register:** Gleiche Strassennamen gibt es in mehreren Orten, darum zählt in `build_projects.py` auch die Postleitzahl (`register`).
 
 ## Zielarchitektur (nächste Ausbaustufe)

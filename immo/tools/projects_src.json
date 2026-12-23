@@ -4209,5 +4209,201 @@
     "u": "https://www.immoscout24.ch/de/immobilien/kaufen/quartier-seebach-zuerich?an=G"
    }
   ]
+ },
+ {
+  "region": "zh",
+  "architekt": null,
+  "zusaetzlich": null,
+  "id": "zh-werdhoelzli",
+  "name": "Siedlung Werdhölzli, Alterswohnungen",
+  "geo": {
+   "street": "Bändlistrasse",
+   "plz": "8064",
+   "nr": "68b",
+   "gwr": "Bändlistrasse 68b"
+  },
+  "bauherr": "Stiftung Alterswohnungen der Stadt Zürich (SAW)",
+  "wohnungen": 93,
+  "art": "Miete (Alterswohnungen)",
+  "status": "in_bau",
+  "jahr": 2027,
+  "fertig": "Herbst 2027 (voraussichtlich)",
+  "hinweis": "Ersatzneubau in Altstetten: 76 Wohnungen mit 1 bis 3 Zimmern und 17 kleine Clusterwohnungen. 93 Wohnungen stehen auch im Bundesregister. Angaben über Wohnify, nicht mit der Projektseite verglichen.",
+  "quellen": [
+   {
+    "t": "Stadt Zürich, Siedlung Werdhölzli",
+    "u": "https://www.stadt-zuerich.ch/de/lebenslagen/alter/wohnen/alterswohnungen-dienstleistungen/siedlung-werdhoelzli.html"
+   },
+   {
+    "t": "Projektseite der SAW",
+    "u": "https://www.wohnenab60.ch/siedlung/werdhoelzli/"
+   },
+   {
+    "t": "Wohnify, Übersicht Neubauprojekte",
+    "u": "https://wohnify.ch/de/neubauprojekte"
+   }
+  ],
+  "kontakt": {
+   "wer": "Stiftung Alterswohnungen der Stadt Zürich",
+   "web": "https://www.wohnenab60.ch/"
+  }
+ },
+ {
+  "region": "zh",
+  "architekt": null,
+  "zusaetzlich": null,
+  "id": "zh-attikerstrasse",
+  "name": "Gesewo-Haus Attikerstrasse",
+  "geo": {
+   "street": "Attikerstrasse",
+   "plz": "8542",
+   "nr": "15",
+   "gwr": "Attikerstrasse 15"
+  },
+  "bauherr": "Gesewo",
+  "wohnungen": 23,
+  "art": "Miete (gemeinnützig)",
+  "status": "in_bau",
+  "jahr": 2028,
+  "fertig": "frühestens 1. Februar 2028",
+  "zi": [
+   1.5,
+   6.5
+  ],
+  "hinweis": "Erwartete Nettomieten von 1'080 bis 3'360 Franken im Monat, dazu Nebenkosten. Garten und gemeinsame Räume. Die Erstvermietung läuft. 23 Wohnungen stehen auch im Bundesregister. Angaben über Wohnify, nicht mit der Projektseite verglichen.",
+  "quellen": [
+   {
+    "t": "Projektseite Gesewo",
+    "u": "https://www.gesewo.ch/details-91/attikerstrasse-15-wiesendangen.html"
+   },
+   {
+    "t": "Bericht zum Wettbewerb",
+    "u": "https://espazium.s3.eu-central-1.amazonaws.com/files/2024-06/wiesendangen-gesewo-jurybericht.pdf"
+   },
+   {
+    "t": "Wohnify, Übersicht Neubauprojekte",
+    "u": "https://wohnify.ch/de/neubauprojekte"
+   }
+  ],
+  "kontakt": {
+   "wer": "Gesewo",
+   "mail": "info@gesewo.ch",
+   "web": "https://www.gesewo.ch/"
+  }
+ },
+ {
+  "region": "zh",
+  "architekt": null,
+  "zusaetzlich": null,
+  "id": "zh-chaengel",
+  "name": "Alterswohnungen Im Chängel",
+  "geo": {
+   "street": "Im Chängel",
+   "plz": "8424",
+   "nr": "14.1",
+   "gwr": "Im Chängel 14.1"
+  },
+  "bauherr": "Baugenossenschaft SILU",
+  "wohnungen": 18,
+  "art": "Miete (Alterswohnungen)",
+  "status": "in_bau",
+  "jahr": 2027,
+  "fertig": "Sommer 2027",
+  "zi": [
+   2.5,
+   3.5
+  ],
+  "hinweis": "Vorrang haben Personen mit Bezug zu Embrach oder zur Genossenschaft. 18 Wohnungen stehen auch im Bundesregister. Angaben über Wohnify, nicht mit der Projektseite verglichen.",
+  "quellen": [
+   {
+    "t": "Projektseite SILU",
+    "u": "https://bgsilu.ch/projekte/18-neue-alterswohnungen-fuer-embrach/"
+   },
+   {
+    "t": "Wohnify, Übersicht Neubauprojekte",
+    "u": "https://wohnify.ch/de/neubauprojekte"
+   }
+  ],
+  "kontakt": {
+   "wer": "Baugenossenschaft SILU",
+   "web": "https://bgsilu.ch/"
+  }
+ },
+ {
+  "region": "zh",
+  "architekt": null,
+  "zusaetzlich": null,
+  "id": "zh-lachen",
+  "name": "In der Lachen, 2. Etappe",
+  "geo": {
+   "street": "In der Lachen",
+   "plz": "8953",
+   "nr": "8",
+   "gwr": "Bremgartnerstrasse 89.1"
+  },
+  "bauherr": "Baugenossenschaft Schönheim",
+  "wohnungen": 34,
+  "art": "Miete (gemeinnützig)",
+  "status": "in_bau",
+  "jahr": 2027,
+  "fertig": "ab 1. Juli 2027",
+  "hinweis": "34 Wohnungen dieser Etappe sind laut Bundesregister im Bau, 40 auf derselben Parzelle seit 2024 fertig. Die Baufirma nennt für die ganze Überbauung 73. Angaben zum Bezug über Wohnify, nicht mit der Projektseite verglichen.",
+  "quellen": [
+   {
+    "t": "Seite der Genossenschaft",
+    "u": "https://schoenheim.ch/erstvermietungen/dietikon-in-der-lachen-etappe-2-bezug-2027/"
+   },
+   {
+    "t": "RWD Schlatter, Referenz",
+    "u": "https://www.rwdschlatter.ch/en/reference/wohnueberbauung-in-der-lachen/"
+   },
+   {
+    "t": "Wohnify, Übersicht Neubauprojekte",
+    "u": "https://wohnify.ch/de/neubauprojekte"
+   }
+  ],
+  "kontakt": {
+   "wer": "Baugenossenschaft Schönheim",
+   "web": "https://schoenheim.ch/"
+  },
+  "ort": "Dietikon"
+ },
+ {
+  "region": "zh",
+  "architekt": null,
+  "zusaetzlich": null,
+  "id": "zh-gruenwald",
+  "name": "Areal Grünwald",
+  "geo": {
+   "lon": 8.48257,
+   "lat": 47.4179,
+   "t": "Quartierteil Rütihof, Höngg",
+   "plz": "8049",
+   "ungenau": true
+  },
+  "bauherr": "SAW, Baugenossenschaft Sonnengarten, Kraftwerk1",
+  "wohnungen": 400,
+  "art": "Miete (gemeinnützig)",
+  "status": "geplant",
+  "fertig": "offen, Baubeginn frühestens 2034",
+  "hinweis": "Städtisches Areal mit 31'600 m². Rund 400 Wohnungen und Gewerbe, Architekturwettbewerb 2027 vorgesehen.",
+  "quellen": [
+   {
+    "t": "Stadt Zürich, Meldung Oktober 2026",
+    "u": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2026/10/areal-gruenwald-kraftwerk1-wird-dritte-baurechtsnehmerin.html"
+   },
+   {
+    "t": "Stadt Zürich, Areal Grünwald",
+    "u": "https://www.stadt-zuerich.ch/de/planen-und-bauen/projekte-und-ausschreibungen/gebiete-areale/areal-gruenwald.html"
+   },
+   {
+    "t": "Wohnify, Übersicht Neubauprojekte",
+    "u": "https://wohnify.ch/de/neubauprojekte"
+   }
+  ],
+  "kontakt": {
+   "wer": "Stadt Zürich",
+   "web": "https://www.stadt-zuerich.ch/"
+  }
  }
 ]
