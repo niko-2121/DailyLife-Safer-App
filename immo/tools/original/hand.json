@@ -1,0 +1,452 @@
+{
+ "nn-1c345134": {
+  "set": {
+   "wohnungen": 18
+  }
+ },
+ "nn-3111bdec": {
+  "set": {
+   "wohnungen": 6
+  }
+ },
+ "nn-fc606bec": {
+  "set": {
+   "wohnungen": 657
+  }
+ },
+ "nn-d52b2d5d": {
+  "set": {
+   "wohnungen": 42,
+   "mail": "wohnen@hbre.ch"
+  },
+  "ja": 1
+ },
+ "nn-32a5b368": {
+  "set": {
+   "wohnungen": 10,
+   "zi": [
+    3.5,
+    5.5
+   ]
+  }
+ },
+ "nn-8a2ec656": {
+  "preisok": 1
+ },
+ "zh-velara": {
+  "set": {
+   "fertig": "Winter 2028, Verkaufsstart Anfang 2027",
+   "jahr": 2028
+  }
+ },
+ "zh-neutor": {
+  "set": {
+   "fertig": "2. Quartal 2029 (Eigentum), 2. Quartal 2030 (Miete)",
+   "jahr": 2029
+  }
+ },
+ "nn-adc865ef": {
+  "set": {
+   "fertig": "Oktober 2026",
+   "architekt": "Altorfer Architekten",
+   "mail": "info@art-im.ch",
+   "jahr": 2026
+  }
+ },
+ "nn-7b7fc651": {
+  "set": {
+   "fertig": "Frühjahr 2028",
+   "mail": "info@imag-gruppe.ch",
+   "jahr": 2028,
+   "wer": "IMAG-Gruppe"
+  }
+ },
+ "nn-4c2c722b": {
+  "set": {
+   "fertig": "Frühling 2026",
+   "mail": "contact@baumann-estate.ch",
+   "jahr": 2026
+  }
+ },
+ "lu-mattenplatz": {
+  "set": {
+   "fertig": "ab März 2027",
+   "jahr": 2027
+  }
+ },
+ "lu-rotsee8": {
+  "set": {
+   "fertig": "Ende April 2027",
+   "jahr": 2027
+  }
+ },
+ "zh-hurdaecker": {
+  "set": {
+   "bauherr": "Real Fund Management AG",
+   "architekt": "Stücheli Architekten AG"
+  }
+ },
+ "nn-c93e9a37": {
+  "set": {
+   "bauherr": "Ledermann Management AG"
+  }
+ },
+ "zh-seidel73": {
+  "set": {}
+ },
+ "nn-5c63a3ea": {
+  "set": {},
+  "nein": 1
+ },
+ "nn-8e82ad1e": {
+  "set": {},
+  "nein": 1
+ },
+ "nn-be41eb89": {
+  "set": {}
+ },
+ "nn-a21b3038": {
+  "set": {}
+ },
+ "nn-941e4ff0": {
+  "set": {
+   "architekt": "EMWE AG"
+  }
+ },
+ "nn-73cf361e": {
+  "set": {
+   "architekt": "Daluz Gonzalez Architekten AG"
+  }
+ },
+ "nn-d2f644d0": {
+  "set": {
+   "architekt": "Kaspar Partner Architekten AG",
+   "mail": "info@freitagimmo.ch"
+  }
+ },
+ "nn-9d64b0f6": {
+  "set": {
+   "architekt": "AD Architekten AG",
+   "mail": "info@art-im.ch"
+  }
+ },
+ "nn-faaaa051": {
+  "set": {
+   "architekt": "Walker Architekten AG",
+   "mail": "info@stockag.ch"
+  }
+ },
+ "nn-b134c67d": {
+  "set": {
+   "mail": "info@plueer-partner.ch"
+  }
+ },
+ "nn-45132912": {
+  "set": {
+   "mail": "zuerich@markstein.ch"
+  }
+ },
+ "nn-bea11ffa": {
+  "set": {
+   "mail": "info@plueer-partner.ch"
+  }
+ },
+ "nn-bf13060f": {
+  "set": {
+   "mail": "info@atmoshaus.ch"
+  }
+ },
+ "nn-7519875f": {
+  "set": {
+   "mail": "info@goeldi-immobilien.ch"
+  },
+  "nein": 1
+ },
+ "nn-b1e8815d": {
+  "set": {
+   "mail": "verkauf@lerchpromotionen.ch"
+  }
+ },
+ "nn-a2b6b2cf": {
+  "set": {
+   "mail": "verkauf@rebhaldenstrasse26.ch"
+  }
+ },
+ "nn-ac11b188": {
+  "set": {
+   "mail": "info@plueer-partner.ch"
+  }
+ },
+ "nn-11a81617": {
+  "set": {
+   "mail": "contact@amini-spe.ch"
+  },
+  "nein": 1
+ },
+ "nn-73ab3f0c": {
+  "set": {
+   "mail": "verkauf@csl-immobilien.ch"
+  }
+ },
+ "nn-bd644d9e": {
+  "set": {
+   "mail": "info@egolf-immobilien.ch"
+  },
+  "nein": 1
+ },
+ "nn-6a1f4b19": {
+  "set": {
+   "mail": "info@msw-immobilien.ch"
+  }
+ },
+ "nn-24cbde5d": {
+  "set": {
+   "mail": "info@rebew.ch",
+   "fertig": "Frühling 2023",
+   "jahr": 2023
+  }
+ },
+ "nn-cd382179": {
+  "set": {
+   "mail": "vermietung@ginesta.ch"
+  },
+  "nein": 1
+ },
+ "nn-2b6b4c96": {
+  "set": {
+   "mail": "contact@baumann-estate.ch"
+  }
+ },
+ "nn-5a97aaba": {
+  "set": {
+   "mail": "contact@baumann-estate.ch"
+  }
+ },
+ "nn-7877129f": {
+  "set": {
+   "mail": "kontakt@zbindenzbinden.ch"
+  }
+ },
+ "nn-a933c317": {
+  "set": {
+   "mail": "info@bricksonhill.ch"
+  }
+ },
+ "nn-137f21be": {
+  "set": {
+   "mail": "neubau@walde.ch"
+  }
+ },
+ "nn-359b2783": {
+  "set": {
+   "mail": "neubau@walde.ch"
+  },
+  "nein": 1
+ },
+ "nn-9963441b": {
+  "set": {
+   "mail": "info@kibako.ch"
+  }
+ },
+ "nn-37c2505a": {
+  "set": {
+   "mail": "info@immotrustag.ch"
+  }
+ },
+ "nn-f43e0781": {
+  "set": {
+   "mail": "info@bhlag.ch"
+  }
+ },
+ "nn-ccf50830": {
+  "set": {
+   "mail": "kontakt@letziterrassen.ch"
+  }
+ },
+ "nn-71fe0112": {
+  "set": {
+   "mail": "vermarktung@mobimo.ch",
+   "zi": [
+    1.5,
+    5.5
+   ]
+  }
+ },
+ "nn-71a2122f": {
+  "set": {
+   "mail": "info@walde.ch",
+   "zi": [
+    3.5,
+    4.5
+   ]
+  }
+ },
+ "nn-4a72119d": {
+  "set": {
+   "mail": "info@bep-zuerich.ch"
+  }
+ },
+ "lu-hochhuesliweid": {
+  "set": {
+   "mail": "info@sbl-luzern.ch"
+  }
+ },
+ "nn-e68eeb55": {
+  "set": {
+   "mail": "info@immovesta.ch",
+   "zi": [
+    1.5,
+    6.5
+   ]
+  },
+  "nein": 1
+ },
+ "lu-industrie": {
+  "set": {
+   "mail": "info@wohnwerk-luzern.ch"
+  }
+ },
+ "nn-3f32c323": {
+  "set": {
+   "mail": "info@tomic-horat.ch"
+  },
+  "nein": 1
+ },
+ "nn-402ef65c": {
+  "set": {
+   "mail": "luzern@walde.ch"
+  }
+ },
+ "nn-be2814b3": {
+  "set": {
+   "mail": "vermarktung@arlewo.ch"
+  }
+ },
+ "nn-9c83a4c4": {
+  "set": {
+   "mail": "info@valkovsky.ch"
+  }
+ },
+ "nn-4ae02177": {
+  "nein": 1
+ },
+ "nn-f3095c26": {
+  "nein": 1
+ },
+ "nn-0c09578f": {
+  "set": {
+   "hinweis": "Zweite Etappe mit rund 180 Mietwohnungen ist laut Projektseite ab Mitte 2029 geplant, Bezug 2032."
+  }
+ },
+ "nn-67119aab": {
+  "nein": 1
+ },
+ "nn-8fd33dc2": {
+  "nein": 1
+ },
+ "nn-b35dce85": {
+  "nein": 1
+ },
+ "nn-40e7d5a1": {
+  "nein": 1
+ },
+ "lu-libellenhof": {
+  "nein": 1
+ },
+ "nn-080f057c": {
+  "nein": 1,
+  "set": {
+   "zi": [
+    1.5,
+    4.5
+   ]
+  }
+ },
+ "lu-pilatustower": {
+  "nein": 1
+ },
+ "nn-201c5ea4": {
+  "nein": 1
+ },
+ "nn-7f2ad8f7": {
+  "nein": 1
+ },
+ "nn-5d8bee42": {
+  "nein": 1
+ },
+ "nn-63654655": {
+  "nein": 1
+ },
+ "zh-gisa": {
+  "nein": 1
+ },
+ "nn-586a8218": {
+  "nein": 1
+ },
+ "nn-536a841c": {
+  "nein": 1
+ },
+ "nn-f9838de1": {
+  "nein": 1
+ },
+ "nn-9b8f6b0a": {
+  "nein": 1
+ },
+ "nn-3c0d7b93": {
+  "nein": 1
+ },
+ "nn-b1b9c7a6": {
+  "ja": 1
+ },
+ "nn-bd7c35e4": {
+  "ja": 1
+ },
+ "nn-1939f0fd": {
+  "set": {
+   "zi": [
+    2.5,
+    5.5
+   ]
+  }
+ },
+ "nn-07953382": {
+  "set": {
+   "zi": [
+    3.5,
+    5.5
+   ]
+  }
+ },
+ "nn-9a5ac273": {
+  "set": {
+   "zi": [
+    5.5,
+    5.5
+   ]
+  }
+ },
+ "nn-1251a4ca": {
+  "set": {
+   "zi": [
+    4.5,
+    4.5
+   ]
+  }
+ },
+ "nn-34612edb": {
+  "set": {
+   "fertig": "Erster Bezug Sommer 2023",
+   "jahr": 2023
+  }
+ },
+ "nn-bdc2981c": {
+  "set": {
+   "hinweis": "Laut Projektseite hat sich der Baubeginn wegen Einsprachen auf 2028 verschoben."
+  }
+ },
+ "nn-1ed1822b": {
+  "set": {
+   "hinweis": "Laut Projektseite vier Häuser mit Eigentum und vier Häuser mit Miete."
+  }
+ }
+}

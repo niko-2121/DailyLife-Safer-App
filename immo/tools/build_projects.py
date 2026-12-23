@@ -21,6 +21,61 @@ def lonlat(x, y, o):
 projects_src = json.load(open(f"{TOOLS}/projects_src.json"))
 # Fakten von novanest.ch (Stand je Eintrag im Feld "stand"), gleiches Format, Lage teils schon mit Koordinaten
 projects_src += json.load(open(f"{TOOLS}/novanest_src.json"))
+# Abgleich mit den Projektseiten der Anbieter (tools/original/): was dort steht, geht vor
+ORIG = json.load(open(f"{TOOLS}/original_src.json"))
+
+
+def abgleich(p):
+    o = ORIG.get(p["id"])
+    if not o:
+        return p
+    p = dict(p)
+    s = dict(o.get("set") or {})
+    k = {"mail": s.pop("mail", None), "wer": s.pop("wer", None)}
+    if any(k.values()):
+        p["kontakt"] = {**(p.get("kontakt") or {}), **{a: b for a, b in k.items() if b and (a == "wer" or not (p.get("kontakt") or {}).get("mail"))}}
+    for f in ("bauherr", "architekt"):
+        if p.get(f):
+            s.pop(f, None)
+    if s.get("hinweis") and p.get("hinweis"):
+        s["hinweis"] = p["hinweis"].rstrip() + " " + s["hinweis"]
+    neu, alt = o.get("whg") or [], p.get("whg") or []
+    if neu:
+        neu = [dict(w) for w in neu]
+        preisneu = any(x[0] == "Kaufpreise" for x in o["korr"])
+        rest = []
+        for a in alt:  # bekannte Angaben (Preis, Merkmale) zur gleichen Wohnung behalten
+            t = [w for w in neu if "_" not in w and w.get("z") == a.get("z") and w.get("m") and a.get("m") and abs(w["m"] - a["m"]) <= 1 and (not w.get("p") or not a.get("p") or w["p"] == a["p"])]
+            t.sort(key=lambda w: (w.get("p") != a.get("p"), a.get("lage", "?") not in w.get("lage", ""), w["m"] != a["m"]))
+            if t:
+                w = t[0]
+                w["_"] = 1
+                if a.get("typ"):
+                    w["typ"] = a["typ"]
+                if a.get("p") and not w.get("p") and not preisneu:
+                    w["p"], w["u"] = a["p"], a["u"]
+                if a.get("mk") and a["mk"] not in w.get("mk", ""):
+                    w["mk"] = ", ".join(x for x in (w.get("mk"), a["mk"]) if x)
+            elif not (preisneu or len(neu) >= .9 * (s.get("wohnungen") or p.get("wohnungen") or 1e9)):
+                rest.append(a)
+        for w in neu:
+            w.pop("_", None)
+            l = w.get("lage", "")
+            if "typ" not in w:
+                if any(x in l for x in ("Attika", "DG", "Dach")):
+                    w["typ"] = "Attika oder Dach"
+                elif l[:1].isdigit() and "/" not in l and "+" not in l:
+                    w["typ"] = "Etage"
+        p["whg"] = neu + rest
+    p.update({k: v for k, v in s.items() if v is not None})
+    if "preisVon" in s and s.get("preisBis") is None:
+        p.pop("preisBis", None)
+    p["_fix"] = {k: s.get(k) for k in ("preisVon", "preisBis")} if "preisVon" in s else None
+    p["ab"] = {k: o[k] for k in ("u", "stand", "st", "ok", "korr", "neu") if o.get(k)}
+    return p
+
+
+projects_src = [abgleich(p) for p in projects_src]
 projects = []
 SITES = [r for r in pickle.load(open(f"{SRC}/land_use.pkl", "rb")) if r["class"] in ("construction", "brownfield")]
 for rk, R in meta["regions"].items():
@@ -94,11 +149,17 @@ for rk, R in meta["regions"].items():
             q["preisVon"], q["preisBis"] = min(alle), max(alle)
             if q["preisBis"] == q["preisVon"]:
                 del q["preisBis"]
+        fix = q.pop("_fix", None)
+        if fix:
+            q.update({k: v for k, v in fix.items() if v})
+            if not fix["preisBis"]:
+                q.pop("preisBis", None)
         if qm:
             q["ppmVon"], q["ppmBis"] = round(qm[0]), round(qm[-1])
             h = len(qm) // 2
             q["ppmMed"] = round(qm[h] if len(qm) % 2 else (qm[h - 1] + qm[h]) / 2)
         projects.append(q)
 
-json.dump(projects, open(f"{DST}/projects.json", "w"), ensure_ascii=False, indent=1)
+with open(f"{DST}/projects.json", "w") as f:  # ein Projekt je Zeile
+    f.write("[\n" + ",\n".join(json.dumps(p, ensure_ascii=False, separators=(",", ":")) for p in projects) + "\n]\n")
 print("Projekte", len(projects), "von", len(projects_src))

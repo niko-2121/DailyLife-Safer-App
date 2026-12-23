@@ -90,3 +90,15 @@ dem Kartenausschnitt, 43 gehören zu Projekten aus der Websuche (dort ergänzt, 
 - **Status:** `miete` = In Vermietung, `vergeben` = verkauft oder vermietet, `offen` = Stand unklar. Bei Treffern im Bestand bleibt der Baustand, die Angabe von novanest steht in `vm`.
 - **Kontakte:** nur Firmen- und Projektadressen. Adressen einzelner Personen werden weggelassen.
 - Baugesuche führt novanest nur für GE, VD, VS, FR, JU und BE, nichts für Zürich oder Luzern.
+
+## Abgleich mit den Projektseiten (Stand 23.12.2026)
+
+Von 472 Projekten hatten 421 eine eigene Seite des Anbieters. 363 davon nennen vergleichbare Zahlen, 43 nicht, 15 waren nicht lesbar oder nicht erreichbar.
+Bei 29 Projekten wichen Angaben ab, bei 183 kam etwas dazu (3347 einzelne Wohnungen, davon rund 330 mit Kaufpreis, dazu Mieten und Firmenadressen).
+
+- **Ablauf** (Skripte in `tools/original/`, laufen in einem leeren Arbeitsordner): `crawl.py` lädt die Seiten langsam und beachtet `robots.txt`, `js.js` öffnet im Browser, was nur dort lesbar ist,
+  `uscan.py` liest die Wohnungslisten, `zus.py` vergleicht und schreibt `original_src.json`. Danach `build_projects.py`. Pfade in den Skripten anpassen.
+- **Regel:** Was auf der Projektseite steht, geht vor. Listen gelten nur, wenn sie zur Wohnungszahl und zu Fläche und Zimmern passen. Einzelfälle stehen in `hand.json` (`set` = von Hand geprüfte Angabe, `nein` = Liste nicht übernehmen).
+- **Vorsicht:** Einige Baukasten-Seiten enthalten Reste anderer Projekte (z. B. dieselben Firmen auf vier Seiten). Solche Angaben sind weggelassen.
+- **Felder:** `ab` (u Seite, st Ergebnis, ok, korr, neu), `freiStand`, je Wohnung `r` Miete im Monat (`rn` = netto), `st` auch `vermietet`. Ohne `u` stammt die Wohnung von der Seite in `ab.u`.
+- Portale (Homegate, ImmoScout24, Comparis, newhome und ähnliche) wurden nicht gelesen.
