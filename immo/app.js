@@ -56,7 +56,7 @@ const L = { lst: true, hist: true, prj: true, bauv: true, ges: true, fert: true,
 // Gruppen der Tabelle: 1 geplant, 2 bewilligt, 3 im Bau, 4 im Verkauf, 5 fertig
 const STG = { 1: 'Geplant / Baugesuch', 2: 'Bewilligt', 3: 'Im Bau', 4: 'Im Verkauf', 5: 'Fertig seit 2020' };
 const PGR = { geplant: 1, baugesuch: 1, bewilligt: 2, in_bau: 3, kurz_vor: 3, verkauf: 4, fertig: 5 };
-const LS0 = { tab: 'neu', q: '', ort: '', st: [1, 2, 3, 4, 5], herk: '', min: '3', jahr: '', art: '', sort: '', dir: 1, typ: '', neu: '', pbis: '', zab: '', n: 50 };
+const LS0 = { tab: 'neu', q: '', ort: '', st: [1, 2, 3, 4, 5], herk: '', min: '3', jahr: '', art: '', sort: '', dir: 1, typ: '', neu: '', pbis: '', zab: '', zim: '', wtyp: '', mab: '', kst: '', n: 50 };
 const LCOL = '#1f6fb2', PCOL = '#d6127e';
 
 /* ---------- Laden mit Fortschritt ---------- */
@@ -891,6 +891,25 @@ function openListing(x) {
   openPanel(`${zi(x.zimmer)}-Zimmer-${TYP[x.typ] || x.typ}`, `${esc(x.adresse)}, ${esc(x.plz)} ${esc(x.ort)} <span class="tag t-ver">Import</span>`, html);
   saveHot();
 }
+/* ---------- Wohnungen mit Kaufpreis ---------- */
+const WTYP = ['Etage', 'Garten', 'Attika oder Dach', 'Maisonette', 'Atelier'];
+const zh = z => z == null ? '–' : (Math.floor(z) || '') + (z % 1 ? '½' : ''); // 3.5 -> 3½
+const qm = m => m == null ? '–' : (m % 1 ? m.toFixed(1).replace('.', ',') : fmt(m));
+const wppm = w => w.p && w.m ? w.p / w.m : null;
+const wArt = w => [w.typ && w.typ !== 'Etage' ? w.typ : '', w.lage, w.mk].filter(Boolean).join(', ') || (w.typ === 'Etage' ? 'Etagenwohnung' : 'Lage im Haus nicht genannt');
+const stTag = s => s ? ` <span class="tag ${s === 'frei' ? 't-ver' : s === 'reserviert' ? 't-est' : 't-miss'}">${esc(s)}</span>` : '';
+const spanT = (a, f) => !a ? '' : a[0] === a[1] ? f(a[0]) : `${f(a[0])} bis ${f(a[1])}`;
+const istKauf = p => /eigentum/i.test(p.art || ''), istMiete = p => /miete/i.test(p.art || '');
+const anfBtn = (p, c = 'btn acc sm') => `<button class="${c}" data-anf="${esc(p.id)}">Anfrage stellen</button>`;
+const anfLog = id => { const g = AN.get().log?.[id]; return g ? `<p class="hint">Anfrage vorbereitet am ${dCH(g)}. Ob sie gesendet wurde, weiss diese Seite nicht.</p>` : ''; };
+function whgHtml(R, p) {
+  const W = p.whg || [], q = quartOf(R, p.lon, p.lat), k = q && kaufInfo(q).m, gr = [p.zi && spanT(p.zi, zh) + ' Zimmer', p.m2 && spanT(p.m2, qm) + ' m²'].filter(Boolean).join(', ');
+  const head = `<section class="blk"><h3>${istKauf(p) || W.length ? 'Wohnungen und Kaufpreise' : 'Wohnungen'}</h3>${gr ? `<p style="margin:0 0 6px">Im Projekt: <b>${gr}</b></p>` : ''}`;
+  if (!W.length) return head + `<p class="hint">${p.preisVon ? `Kaufpreise ${priceT(p)}. Preise einzelner Wohnungen habe ich nicht gefunden, darum fehlt der Quadratmeterpreis.` : istMiete(p) && !istKauf(p) ? 'Mietprojekt, es gibt keinen Kaufpreis.' : 'Keine Grössen und Preise einzelner Wohnungen gefunden.'} Du kannst sie direkt anfragen.</p>${anfBtn(p)}${anfLog(p.id)}</section>`;
+  const fehlt = W.some(w => !w.p || !w.m);
+  return head + `<div class="ltab wt"><table><thead><tr><th>Zimmer</th><th class="n">m²</th><th class="n">Kaufpreis</th><th class="n">CHF/m²</th></tr></thead><tbody>${[...W].sort((x, y) => x.z - y.z || (x.p || 9e9) - (y.p || 9e9)).map(w => `<tr><td><b>${zh(w.z)} Zimmer</b>${stTag(w.st)}<small>${esc(wArt(w))}</small><small>${srcA({ t: 'Quelle', u: w.u })}</small></td><td class="n">${qm(w.m)}</td><td class="n">${w.p ? fmt(w.p) : 'fehlt'}</td><td class="n"><b>${wppm(w) ? fmt(wppm(w)) : '–'}</b></td></tr>`).join('')}</tbody>${p.ppmMed && W.filter(wppm).length > 1 ? `<tfoot><tr><td colspan="3"><b>Mitte aller Angebote</b>${k ? `<small>Bezahlt im Quartier ${esc(q.n)}: ${fmt(k)}</small>` : ''}</td><td class="n"><b>${fmt(p.ppmMed)}</b></td></tr></tfoot>` : ''}</table></div>
+  <p class="hint">Angebotspreise aus Inseraten und Projektseiten, keine bezahlten Preise. Vergeben oder geändert kann inzwischen einiges sein.${p.preisBis ? ` Ganzes Projekt: ${priceT(p)}.` : ''}</p>${fehlt || W.length < (p.wohnungen || 0) ? `<p style="margin:0 0 8px">${fehlt ? 'Bei einzelnen Wohnungen fehlen Angaben.' : `Gefunden sind ${W.length} von ${p.wohnungen} Wohnungen.`}</p>` : ''}${anfBtn(p)}${anfLog(p.id)}</section>`;
+}
 const priceT = p => p.preisBis ? `CHF ${fmt(p.preisVon)} bis ${fmt(p.preisBis)}` : `ab ${chf(p.preisVon)}`;
 function openProject(p) {
   if (!p) return;
@@ -899,12 +918,13 @@ function openProject(p) {
   const mic = micro(R, p.lon, p.lat);
   const q = quartOf(R, p.lon, p.lat), k = q && kaufInfo(q), src = [...(p.quellen || []), ...(p.reg ? [{ t: 'Amtlicher Registereintrag', u: egidLink(p.reg.egid) }] : [])];
   const html = `${srcBox(src)}<p class="note">${p.src === 'import' ? 'Eigener Import vom' : 'Stand der Websuche:'} ${esc((p.erhoben || '').split('-').reverse().join('.'))}. Nicht amtlich geprüft.${p.unsicher ? ' <b>Nur schwach belegt.</b>' : ''}${p.lageUngefaehr ? ' <b>Lage nur ungefähr</b> (' + esc(p.lageText) + ').' : ''}</p>
-  <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"><button class="btn acc sm" data-cmp="${esc(p.id)}">${S.cmp.includes(p.id) ? 'Im Vergleich ✓' : 'Zum Vergleich'}</button></div>
+  <div class="row pbtn"><button class="btn ghost sm" data-cmp="${esc(p.id)}">${S.cmp.includes(p.id) ? 'Im Vergleich ✓' : 'Zum Vergleich'}</button>${anfBtn(p)}</div>
+  ${istKauf(p) || p.whg ? whgHtml(R, p) : ''}
   ${kv([['Status', esc(PSTAT[p.status] || p.status), 'ver'], p.reg ? ['Stand im Bundesregister', p.reg.j ? 'fertig, Baujahr ' + p.reg.j : BAUST[p.reg.s], 'ver'] : null, ['Fertigstellung', esc(p.fertig || 'offen'), p.fertig && p.fertig !== 'offen' ? 'ver' : null], ['Bauherrschaft', esc(p.bauherr || 'nicht recherchiert'), p.bauherr ? 'ver' : null],
     ['Architektur / GU', esc(p.architekt || 'nicht recherchiert'), p.architekt ? 'ver' : null], ['Wohnungen', p.wohnungen ? fmt(p.wohnungen) + (p.zusaetzlich != null && p.zusaetzlich !== p.wohnungen ? `, davon ${fmt(p.zusaetzlich)} zusätzlich` : '') : p.reg ? fmt(p.reg.w) + ' laut Register' : 'nicht bekannt', pw(p) ? 'ver' : null], p.reg && p.wohnungen && p.reg.w !== p.wohnungen ? ['Wohnungen im Register', `${fmt(p.reg.w)} in ${p.reg.n} ${p.reg.n === 1 ? 'Gebäude' : 'Gebäuden'}`, 'ver'] : null, ['Eigentum / Miete', esc(p.art || '–'), 'ver'],
-    ['Preise', p.preisVon ? priceT(p) : 'nicht veröffentlicht oder nicht gefunden', p.preisVon ? 'ver' : null], p.groessen ? ['Wohnungsgrössen / Flächen', esc(p.groessen), 'ver'] : null, p.ppmVon ? ['Preis pro m² in Inseraten', p.ppmBis > p.ppmVon ? `${fmt(p.ppmVon)} bis ${fmt(p.ppmBis)} CHF` : 'rund ' + chf(p.ppmVon), 'ver'] : null,
+    ['Preise', p.preisVon ? priceT(p) : 'nicht veröffentlicht oder nicht gefunden', p.preisVon ? 'ver' : null], p.groessen ? ['Wohnungsgrössen / Flächen', esc(p.groessen), 'ver'] : null, p.ppmVon ? ['Preis pro m² im Angebot', p.ppmBis > p.ppmVon ? `${fmt(p.ppmVon)} bis ${fmt(p.ppmBis)} CHF` : 'rund ' + chf(p.ppmVon), 'calc'] : null,
     ['Gemeinde', esc(p.gem || '–'), 'ver'], p.kreis ? ['Stadtkreis', esc(p.kreis), 'ver'] : null, ['Hinweis', esc(p.hinweis || '–'), null]])}
-  ${k ? `<section class="blk"><h3>Preisumfeld</h3>${kv([['Bezahlt im Quartier ' + esc(q.n), `${chf(k.m)}/m² (${k.y0} bis ${k.y1})`, 'ver'], p.ppmVon ? ['Projekt gegenüber Quartier', pct((p.ppmVon + (p.ppmBis || p.ppmVon)) / 2 / k.m - 1, 0), 'calc'] : null])}<p class="hint">Echte Käufe von Wohnungen aller Baujahre. Neubau liegt meist darüber.</p></section>` : ''}
+  ${k ? `<section class="blk"><h3>Preisumfeld</h3>${kv([['Bezahlt im Quartier ' + esc(q.n), `${chf(k.m)}/m² (${k.y0} bis ${k.y1})`, 'ver'], p.ppmMed ? ['Projekt gegenüber Quartier', pct(p.ppmMed / k.m - 1, 0), 'calc'] : null])}<p class="hint">Echte Käufe von Wohnungen aller Baujahre. Neubau liegt meist darüber.</p></section>` : ''}
   ${gesBlk(p.reg && R.gesReg[p.reg.egid] || (p.lageUngefaehr ? [] : R.gesAll.filter(g => distM(p.lon, p.lat, g.lon, g.lat) < 80).slice(0, 2)), 'Mögliches Baugesuch dazu')}${potHtml(R, p.lon, p.lat, p)}${microHtml(mic)}${nearbyHtml(R, p.lon, p.lat, p.id)}${macroHtml(R, p.gem)}`;
   openPanel(p.name, `Neubauprojekt · ${esc(PSTAT[p.status] || p.status)}${p.src === 'import' ? ' <span class="tag t-ver">Import</span>' : ''}`, html);
   saveHot();
@@ -1176,7 +1196,7 @@ function renderDash() {
   ${K ? `<div class="kpis"><div class="kpi"><b style="color:var(--acc)">${fmt(last[2])}</b><span>Median CHF/m² ${last[0]}</span></div><div class="kpi"><b>${fmt(last[1])}</b><span>Käufe ${last[0]}</span></div><div class="kpi"><b>${esc(Q2[0]?.k || '–')}</b><span>teuerstes Quartier, ab 15 Käufen</span></div><div class="kpi"><b>${esc(Q2[Q2.length - 1]?.k || '–')}</b><span>günstigstes Quartier, ab 15 Käufen</span></div></div>
   <div class="grid2"><div class="card"><h3>Bezahlte Preise je Quartier <small>CHF/m², Schnitt der letzten drei Jahre (Zahl der Käufe)</small></h3>${barsHtml(Q)}</div>
   <div class="card"><h3>Entwicklung in der Stadt <small>Median CHF/m² je Jahr</small></h3><svg id="trend" width="100%" height="220" role="img" aria-label="Preisentwicklung 2009 bis 2025"></svg><p class="hint">Quelle: <a href="https://data.stadt-zuerich.ch/dataset/bau_hae_preis_stockwerkeigentum_stadtquartier_od5157" target="_blank" rel="noopener">Stadt Zürich, offene Daten</a>.</p></div></div>` : ''}
-  <div class="card" style="margin-top:14px"><h3>Preise in Neubauprojekten <small>Angebote, keine bezahlten Preise</small></h3>${P.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Projekt</th><th>Ort</th><th class="n">Preis der Wohnungen</th><th class="n">CHF/m²</th><th>Quelle</th></tr></thead><tbody>${P.map(p => `<tr class="clk" data-prj="${esc(p.id)}"><td><b>${esc(p.name)}</b></td><td>${esc(p.kreis || p.gem || '')}</td><td class="n">${priceT(p)}</td><td class="n">${p.ppmVon ? 'rund ' + fmt(p.ppmVon) : '–'}</td><td class="src">${(p.quellen || []).map(srcA).join('')}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Im Filter liegt kein Projekt mit veröffentlichtem Preis.</p>'}<p class="hint">Bei den übrigen Projekten steht kein Preis in den gefundenen Quellen.</p></div>
+  <div class="card" style="margin-top:14px"><h3>Preise in Neubauprojekten <small>Angebote, keine bezahlten Preise</small></h3>${P.length ? `<div class="scroll"><table class="stack"><thead><tr><th>Projekt</th><th>Ort</th><th class="n">Kaufpreise</th><th class="n">CHF/m², Mitte</th><th class="n">CHF/m², Spanne</th></tr></thead><tbody>${P.map(p => `<tr class="clk" data-prj="${esc(p.id)}"><td><b>${esc(p.name)}</b></td><td>${esc(p.kreis || p.gem || '')}</td><td class="n">${priceT(p)}</td><td class="n">${p.ppmMed ? `<b>${fmt(p.ppmMed)}</b>` : '–'}</td><td class="n">${p.ppmBis > p.ppmVon ? `${fmt(p.ppmVon)} bis ${fmt(p.ppmBis)}` : '–'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Im Filter liegt kein Projekt mit veröffentlichtem Preis.</p>'}<p><button class="btn acc sm" data-ltab="kauf">Alle Wohnungen mit Grösse und Preis</button></p></div>
   <div class="card" style="margin-top:14px"><h3>Gemeinden im Vergleich</h3><div class="scroll"><table class="stack"><thead><tr><th>Gemeinde</th><th class="n">Einwohner</th><th class="n">Seit 2015</th><th class="n">Im Bau</th><th class="n">Bewilligt</th><th class="n">Fertig seit ${F.fj}</th><th class="n">Projekte</th></tr></thead><tbody>
   ${R.gemeinden.filter(okG).sort((a, b) => (b.pop || 0) - (a.pop || 0)).map(g => { const b = B.filter(q => q.gem === g.n); return `<tr><td>${esc(g.n)}</td><td class="n">${fmt(g.pop)}</td><td class="n">${g.grow != null ? pct(g.grow) : '–'}</td><td class="n">${fmt(wsum(b, 3))}</td><td class="n">${fmt(wsum(b, 2))}</td><td class="n">${fmt(wsum(D.filter(q => q.gem === g.n)))}</td><td class="n">${FP.filter(p => p.gem === g.n).length}</td></tr>`; }).join('')}
   </tbody></table></div><p class="hint">Im Bau, bewilligt und fertig: Wohnungen laut Bundesregister. Einwohner: BFS, Ende 2025.</p></div>
@@ -1241,9 +1261,9 @@ function renderComp() {
 function compProjects(P) {
   const V = P.map(p => { const R = S.R[p.region], m = p.mic ||= micro(R, p.lon, p.lat), q = quartOf(R, p.lon, p.lat); return { p, m, k: q && kaufInfo(q).m, pot: potential(R, p.lon, p.lat, p).score }; });
   const rows = [['Ort', v => esc(v.p.kreis ? v.p.kreis + ', ' + v.p.gem : v.p.gem)], ['Stand', v => esc(PSTAT[v.p.status])], ['Bezug', v => esc(v.p.fertig || 'offen')], ['Wohnungen', v => fmt(pw(v.p)), v => pw(v.p)], ['Miete oder Kauf', v => esc(v.p.art || '–')], ['Bauherrschaft', v => esc(v.p.bauherr || '–')],
-    ['Preis', v => v.p.preisVon ? priceT(v.p) : '–'], ['Bezahlt im Quartier', v => v.k ? fmt(v.k) + ' CHF/m²' : '–'], ['Mikrolage', v => v.m.score + ' von 100', v => v.m.score], ['Entwicklungspotenzial', v => v.pot == null ? '–' : v.pot + ' von 100', v => v.pot],
+    ['Grössen', v => [v.p.zi && spanT(v.p.zi, zh) + ' Zi.', v.p.m2 && spanT(v.p.m2, qm) + ' m²'].filter(Boolean).join(', ') || '–'], ['Kaufpreise (Angebot)', v => v.p.preisVon ? priceT(v.p) : '–'], ['CHF/m², Mitte der Angebote', v => v.p.ppmMed ? fmt(v.p.ppmMed) : '–', v => v.p.ppmMed ? -v.p.ppmMed : null], ['Bezahlt im Quartier', v => v.k ? fmt(v.k) + ' CHF/m²' : '–'], ['Mikrolage', v => v.m.score + ' von 100', v => v.m.score], ['Entwicklungspotenzial', v => v.pot == null ? '–' : v.pot + ' von 100', v => v.pot],
     ...[['ÖV-Halt', 'oevx'], ['Bahnhof', 'bahn'], ['Einkauf', 'einkauf'], ['Schule', 'schule'], ['Park', 'gruenx']].map(([t, d]) => [t, v => fmt(v.m.d[d]) + ' m', v => v.m.d[d] == null ? null : -v.m.d[d]]), ['Lärm (geschätzt)', v => esc(v.m.laerm)], ['Quellen', v => (v.p.quellen || []).map(srcA).join('<br>')]];
-  return `<h2>${P.length} ${P.length === 1 ? 'Projekt' : 'Projekte'} im Vergleich</h2><p class="hint">Höchster Wert oder kürzester Weg in Akzentfarbe. Bei ungefährer Lage sind auch die Distanzen ungefähr.</p><div class="scroll card"><table><thead><tr><th></th>${V.map(({ p }) => `<th>${esc(p.name)}<br><button class="btn ghost sm" data-uncmp="${esc(p.id)}">Entfernen</button></th>`).join('')}</tr></thead><tbody>${rows.map(([k, f, sc]) => { const s = sc ? V.map(sc) : [], ok = s.filter(z => z != null), best = ok.length > 1 ? Math.max(...ok) : null; return `<tr><th>${k}</th>${V.map((v, i) => `<td${best != null && s[i] === best ? ' style="color:var(--acc);font-weight:800"' : ''}>${f(v)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
+  return `<h2>${P.length} ${P.length === 1 ? 'Projekt' : 'Projekte'} im Vergleich</h2><p class="hint">Höchster Wert, tiefster Preis oder kürzester Weg in Akzentfarbe. Bei ungefährer Lage sind auch die Distanzen ungefähr.</p><div class="scroll card"><table><thead><tr><th></th>${V.map(({ p }) => `<th>${esc(p.name)}<br><button class="btn ghost sm" data-uncmp="${esc(p.id)}">Entfernen</button></th>`).join('')}</tr></thead><tbody>${rows.map(([k, f, sc]) => { const s = sc ? V.map(sc) : [], ok = s.filter(z => z != null), best = ok.length > 1 ? Math.max(...ok) : null; return `<tr><th>${k}</th>${V.map((v, i) => `<td${best != null && s[i] === best ? ' style="color:var(--acc);font-weight:800"' : ''}>${f(v)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
 }
 function compObjects(R, objs) {
   const vals = objs.map(o => ({ o, v: valuate(R, o) }));
@@ -1435,6 +1455,15 @@ function listRows(R) {
     const r = [...P, ...B, ...GS].filter(x => l.st.includes(x.st) && ortOk(x) && jOk(x) && artOk(x) && (!min || (min === 3 ? x.mfh : (x.w || 0) >= min)) && hit(x.name, x.sub, x.ort, x.gem, x.plz));
     return sortBy(r, l.sort || 'std', { std: x => x.rank * 1e6 - (x.w || 0), name: x => x.name.toLowerCase(), ort: x => x.ort, st: x => x.st, w: x => x.w ?? null, j: x => x.j });
   }
+  if (l.tab === 'kauf') {
+    const pOk = p => ortOk(p) && (!l.kst || (l.kst === 'fertig') === ['fertig', 'kurz_vor'].includes(p.status)) && hit(p.name, p.bauherr, p.kreis, p.gem, p.plz), z = +l.zim || 0;
+    const A = R.projects.filter(p => pOk(p)).flatMap(p => {
+      const W = (p.whg || []).filter(w => w.p).map(w => ({ p, w, ppm: wppm(w) }));
+      return W.length ? W : p.preisVon ? [{ p, w: null, ppm: null }] : [];
+    }).filter(({ p, w }) => w ? (!z || Math.floor(w.z) === z || (z === 5 && w.z >= 5)) && (!l.wtyp || w.typ === l.wtyp) && (!l.pbis || w.p <= +l.pbis) && (!l.mab || w.m >= +l.mab)
+      : (!z || (p.zi && Math.floor(p.zi[0]) <= z && p.zi[1] >= z)) && !l.wtyp && (!l.pbis || p.preisVon <= +l.pbis) && (!l.mab || (p.m2 && p.m2[1] >= +l.mab)));
+    return sortBy(A, l.sort || 'std', { std: x => x.p.name.toLowerCase() + String(x.w ? x.w.z * 10 : 0).padStart(4, '0') + String(x.w ? x.w.p : 0).padStart(9, '0'), z: x => x.w ? x.w.z : null, m: x => x.w ? x.w.m ?? null : null, preis: x => x.w ? x.w.p : x.p.preisVon, ppm: x => x.ppm });
+  }
   if (l.tab === 'ins') {
     const r = FL0(R).filter(x => x.status === 'aktiv' && ortOk(x) && (!l.typ || x.typ === l.typ) && (l.neu === '' || !!x.neubau === (l.neu === '1')) && (!l.pbis || x.preis <= +l.pbis) && (!l.zab || x.zimmer >= +l.zab) && hit(x.adresse, x.ort, x.plz, x.kreis, TYP[x.typ]));
     return sortBy(r, l.sort || 'preis', { name: x => x.adresse.toLowerCase(), ort: x => x.kreis || x.gem, neu: x => x.neubau ? 0 : 1, preis: x => x.preis, m2: x => x.flaeche, ppm: x => x.ppm });
@@ -1450,9 +1479,10 @@ function renderList() {
   const tab = (k, t) => `<button role="tab" data-tab="${k}" aria-selected="${l.tab === k}">${t}</button>`;
   const sel = (id, lab, opts) => `<div><label for="l_${id}">${lab}</label><select id="l_${id}" data-f="${id}">${opts.map(([v, t]) => `<option value="${v}" ${String(l[id]) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
   const ort = `<div><label for="l_ort">Ort</label><select id="l_ort" data-f="ort"><option value="">Alle Orte</option>${ortOpts(R)}</select></div>`;
-  $('listc').innerHTML = `<div class="ltabs" role="tablist">${tab('neu', 'Neubau')}${R.listings.length ? tab('ins', 'Inserate') : ''}${tab('inf', 'Bahn und Strasse')}</div>
+  $('listc').innerHTML = `<div class="ltabs" role="tablist">${tab('neu', 'Neubau')}${tab('kauf', 'Kaufpreise')}${R.listings.length ? tab('ins', 'Inserate') : ''}${tab('inf', '<span class="hm">Bahn und Strasse</span><span class="om">Verkehr</span>')}</div>
   <div class="lfilt"><div class="wide"><label for="l_q">Suche</label><input type="text" id="l_q" data-f="q" value="${esc(l.q)}" placeholder="Name, Strasse, Ort" autocomplete="off"></div>
   ${l.tab === 'neu' ? ort + sel('min', 'Wohnungen', [['3', 'ab 3 (Mehrfamilien)'], ['', 'auch kleinere'], ['10', 'ab 10'], ['25', 'ab 25'], ['50', 'ab 50'], ['100', 'ab 100'], ['200', 'ab 200']]) + sel('herk', 'Quelle', [['', 'Alle Quellen'], ['web', 'Projekte mit Webseite'], ['reg', 'Bundesregister'], ...(R.ges.length ? [['ges', 'Baugesuche']] : [])]) + sel('jahr', 'Bezug oder Baujahr', [['', 'Alle Jahre'], ['neu', 'ab 2027'], ...[2026, 2025, 2024, 2023, 2022, 2021, 2020].map(y => [String(y), String(y)])]) + sel('art', 'Miete oder Kauf', [['', 'Alles'], ['miete', 'Miete'], ['eigentum', 'Eigentum']]) + `<div class="wide"><div class="chips" id="l_st">${Object.entries(STG).map(([k, t]) => `<label class="chip"><input type="checkbox" value="${k}" ${l.st.includes(+k) ? 'checked' : ''}> ${t}</label>`).join('')}</div></div>` : ''}
+  ${l.tab === 'kauf' ? ort + sel('zim', 'Zimmer', [['', 'Alle Grössen'], ['1', '1 bis 1½'], ['2', '2 bis 2½'], ['3', '3 bis 3½'], ['4', '4 bis 4½'], ['5', 'ab 5']]) + sel('wtyp', 'Art der Wohnung', [['', 'Alle Arten'], ...WTYP.map(t => [t, t])]) + sel('mab', 'Fläche', [['', 'egal'], ...[50, 75, 100, 125, 150].map(v => [String(v), `ab ${v} m²`])]) + sel('pbis', 'Kaufpreis bis', [['', 'egal'], ...[750e3, 1e6, 1.5e6, 2e6, 3e6, 5e6].map(v => [String(v), 'CHF ' + fmt(v)])]) + sel('kst', 'Stand', [['', 'Alle'], ['neu', 'Geplant oder im Bau'], ['fertig', 'Fertig oder kurz davor']]) : ''}
   ${l.tab === 'ins' ? ort + sel('typ', 'Objektart', [['', 'Alle Arten'], ...Object.entries(TYP)]) + sel('neu', 'Neubau oder Bestand', [['', 'Beides'], ['1', 'Neubau'], ['0', 'Bestand']]) + sel('pbis', 'Preis bis', [['', 'egal'], ...[750e3, 1e6, 1.5e6, 2e6, 3e6, 5e6].map(v => [String(v), 'CHF ' + fmt(v)])]) + sel('zab', 'Zimmer', [['', 'egal'], ...[2, 3, 4, 5, 6].map(v => [String(v), 'ab ' + v])]) : ''}</div><div id="lres"></div>`;
   $('l_ort') && ($('l_ort').value = l.ort); listUpd();
 }
@@ -1463,6 +1493,11 @@ function listUpd() {
     head = Lh('name', 'Projekt') + Lh('ort', 'Ort', 'hm') + Lh('st', 'Stand') + Lh('w', '<span class="hm">Wohnungen</span><span class="om">Whg.</span>', 'n') + Lh('j', 'Bezug', 'hm') + '<th>Quelle</th>';
     body = V.map(x => `<tr class="clk" data-${x.k}="${esc(x.key)}"><td><span class="nm">${x.k === 'prj' ? icoImg(x.st === 1 ? 'prjo' : 'prj', 22) : icoImg(x.k === 'done' ? 'fert' : x.k === 'ges' ? 'ges' : 'bau' + x.st, 18)}<span><button class="lnk">${esc(x.name)}</button><small>${esc(x.sub)}</small><small class="om">${esc(x.ort)}${x.jt ? '. Bezug: ' + esc(x.jt) : ''}</small></span></span></td><td class="hm">${esc(x.ort)}</td><td><span class="hm">${esc(x.stt)}</span><span class="om">${{ 1: 'Geplant', 2: 'Bewilligt', 3: 'Im Bau', 4: 'Verkauf', 5: 'Fertig' }[x.st]}</span></td><td class="n">${x.w ? fmt(x.w) : '–'}</td><td class="hm">${esc(x.jt || '–')}</td><td class="src">${srcT(x.src, x.k === 'prj' ? 'Webseite' : x.k === 'ges' ? 'Datensatz' : 'Register') || '–'}</td></tr>`).join('');
     note = 'Pin: Projekt mit Name und Webseite, aus der Websuche. Quadrat: laufendes Bauvorhaben, amtliche Meldung der Gemeinde. Blaues Blatt: Baugesuch aus dem Amtsblatt des Kantons Zürich, das im Register noch fehlt, ein Entscheid steht dort nicht. Violettes Haus: fertiges Mehrfamilienhaus aus dem Register. „Bundesregister“ öffnet den Eintrag zum grössten Gebäude des Vorhabens. Bei „Miete oder Kauf“ erscheinen nur Projekte mit Webseite, das Register kennt diese Angabe nicht.';
+  } else if (l.tab === 'kauf') {
+    head = Lh('std', 'Projekt') + Lh('z', 'Wohnung', 'hm') + Lh('m', 'm²', 'n') + Lh('preis', 'Kaufpreis', 'n') + Lh('ppm', 'CHF/m²', 'n') + '<th class="hm">Quelle</th>';
+    body = V.map(({ p, w, ppm }) => { const art = w ? `${zh(w.z)} Zimmer` : p.zi ? spanT(p.zi, zh) + ' Zimmer' : 'Ganzes Projekt', q = w ? { t: 'Angebot', u: w.u } : (p.quellen || []).slice(-1)[0], sub = w ? wArt(w) : 'nur Preisspanne bekannt';
+      return `<tr class="clk" data-prj="${esc(p.id)}"><td><button class="lnk">${esc(p.name)}</button><small class="hm">${esc(p.kreis || p.gem || '')}, ${esc(PSTAT[p.status])}${p.baurecht ? ', im Baurecht' : ''}</small><small class="om"><b>${art}</b>${w ? stTag(w.st) : ''}<br>${esc(sub)}<br>${esc(p.kreis || p.gem || '')}${p.baurecht ? ', im Baurecht' : ''}. ${srcA(q)}</small></td><td class="hm"><b>${art}</b>${w ? stTag(w.st) : ''}<small>${esc(sub)}</small></td><td class="n">${w ? qm(w.m) : p.m2 ? spanT(p.m2, qm) : '–'}</td><td class="n">${w ? fmt(w.p) : p.preisBis ? `${fmt(p.preisVon)} bis ${fmt(p.preisBis)}` : 'ab ' + fmt(p.preisVon)}</td><td class="n"><b>${ppm ? fmt(ppm) : '–'}</b></td><td class="src hm">${srcA(q)}</td></tr>`; }).join('');
+    note = 'Angebotspreise aus Inseraten und Projektseiten, Websuche vom 23. Dezember 2026. Es sind keine bezahlten Preise. Der Quadratmeterpreis ist der Kaufpreis geteilt durch die Wohnfläche. Parkplätze sind meist nicht enthalten. „Im Baurecht“ heisst: Das Land ist nicht im Preis, dafür fällt jedes Jahr ein Zins an.';
   } else if (l.tab === 'ins') {
     head = Lh('name', 'Objekt') + Lh('ort', 'Ort', 'hm') + Lh('neu', 'Bau', 'hm') + Lh('preis', 'Preis', 'n') + Lh('m2', 'm²', 'n hm') + Lh('ppm', 'CHF/m²', 'n') + '<th>Quelle</th>';
     body = V.map(x => `<tr class="clk" data-lst="${esc(x.id)}"><td><button class="lnk">${zi(x.zimmer)} Zimmer, ${esc(TYP[x.typ] || x.typ)}</button><small>${esc(x.adresse)}</small><small class="om">${esc(x.kreis || x.gem || '')}, ${x.neubau ? 'Neubau' : 'Bestand'}, ${fmt(x.flaeche)} m²</small></td><td class="hm">${esc(x.kreis || x.gem || '')}</td><td class="hm">${x.neubau ? 'Neubau' : 'Bestand'}</td><td class="n">${fmt(x.preis)}</td><td class="n hm">${fmt(x.flaeche)}</td><td class="n">${fmt(x.ppm)}</td><td class="src">${httpOk(x.url) ? srcA({ t: 'Inserat', u: x.url }) : esc(x.quelle || '–')}</td></tr>`).join('');
@@ -1471,9 +1506,19 @@ function listUpd() {
     head = Lh('name', 'Projekt') + Lh('st', 'Stand') + Lh('j', 'Jahr', 'n') + '<th>Quelle</th>';
     body = V.map(p => `<tr class="clk" data-infra="${esc(p.id)}"><td><span class="nm">${icoImg('infra', 16)}<span><button class="lnk">${esc(p.name)}</button><small>${esc(p.art)}</small></span></span></td><td>${esc(ISTAT[p.stand])}</td><td class="n">${p.jahr}</td><td class="src">${srcT(p.quellen, 'Webseite')}</td></tr>`).join('');
   }
-  $('lres').innerHTML = `<div class="lbarx"><b>${fmt(A.length)} Treffer in ${esc(R.name)}</b><button class="btn acc sm" id="l_map" ${A.length ? '' : 'disabled'}>Treffer auf der Karte</button>${l.q || (l.tab !== 'inf' && l.ort) || (l.tab === 'neu' && (l.min !== '3' || l.herk || l.jahr || l.art || l.st.length < 5)) || (l.tab === 'ins' && (l.typ || l.neu || l.pbis || l.zab)) ? '<button class="btn ghost sm" id="l_reset">Filter löschen</button>' : ''}</div>
-  ${A.length ? `<div class="card ltab"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>` : '<p class="note">Kein Treffer. Weniger Filter setzen oder die Suche leeren.</p>'}
-  ${A.length > l.n ? `<p><button class="btn ghost" id="l_more">Weitere ${Math.min(100, A.length - l.n)} zeigen</button></p>` : ''}${note ? `<p class="hint">${note}</p>` : ''}<p><button class="btn ghost sm" id="l_copy">Tabelle kopieren</button></p>`;
+  $('lres').innerHTML = `<div class="lbarx"><b>${fmt(A.length)} ${l.tab === 'kauf' ? 'Angebote' : 'Treffer'} in ${esc(R.name)}</b><button class="btn acc sm" id="l_map" ${A.length ? '' : 'disabled'}>Treffer auf der Karte</button>${l.q || (l.tab !== 'inf' && l.ort) || (l.tab === 'neu' && (l.min !== '3' || l.herk || l.jahr || l.art || l.st.length < 5)) || (l.tab === 'ins' && (l.typ || l.neu || l.pbis || l.zab)) || (l.tab === 'kauf' && (l.zim || l.wtyp || l.mab || l.pbis || l.kst)) ? '<button class="btn ghost sm" id="l_reset">Filter löschen</button>' : ''}</div>
+  ${l.tab === 'kauf' ? kaufSum(A) : ''}${A.length ? `<div class="card ltab"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>` : '<p class="note">Kein Treffer. Weniger Filter setzen oder die Suche leeren.</p>'}
+  ${A.length > l.n ? `<p><button class="btn ghost" id="l_more">Weitere ${Math.min(100, A.length - l.n)} zeigen</button></p>` : ''}${note ? `<p class="hint">${note}</p>` : ''}<p><button class="btn ghost sm" id="l_copy">Tabelle kopieren</button></p>${l.tab === 'kauf' ? ohnePreis(R) : ''}`;
+}
+/* Quadratmeterpreise nach Grösse und Art, folgt den Filtern */
+function kaufSum(A) {
+  const V = A.filter(x => x.ppm && !x.p.baurecht); if (V.length < 3) return '';
+  const grp = f => groupMed(V, f, 2), Z = ['1 bis 1½', '2 bis 2½', '3 bis 3½', '4 bis 4½', 'ab 5'], g1 = grp(x => Z[Math.min(5, Math.floor(x.w.z)) - 1]).sort((a, b) => Z.indexOf(a.k) - Z.indexOf(b.k)), g2 = grp(x => x.w.typ).sort((a, b) => b.v - a.v);
+  return `<div class="grid2 ksum"><div class="card"><h3>CHF/m² nach Zimmern <small>Mitte (Zahl der Angebote)</small></h3>${barsHtml(g1)}</div><div class="card"><h3>CHF/m² nach Art <small>Mitte (Zahl der Angebote)</small></h3>${g2.length ? barsHtml(g2) : '<p class="hint">Zu wenige Angebote mit dieser Angabe.</p>'}</div></div>${A.some(x => x.p.baurecht) ? '<p class="hint">Angebote im Baurecht sind in diesen Balken nicht dabei, weil dort das Land nicht im Preis ist.</p>' : ''}`;
+}
+function ohnePreis(R) {
+  const l = S.ls, P = R.projects.filter(p => istKauf(p) && !p.preisVon && !(p.whg || []).some(w => w.p) && (!l.ort || p.kreis === l.ort || p.gem === l.ort)); if (!P.length) return '';
+  return `<div class="card" style="margin-top:14px"><h3>${P.length} ${P.length === 1 ? 'Projekt' : 'Projekte'} mit Eigentum, aber ohne veröffentlichten Preis</h3><div class="olist">${P.map(p => `<div class="clk" data-prj="${esc(p.id)}"><span><button class="lnk">${esc(p.name)}</button><small>${esc([p.kreis || p.gem, p.zi && spanT(p.zi, zh) + ' Zimmer', p.m2 && spanT(p.m2, qm) + ' m²', p.fertig].filter(Boolean).join(', '))}</small></span>${anfBtn(p)}</div>`).join('')}</div></div>`;
 }
 function bindList() {
   const c = $('list'), upd = () => { S.ls.n = 50; listUpd(); saveHot(); };
@@ -1484,18 +1529,95 @@ function bindList() {
     else if (b.dataset.sort) { const k = b.dataset.sort; if (S.ls.sort === k) S.ls.dir = -S.ls.dir; else { S.ls.sort = k; S.ls.dir = ['w', 'm2'].includes(k) ? -1 : 1; } upd(); c.querySelector(`[data-sort=${k}]`)?.focus(); }
     else if (b.id === 'l_more') { S.ls.n += 100; listUpd(); }
     else if (b.id === 'l_reset') { S.ls = { ...LS0, st: [...LS0.st], tab: S.ls.tab }; renderList(); saveHot(); }
-    else if (b.id === 'l_copy') { const t = [...listRows(R)].map(x => S.ls.tab === 'neu' ? [x.name, x.plz || x.ort, x.stt, x.w ?? '', x.jt, x.src.map(q => q.u).join(' ')] : S.ls.tab === 'ins' ? [x.adresse, x.ort, x.preis, x.flaeche, Math.round(x.ppm), x.url || x.quelle] : [x.name, ISTAT[x.stand], x.jahr, x.quellen.map(q => q.u).join(' ')]).map(r => r.join('\t')).join('\n'); try { await navigator.clipboard.writeText(t); b.textContent = 'Kopiert'; } catch (er) { b.textContent = 'Kopieren nicht erlaubt'; } }
+    else if (b.id === 'l_copy') { const t = [...listRows(R)].map(x => S.ls.tab === 'kauf' ? [x.p.name, x.p.kreis || x.p.gem || '', x.w ? x.w.z : (x.p.zi || []).join('-'), x.w ? wArt(x.w) : 'Preisspanne', x.w ? x.w.m ?? '' : (x.p.m2 || []).join('-'), x.w ? x.w.p : [x.p.preisVon, x.p.preisBis].filter(Boolean).join('-'), x.ppm ? Math.round(x.ppm) : '', x.w ? x.w.st || '' : '', x.w ? x.w.u : ''] : S.ls.tab === 'neu' ? [x.name, x.plz || x.ort, x.stt, x.w ?? '', x.jt, x.src.map(q => q.u).join(' ')] : S.ls.tab === 'ins' ? [x.adresse, x.ort, x.preis, x.flaeche, Math.round(x.ppm), x.url || x.quelle] : [x.name, ISTAT[x.stand], x.jahr, x.quellen.map(q => q.u).join(' ')]).map(r => r.join('\t')).join('\n'); try { await navigator.clipboard.writeText(t); b.textContent = 'Kopiert'; } catch (er) { b.textContent = 'Kopieren nicht erlaubt'; } }
     else if (b.id === 'l_map') {
       const A = listRows(R), t = S.ls.tab, ids = k => new Set(A.filter(x => x.k === k).map(x => x.key));
-      S.pick = t === 'inf' ? null : { prj: t === 'neu' ? ids('prj') : new Set(), bau: t === 'neu' ? ids('bau') : new Set(), ges: t === 'neu' ? ids('ges') : new Set(), fert: t === 'neu' ? ids('done') : new Set(), lst: t === 'ins' ? new Set(A.map(x => x.id)) : new Set() };
-      if (t === 'neu') L.prj = L.bauv = L.ges = L.fert = true; else if (t === 'ins') L.lst = true; else L.infra = true;
+      S.pick = t === 'inf' ? null : { prj: t === 'neu' ? ids('prj') : t === 'kauf' ? new Set(A.map(x => x.p.id)) : new Set(), bau: t === 'neu' ? ids('bau') : new Set(), ges: t === 'neu' ? ids('ges') : new Set(), fert: t === 'neu' ? ids('done') : new Set(), lst: t === 'ins' ? new Set(A.map(x => x.id)) : new Set() };
+      if (t === 'neu') L.prj = L.bauv = L.ges = L.fert = true; else if (t === 'ins') L.lst = true; else if (t === 'kauf') L.prj = true; else L.infra = true;
       buildLayerUIChecks(); closePanel(); location.hash = 'karte'; applyLayerVis(); applyFilters();
-      const P = t === 'neu' ? A.map(x => x.k === 'prj' ? R.projects.find(p => p.id === x.key) : x.k === 'done' ? R.done[x.key] : x.k === 'ges' ? R.ges[x.key] : R.bau[x.key]) : t === 'ins' ? A : A.flatMap(p => p.pts.map(q => ({ lon: q[0], lat: q[1] }))), X = P.map(p => p.lon), Y = P.map(p => p.lat);
+      const P = t === 'neu' ? A.map(x => x.k === 'prj' ? R.projects.find(p => p.id === x.key) : x.k === 'done' ? R.done[x.key] : x.k === 'ges' ? R.ges[x.key] : R.bau[x.key]) : t === 'ins' ? A : t === 'kauf' ? A.map(x => x.p) : A.flatMap(p => p.pts.map(q => ({ lon: q[0], lat: q[1] }))), X = P.map(p => p.lon), Y = P.map(p => p.lat);
       setTimeout(() => { map.resize(); map.fitBounds([[Math.min(...X), Math.min(...Y)], [Math.max(...X), Math.max(...Y)]], { padding: 60, maxZoom: 15 }); }, 60);
     }
   });
 }
 const buildLayerUIChecks = () => { for (const c of document.querySelectorAll('[data-l]')) if (c.dataset.l in L) c.checked = !!L[c.dataset.l]; };
+
+/* ---------- Anfrage an den Anbieter ----------
+   Die Seite kann selbst keine E-Mail verschicken. Sie bereitet Empfänger, Betreff und Text vor und übergibt sie dem Mailprogramm. */
+const AN = { get() { try { return JSON.parse(localStorage.getItem('immoatlas.anfrage.v1') || '{}'); } catch (e) { return AN.m || {}; } }, set(o) { AN.m = o; try { localStorage.setItem('immoatlas.anfrage.v1', JSON.stringify(o)); } catch (e) { } } };
+const FRAGEN = [['preis', 'Kaufpreis und Preis pro m²', 'Mietzins und Nebenkosten', 1], ['fl', 'Genaue Wohnfläche und Grundriss', '', 1], ['frei', 'Was noch frei ist', '', 1], ['liste', 'Ganze Preisliste', 'Ganze Mietzinsliste', 1], ['neben', 'Nebenkosten und Erneuerungsfonds', 'Kaution und Vertragsdauer', 0], ['park', 'Parkplatz und Kosten', '', 0], ['bezug', 'Bezugstermin', '', 0], ['termin', 'Besichtigung oder Beratung', '', 0]];
+const FTEXT = { preis: ['Kaufpreis und Preis pro Quadratmeter Wohnfläche', 'Nettomietzins und Nebenkosten pro Monat'], fl: ['Genaue Wohnfläche, Aussenfläche und Grundriss'], frei: ['Stand der Verfügbarkeit (frei, reserviert, verkauft)', 'Stand der Verfügbarkeit'], liste: ['Aktuelle Preisliste aller Wohnungen im Projekt', 'Aktuelle Mietzinsliste aller Wohnungen im Projekt'], neben: ['Nebenkosten und Einlage in den Erneuerungsfonds pro Jahr', 'Kaution und Mindestdauer des Vertrags'], park: ['Verfügbare Parkplätze und deren Kosten'], bezug: ['Voraussichtlicher Bezugstermin'], termin: ['Möglichkeit für eine Besichtigung oder ein Beratungsgespräch'] };
+const mailOk = m => /^[^\s@,;:?&<>()"]+@[^\s@,;:?&<>()"]+\.[a-z]{2,}$/i.test(m || '');
+/* Auswahl: erst die bekannten Wohnungen, dann die übrigen Zimmerzahlen des Projekts */
+function anfOpts(p) {
+  const W = (p.whg || []).filter(w => w.st !== 'verkauft').sort((a, b) => a.z - b.z || (a.p || 9e9) - (b.p || 9e9)), o = W.map((w, i) => ({ k: 'w' + i, t: `${zh(w.z)} Zimmer${w.m ? ', ' + qm(w.m) + ' m²' : ''}`, s: [wArt(w), w.p ? 'CHF ' + fmt(w.p) + (w.m ? ', ' + fmt(wppm(w)) + ' pro m²' : '') : 'Preis fehlt'].join('. '), st: w.st,
+    m: `${zh(w.z)} Zimmer${w.m ? ', ' + qm(w.m) + ' m²' : ''}${[w.typ && w.typ !== 'Etage' ? w.typ.replace('Attika oder Dach', 'Attika/Dach') : '', w.lage, /^Wohnung |Haus \d|strasse \d/.test(w.mk || '') ? w.mk : ''].filter(Boolean).map(x => ', ' + x).join('')}${w.p ? ` (im Inserat CHF ${fmt(w.p)})` : ''}`, fehlt: !w.p || !w.m }));
+  const [a, b] = p.zi || [1.5, 5.5], da = new Set(W.map(w => Math.floor(w.z)));
+  for (let z = Math.floor(a); z <= b; z++) if (!da.has(z)) { const x = p.zi && z === Math.floor(a) ? a : z + 0.5 <= b ? z + 0.5 : z; o.push({ k: 'z' + z, t: `${zh(x)} Zimmer`, s: p.zi ? 'im Projekt vorhanden, Fläche und Preis fehlen' : 'Grösse nicht bestätigt', m: `${zh(x)} Zimmer`, fehlt: 1 }); }
+  return o;
+}
+const anfP = () => S.anf && (S.projects.concat(S.imports).find(p => p.id === S.anf.id));
+function anfText() {
+  const A = S.anf, p = anfP(), mi = A.art === 'miete' ? 1 : 0, sel = anfOpts(p).filter(o => A.sel.includes(o.k)), ort = p.gem || '', viele = sel.length !== 1;
+  const F = FRAGEN.filter(f => A.fr.includes(f[0])).map(f => '- ' + (FTEXT[f[0]][mi] || FTEXT[f[0]][0]));
+  const fl = (A.mv || A.mb) ? `- Wohnfläche ${A.mv ? 'ab ' + A.mv : ''}${A.mv && A.mb ? ' ' : ''}${A.mb ? 'bis ' + A.mb : ''} m²` : '';
+  const L = [...sel.map(o => '- ' + o.m), fl].filter(Boolean);
+  const was = L.length ? `Ich interessiere mich für das Projekt «${p.name}»${ort && !p.name.includes(ort) ? ' in ' + ort : ''} und möchte ${mi ? 'eine Wohnung mieten' : 'eine Wohnung kaufen'}. Es geht um:\n${L.join('\n')}` : `Ich interessiere mich für das Projekt «${p.name}»${ort && !p.name.includes(ort) ? ' in ' + ort : ''} und möchte ${mi ? 'eine Wohnung mieten' : 'eine Wohnung kaufen'}. Welche Wohnungen sind noch frei?`;
+  return { s: `Anfrage ${p.name}${sel.length && sel.length < 3 ? ': ' + sel.map(o => o.t).join(' und ') : ''}`,
+    b: ['Guten Tag', was, F.length ? `Bitte senden Sie mir dazu folgende Angaben:\n${F.join('\n')}` : '', L.length ? `Falls ${viele ? 'diese Wohnungen' : 'diese Wohnung'} nicht mehr verfügbar ${viele ? 'sind' : 'ist'}, freue ich mich über Angaben zu ähnlichen freien Wohnungen.` : '', 'Vielen Dank und freundliche Grüsse' + (A.name ? '\n' + A.name : '') + (A.tel ? '\nTelefon ' + A.tel : '')].filter(Boolean).join('\n\n') };
+}
+function openAnf(id, st) {
+  const p = S.projects.concat(S.imports).find(q => q.id === id); if (!p) return;
+  const g = AN.get(), O = anfOpts(p), kauf = istKauf(p) || !istMiete(p);
+  S.anf = st || { id, sel: O.filter(o => o.k[0] === 'w' && o.fehlt && o.st !== 'reserviert').map(o => o.k), fr: FRAGEN.filter(f => f[3]).map(f => f[0]), art: kauf ? 'kauf' : 'miete', mv: '', mb: '', name: g.name || '', tel: g.tel || '', mail: g.mails?.[id] || p.kontakt?.mail || '', betreff: null, text: null };
+  renderAnf(); const d = $('anf'); if (!d.open) d.showModal(); d.scrollTop = 0; saveHot();
+}
+function renderAnf() {
+  const A = S.anf, p = anfP(), O = anfOpts(p), k = p.kontakt || {}, mi = A.art === 'miete' ? 1 : 0, web = k.web || (p.quellen || []).find(q => httpOk(q.u))?.u, beide = !!(istKauf(p) && istMiete(p)) || (!istKauf(p) && !istMiete(p));
+  const chk = (n, v, on, t) => `<label class="chip"><input type="checkbox" name="${n}" value="${v}" ${on ? 'checked' : ''}> ${esc(t)}</label>`, bek = O.filter(o => o.k[0] === 'w'), rest = O.filter(o => o.k[0] === 'z');
+  $('anf').innerHTML = `<form id="anff" method="dialog"><div class="hd"><h2>Anfrage: ${esc(p.name)}</h2><p class="hint">${esc([p.kreis || p.gem, PSTAT[p.status], p.wohnungen ? p.wohnungen + ' Wohnungen' : ''].filter(Boolean).join(', '))}</p><button type="button" class="x" id="anfx" aria-label="Schliessen">×</button></div>
+  ${beide ? `<fieldset><legend>Kaufen oder mieten</legend><div class="chips">${[['kauf', 'Kaufen'], ['miete', 'Mieten']].map(([v, t]) => `<label class="chip"><input type="radio" name="art" value="${v}" ${A.art === v ? 'checked' : ''}> ${t}</label>`).join('')}</div></fieldset>` : ''}
+  <fieldset><legend>Welche Wohnungen?</legend>${bek.length ? `<div class="wsel">${bek.map(o => `<label><input type="checkbox" name="sel" value="${o.k}" ${A.sel.includes(o.k) ? 'checked' : ''}><span><b>${o.t}</b>${stTag(o.st)}<small>${esc(o.s)}</small></span></label>`).join('')}</div>` : ''}
+  ${rest.length ? `<p class="hint">${bek.length ? 'Weitere Grössen im Projekt, dazu fehlen Angaben:' : p.zi ? `Laut Quelle gibt es ${spanT(p.zi, zh)} Zimmer${p.m2 ? ` mit ${spanT(p.m2, qm)} m²` : ''}:` : 'Die Quellen nennen keine Grössen. Wähle, was du suchst:'}</p><div class="chips">${rest.map(o => chk('sel', o.k, A.sel.includes(o.k), o.t)).join('')}</div>` : ''}
+  <div class="row"><div><label for="an_mv">Fläche ab m²</label><input type="number" id="an_mv" name="mv" min="10" max="500" value="${esc(A.mv)}" placeholder="egal"></div><div><label for="an_mb">bis m²</label><input type="number" id="an_mb" name="mb" min="10" max="500" value="${esc(A.mb)}" placeholder="egal"></div></div></fieldset>
+  <fieldset><legend>Was willst du wissen?</legend><div class="chips">${FRAGEN.map(f => chk('fr', f[0], A.fr.includes(f[0]), mi && f[2] || f[1])).join('')}</div></fieldset>
+  <fieldset><legend>Von dir</legend><div class="row"><div><label for="an_name">Name</label><input type="text" id="an_name" name="name" value="${esc(A.name)}" autocomplete="name"></div><div><label for="an_tel">Telefon (freiwillig)</label><input type="text" inputmode="tel" id="an_tel" name="tel" value="${esc(A.tel)}" autocomplete="tel"></div></div><p class="hint">Bleibt auf diesem Gerät gespeichert.</p></fieldset>
+  <fieldset><legend>An den Anbieter</legend><label for="an_mail">E-Mail-Adresse</label><input type="text" inputmode="email" id="an_mail" name="mail" value="${esc(A.mail)}" placeholder="Adresse von der Webseite" autocomplete="off" autocapitalize="none" spellcheck="false">
+  <p class="hint">${k.mail ? `${k.wer ? 'Hinterlegt: ' + esc(k.wer) + '. ' : ''}Adresse aus der Websuche vom 23. Dezember 2026.` : `Für dieses Projekt habe ich keine E-Mail-Adresse gefunden${k.wer ? `. Anbieter: ${esc(k.wer)}` : ''}. Schau auf der Webseite nach und trage sie hier ein, dann ist sie beim nächsten Mal da.`}${k.note ? ' ' + esc(k.note) : ''}</p>${web ? `<p style="margin:0"><a class="btn ghost sm" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(web)}" target="_blank" rel="noopener">Webseite öffnen&nbsp;↗</a></p>` : ''}</fieldset>
+  <fieldset><legend>Dein Text</legend><label for="an_bet">Betreff</label><input type="text" id="an_bet" name="betreff"><label for="an_text">Nachricht</label><textarea id="an_text" name="text" rows="14"></textarea><p id="an_auto" hidden><button type="button" class="btn ghost sm" id="an_neu">Text neu erstellen</button></p></fieldset>
+  <div class="ft"><a class="btn acc" id="an_go">Im Mailprogramm absenden</a><button type="button" class="btn ghost" id="an_copy">Text kopieren</button><button type="button" class="btn ghost" id="an_copym">Adresse kopieren</button><p class="hint" id="an_msg" role="status"></p></div></form>`;
+  anfUpd();
+}
+function anfUpd() {
+  const A = S.anf, t = anfText(), bet = A.betreff ?? t.s, txt = A.text ?? t.b, ok = mailOk(A.mail), go = $('an_go');
+  if (document.activeElement !== $('an_bet')) $('an_bet').value = bet;
+  if (document.activeElement !== $('an_text')) $('an_text').value = txt;
+  $('an_auto').hidden = A.text == null && A.betreff == null; $('an_copym').hidden = !ok;
+  if (ok) { go.href = `mailto:${encodeURIComponent(A.mail).replace('%40', '@')}?subject=${encodeURIComponent(bet)}&body=${encodeURIComponent(txt.replace(/\r?\n/g, '\r\n'))}`; go.removeAttribute('aria-disabled'); } else { go.removeAttribute('href'); go.setAttribute('aria-disabled', 'true'); }
+  $('an_msg').textContent = ok ? `Öffnet dein Mailprogramm mit Text und Empfänger ${A.mail}. Gesendet wird erst, wenn du dort auf Senden tippst. Öffnet sich nichts, kopiere Adresse und Text.` : A.mail ? 'Diese E-Mail-Adresse ist noch nicht vollständig.' : 'Zum Senden fehlt noch die E-Mail-Adresse des Anbieters.';
+}
+function closeAnf() { S.anf = null; const d = $('anf'); if (d.open) d.close(); saveHot(); }
+function bindAnf() {
+  const d = $('anf');
+  d.addEventListener('cancel', () => { S.anf = null; saveHot(); });
+  d.addEventListener('submit', e => e.preventDefault());
+  d.addEventListener('input', e => {
+    const A = S.anf, n = e.target.name; if (!A || !n) return; const all = k => [...d.querySelectorAll(`[name=${k}]:checked`)].map(i => i.value);
+    if (n === 'sel' || n === 'fr') A[n] = all(n); else if (n === 'art') { A.art = e.target.value; const y = d.scrollTop; renderAnf(); d.scrollTop = y; d.querySelector(`[name=art][value=${A.art}]`).focus({ preventScroll: true }); } else A[n] = e.target.value.trimStart();
+    if (['name', 'tel', 'mail'].includes(n)) { const g = AN.get(); if (n === 'mail') { g.mails ||= {}; const std = anfP().kontakt?.mail || ''; A.mail = A.mail.trim(); if (mailOk(A.mail) && A.mail !== std) g.mails[A.id] = A.mail; else delete g.mails[A.id]; } else g[n] = A[n]; AN.set(g); }
+    anfUpd(); saveHot();
+  });
+  d.addEventListener('click', async e => {
+    if (e.target === d || e.target.id === 'anfx') return closeAnf();
+    const A = S.anf, id = e.target.id; if (!A) return;
+    const cp = async (t, ok) => { try { await navigator.clipboard.writeText(t); $('an_msg').textContent = ok; } catch (er) { $('an_msg').textContent = 'Kopieren ist hier nicht erlaubt. Markiere den Text und kopiere ihn von Hand.'; } };
+    const log = () => { const g = AN.get(); (g.log ||= {})[A.id] = todayStr(); AN.set(g); };
+    if (id === 'an_neu') { A.text = A.betreff = null; anfUpd(); saveHot(); }
+    else if (id === 'an_copy') { log(); cp(`${$('an_bet').value}\n\n${$('an_text').value}`, 'Betreff und Text sind kopiert.'); }
+    else if (id === 'an_copym') cp(A.mail, 'Die Adresse ist kopiert.');
+    else if (id === 'an_go') { if (!e.target.hasAttribute('href')) { e.preventDefault(); $('an_mail').focus(); } else log(); }
+  });
+}
 
 /* ---------- Ebenen-Schalter ---------- */
 function chip(id, label, col, on) { return `<label class="chip"><input type="checkbox" data-l="${id}" ${on ? 'checked' : ''}>${col ? `<i style="background:${col}"></i>` : ''}${esc(label)}</label>`; }
@@ -1531,7 +1653,7 @@ function restoreFields(o) {
   for (const id of ['f_typ', 'f_zust', 'f_stat', 'f_pst']) if (o[id]) for (const i of $(id).querySelectorAll('input')) i.checked = o[id].includes(i.value);
 }
 function saveHot() {
-  const st = { v: 3, ls: S.ls, reg: S.reg, view: S.view, cmp: S.cmp, f: fieldVals(), L, sel: S.sel, box: S.box, circle: S.circle, poly: S.poly };
+  const st = { v: 3, ls: S.ls, reg: S.reg, view: S.view, cmp: S.cmp, f: fieldVals(), L, sel: S.sel, box: S.box, circle: S.circle, poly: S.poly, anf: S.anf };
   try { localStorage.setItem('immoatlas.ui.v3', JSON.stringify({ reg: S.reg, L, cmp: S.cmp, W: S.W, heat: S.heat, heatAdj: S.heatAdj, ls: S.ls })); } catch (e) { }
   S.hotState = st;
 }
@@ -1540,8 +1662,10 @@ function saveHot() {
 function bind() {
   document.addEventListener('click', e => {
     if (e.target.closest('a[target=_blank]')) return; // Quellenlinks öffnen nur die Quelle
-    const t = e.target.closest('[data-ges],[data-done],[data-bau],[data-infra],[data-lst],[data-prj],[data-cmp],[data-uncmp],[data-zoom],[data-clr]');
+    const t = e.target.closest('[data-ges],[data-done],[data-bau],[data-infra],[data-lst],[data-prj],[data-cmp],[data-uncmp],[data-zoom],[data-clr],[data-anf],[data-ltab]');
     if (!t) return;
+    if (t.dataset.anf) return openAnf(t.dataset.anf);
+    if (t.dataset.ltab) { Object.assign(S.ls, { tab: t.dataset.ltab, sort: '', dir: 1, n: 50 }); location.hash = 'liste'; return; }
     const R = S.R[S.reg];
     if (t.dataset.cmp) { const id = t.dataset.cmp; if (S.cmp.includes(id)) { location.hash = 'vergleich'; return; } { if (S.cmp.length >= 4) S.cmp.shift(); S.cmp.push(id); } t.textContent = 'Im Vergleich ✓'; $('cmpn').textContent = S.cmp.length; saveHot(); return; }
     if (t.dataset.uncmp) { S.cmp = S.cmp.filter(i => i !== t.dataset.uncmp); renderComp(); saveHot(); return; }
@@ -1585,7 +1709,7 @@ function bind() {
     if (b.id === 'pickx') { S.pick = null; applyFilters(); return; }
     const k = b.dataset.lb; L[k] = !L[k]; const c = document.querySelector(`[data-l=${k}]`); if (c) c.checked = L[k]; applyLayerVis(); saveHot();
   });
-  bindList();
+  bindList(); bindAnf();
   $('b_side').onclick = () => $('side').classList.toggle('open');
   addEventListener('keydown', e => { if (e.key === 'Escape') { if (S.mode) setMode(null); else closePanel(); $('qres').style.display = 'none'; } });
   addEventListener('hashchange', route);
@@ -1642,6 +1766,7 @@ async function start(hot) {
     await switchRegion(S.reg);
     if (hot) { S.box = hot.box || null; S.circle = hot.circle || null; S.poly = hot.poly || null; drawGeo(); applyFilters(); }
     route();
+    if (hot?.anf) openAnf(hot.anf.id, hot.anf);
   } catch (e) {
     console.error(e);
     prog('Daten konnten nicht geladen werden', String(e.message || e));

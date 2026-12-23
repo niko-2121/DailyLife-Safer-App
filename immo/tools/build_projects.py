@@ -74,6 +74,18 @@ for rk, R in meta["regions"].items():
         q["plz"] = (amt["ort"][:4] if amt else geo.get("plz"))
         if amt and "gwr" in geo:
             q["reg"] = {"egid": amt["egid"], "w": amt["w"], "n": amt["n"], **({"j": amt["j"]} if "j" in amt else {"s": amt["s"]})}
+        # Kaufpreis je m² aus den einzelnen Wohnungen (Angebotspreise)
+        W = q.get("whg") or []
+        pr, qm = [w["p"] for w in W if w.get("p")], sorted(w["p"] / w["m"] for w in W if w.get("p") and w.get("m"))
+        if pr:
+            alle = pr + [q[k] for k in ("preisVon", "preisBis") if q.get(k)]
+            q["preisVon"], q["preisBis"] = min(alle), max(alle)
+            if q["preisBis"] == q["preisVon"]:
+                del q["preisBis"]
+        if qm:
+            q["ppmVon"], q["ppmBis"] = round(qm[0]), round(qm[-1])
+            h = len(qm) // 2
+            q["ppmMed"] = round(qm[h] if len(qm) % 2 else (qm[h - 1] + qm[h]) / 2)
         projects.append(q)
 
 json.dump(projects, open(f"{DST}/projects.json", "w"), ensure_ascii=False, indent=1)

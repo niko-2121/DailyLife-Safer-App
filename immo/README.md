@@ -10,7 +10,7 @@ Alle Daten sind echt. Erfundene Beispieldaten gibt es seit dem 23.12.2026 nicht 
 | Phase | Inhalt | Stand |
 |---|---|---|
 | 1 Karte | Strassen mit Namen, Gebäude (2D/3D), Gewässer, Grünflächen, Bahn/Tram, Gemeinde- und Kreisgrenzen, ÖV, Einkauf, Schulen, Kitas, Gastro, Freizeit, Gesundheit; Adresssuche | fertig (Overture/OSM) |
-| 2 Immobilien | Bauvorhaben aus dem GWR (projektiert, bewilligt, im Bau), fertige Mehrfamilienhäuser seit 2020 (GWR, ab 3 Wohnungen), 692 Baugesuche für Mehrfamilienhäuser aus dem Amtsblatt (nur Kanton Zürich, seit 2024), 86 recherchierte Neubauprojekte mit Quellen (49 mit dem GWR abgeglichen), 5 Infrastrukturprojekte, Parzellen und Bauzonen (Kanton Zürich) | amtlich bzw. recherchiert |
+| 2 Immobilien | Bauvorhaben aus dem GWR (projektiert, bewilligt, im Bau), fertige Mehrfamilienhäuser seit 2020 (GWR, ab 3 Wohnungen), 692 Baugesuche für Mehrfamilienhäuser aus dem Amtsblatt (nur Kanton Zürich, seit 2024), 90 recherchierte Neubauprojekte mit Quellen (53 mit dem GWR abgeglichen), davon 24 mit Kaufpreisen (85 einzelne Wohnungen, 73 mit Preis und Fläche), 5 Infrastrukturprojekte, Parzellen und Bauzonen (Kanton Zürich) | amtlich bzw. recherchiert |
 | 3 Filter & Daten | Ort, PLZ, Kreis, Kartenausschnitt, Bereich, Radius, Erreichbarkeit, Objektfilter, Markt, Projektstatus; CSV/JSON-Import mit Geocoding, Dubletten- und Ausreisser-Erkennung | fertig im Browser |
 | 3b Tabelle | Neubau (auch fertige Bauten), Bahn und Strasse, eigene Inserate nach Import, mit eigenen Filtern, Sortierung, Quellenlink je Zeile und „Treffer auf der Karte“ | fertig |
 | 4 Standort | Mikrolage-Punkte (Distanzen, Gehzeiten, Lärmindikator); Makro je Gemeinde | Mikro fertig, Makro mit Bevölkerung 2015–2025 (BFS); Einkommen, Beschäftigung, Leerstand fehlen |
@@ -68,3 +68,9 @@ Pipeline laufen lassen. Die App liest Regionen aus `meta.json`.
 - Frontend: diese App als Basis, später React/Next.js
 - Weitere Quellen: BFS STATENT, Leerwohnungszählung, DiDok-Haltestellen, Lärmkataster,
   Baugesuche mit Bauherrschaft (Amtsblatt), Handänderungen weiterer Orte
+
+## Kaufpreise und Anfragen
+- Felder je Projekt in `tools/projects_src.json`: `whg` (z Zimmer, m Fläche, p Kaufpreis, typ, lage, mk Merkmale, st Stand, u Quelle), `zi` und `m2` (Spanne im Projekt), `baurecht`, `kontakt` (wer, mail, web, note). `build_projects.py` rechnet daraus Preisspanne, `ppmVon`, `ppmMed` und `ppmBis`.
+- Alle Preise sind Angebotspreise aus der Websuche vom 23.12.2026, keine bezahlten Preise. Widersprüchliche Angaben sind weggelassen oder im Hinweis genannt. Projekte im Baurecht zählen in den Balken nicht mit.
+- „Anfrage stellen“ (`openAnf`, `anfText`): Auswahl der Wohnungen, Fragen und Text. Die Seite sendet nichts selbst, sie öffnet das Mailprogramm (`mailto:`), der Text lässt sich auch kopieren. Gespeichert wird nur im Browser (`immoatlas.anfrage.v1`: Name, Telefon, eigene Adressen, Datum).
+- Nur öffentlich belegte Firmenadressen hinterlegen, keine Adressen einzelner Personen.

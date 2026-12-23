@@ -243,8 +243,10 @@
   "region": "zh",
   "name": "Morning (Wollishofen)",
   "geo": {
-   "street": "Albisstrasse",
-   "plz": "8038"
+   "street": "Speerstrasse",
+   "plz": "8038",
+   "nr": "50",
+   "gwr": "Speerstrasse 50"
   },
   "bauherr": null,
   "architekt": null,
@@ -254,16 +256,31 @@
   "status": "verkauf",
   "jahr": null,
   "fertig": "offen",
-  "hinweis": "Adresse nicht gefunden, der Punkt steht nur ungefähr im Quartier. Nur eine Quelle.",
+  "hinweis": "Speerstrasse 50. Die Quellen widersprechen sich: Die Vermarktung nennt Preise ab 1,08 Mio., ein Portal 1,27 bis 2,75 Mio. Grössen laut huusli.ch.",
   "quellen": [
    {
     "t": "novanest.ch, Neubauprojekte Zürich",
     "u": "https://novanest.ch/de/projets-neufs/canton/zurich/zurich"
+   },
+   {
+    "t": "Himmelrich Partner",
+    "u": "https://himmelrichpartner.ch/immobilien/1817950de-morning-ein-guter-tag-beginnt-zu-hause/"
    }
   ],
-  "unsicher": true,
-  "preisVon": 1270000,
-  "preisBis": 2750000
+  "preisVon": 1080000,
+  "preisBis": 2750000,
+  "zi": [
+   1.5,
+   4.5
+  ],
+  "m2": [
+   51,
+   158
+  ],
+  "kontakt": {
+   "wer": "Himmelrich Partner AG",
+   "web": "https://www.morning-wollishofen.ch/"
+  }
  },
  {
   "id": "lu-industrie",
@@ -397,8 +414,40 @@
    {
     "t": "intellimmo.ch, Vista Ebikon",
     "u": "https://www.intellimmo.ch/immobilien/1788762de-vista-ebikon-neubau-eigentumswohnungen-an-attraktiver-lage/"
+   },
+   {
+    "t": "neubauprojekte.ch",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/luzern/ebikon/vista-ebikon-neubau-eigentumswohnung-an-attraktiver-lage/"
    }
-  ]
+  ],
+  "whg": [
+   {
+    "z": 4.5,
+    "m": 125,
+    "p": 1490000,
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/luzern/ebikon/vista-ebikon-neubau-eigentumswohnung-an-attraktiver-lage/"
+   },
+   {
+    "z": 5.5,
+    "m": 143,
+    "u": "https://www.intellimmo.ch/immobilien/1788762de-vista-ebikon-neubau-eigentumswohnungen-an-attraktiver-lage/"
+   }
+  ],
+  "zi": [
+   4.5,
+   5.5
+  ],
+  "m2": [
+   123,
+   148
+  ],
+  "preisVon": 1490000,
+  "preisBis": 1890000,
+  "kontakt": {
+   "wer": "Intellimmo GmbH",
+   "mail": "info@intellimmo.ch",
+   "web": "https://www.intellimmo.ch/immobilien/1788762de-vista-ebikon-neubau-eigentumswohnungen-an-attraktiver-lage/"
+  }
  },
  {
   "id": "lu-gruenmatt",
@@ -986,7 +1035,16 @@
     "t": "Markstein, Ankündigung",
     "u": "https://markstein.ch/immobilien/a0e0900000dysnrea5de-projektankuendigung"
    }
-  ]
+  ],
+  "zi": [
+   2.5,
+   5.5
+  ],
+  "kontakt": {
+   "wer": "Markstein AG, Zürich",
+   "mail": "zuerich@markstein.ch",
+   "web": "https://www.hurdaecker.ch/"
+  }
  },
  {
   "id": "zh-eich",
@@ -1006,7 +1064,7 @@
   "status": "verkauf",
   "jahr": null,
   "fertig": "nach Vereinbarung, Bau läuft",
-  "hinweis": "Dazu 4 Ateliers. Beispiele aus Inseraten: 3½ Zimmer, 91 m² für 2,07 Mio.; 94 m² für 2,145 Mio.",
+  "hinweis": "34 Wohnungen und 4 Ateliers in der Binz. Eine Quelle nennt noch 20 freie Wohnungen.",
   "quellen": [
    {
     "t": "novanest",
@@ -1015,12 +1073,113 @@
    {
     "t": "Homegate, Inserat",
     "u": "https://www.homegate.ch/kaufen/4003462947"
+   },
+   {
+    "t": "Ginesta",
+    "u": "https://www.ginesta.ch/de/immobilien/neubauprojekt-eichstrasse-zuerich-kompakt-und-stilvoll-wohnen-40787"
    }
   ],
   "preisVon": 1230000,
   "preisBis": 3950000,
-  "ppmVon": 22747,
-  "ppmBis": 22819
+  "whg": [
+   {
+    "z": 1.5,
+    "m": 60.6,
+    "p": 1230000,
+    "typ": "Atelier",
+    "mk": "auf zwei Ebenen, Haus 7",
+    "u": "https://www.ginesta.ch/immobilien/urbanes-wohnen-mit-atelier-charakter-auf-zwei-ebenen-40739/"
+   },
+   {
+    "z": 2.5,
+    "m": 50,
+    "p": 1160000,
+    "typ": "Etage",
+    "u": "https://www.ginesta.ch/de/immobilien/neubauprojekt-eichstrasse-zuerich-kompakt-und-stilvoll-wohnen-40787"
+   },
+   {
+    "z": 2.5,
+    "m": 79,
+    "p": 1725000,
+    "typ": "Etage",
+    "mk": "Haus 7",
+    "u": "https://www.ginesta.ch/de/immobilien/neubauprojekt-eichstrasse-zuerich-kompakt-und-stilvoll-wohnen-40787"
+   },
+   {
+    "z": 3.5,
+    "m": 94.1,
+    "p": 2145000,
+    "typ": "Etage",
+    "mk": "Haus 5",
+    "u": "https://www.ginesta.ch/de/immobilien/neubauprojekt-eichstrasse-zuerich-kompakt-und-stilvoll-wohnen-40787"
+   },
+   {
+    "z": 6.5,
+    "m": 151.2,
+    "p": 3810000,
+    "typ": "Attika oder Dach",
+    "mk": "mehrere Ebenen, Dachterrasse, Haus 7",
+    "u": "https://www.ginesta.ch/de/immobilien/neubauprojekt-eichstrasse-zuerich-wohnen-mit-atemberaubendem-ausblick-40791"
+   },
+   {
+    "z": 1.5,
+    "m": 59,
+    "p": 1210000,
+    "typ": "Atelier",
+    "mk": "Haus 7",
+    "u": "https://www.homegate.ch/buy/apartment/zip-8045/matching-list"
+   },
+   {
+    "z": 3.5,
+    "m": 91,
+    "p": 2070000,
+    "typ": "Etage",
+    "mk": "Haus 5",
+    "u": "https://www.homegate.ch/buy/apartment/zip-8045/matching-list"
+   },
+   {
+    "z": 3.5,
+    "m": 110,
+    "p": 2135000,
+    "typ": "Garten",
+    "mk": "Haus 7",
+    "u": "https://www.homegate.ch/buy/apartment/zip-8045/matching-list"
+   },
+   {
+    "z": 3.5,
+    "m": 97,
+    "p": 2455000,
+    "typ": "Maisonette",
+    "lage": "Dachgeschoss",
+    "mk": "Terrasse, Haus 5",
+    "u": "https://www.homegate.ch/buy/apartment/zip-8045/matching-list"
+   },
+   {
+    "z": 4.5,
+    "m": 114,
+    "p": 2560000,
+    "typ": "Etage",
+    "mk": "Haus 7",
+    "u": "https://www.homegate.ch/buy/apartment/zip-8045/matching-list"
+   },
+   {
+    "z": 4.5,
+    "m": 115,
+    "p": 2575000,
+    "typ": "Etage",
+    "mk": "Haus 7",
+    "u": "https://www.homegate.ch/buy/apartment/zip-8045/matching-list"
+   }
+  ],
+  "zi": [
+   1.5,
+   6.5
+  ],
+  "kontakt": {
+   "wer": "Ginesta Immobilien AG, Verkauf",
+   "mail": "verkauf@ginesta.ch",
+   "web": "https://www.eichstrasse-zuerich.ch/"
+  }
  },
  {
   "id": "zh-neutor",
@@ -1050,7 +1209,14 @@
     "u": "https://www.neubauprojekte.ch/listing/kaufen-mieten/zuerich/zuerich/ankuendigung-neubauprojekt-in-zuerich-oerlikon/"
    }
   ],
-  "unsicher": true
+  "unsicher": true,
+  "zi": [
+   1.5,
+   5.5
+  ],
+  "kontakt": {
+   "web": "https://www.neutor.ch/"
+  }
  },
  {
   "id": "zh-stampf11",
@@ -1076,7 +1242,45 @@
     "t": "Moccetti Nufer",
     "u": "https://moccetti-nufer.ch/neubau-mfh-stampfenbrunnenstrasse-11-in-8048-zuerich/"
    }
-  ]
+  ],
+  "whg": [
+   {
+    "z": 3.5,
+    "m": 89,
+    "p": 1690000,
+    "typ": "Garten",
+    "lage": "EG",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/zuerich/zuerich/urbanes-wohnen-mit-stil-neubaugartenwohnung-an-bester-lage/"
+   },
+   {
+    "z": 3.5,
+    "m": 88,
+    "p": 2090000,
+    "typ": "Attika oder Dach",
+    "lage": "4. OG",
+    "mk": "Dachterrasse",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/zuerich/zuerich/ueber-den-daechern-der-stadt-stilvolle-topfloor-wohnung-mit-outdoor-lounge-1/"
+   },
+   {
+    "z": 4.5,
+    "m": 105,
+    "p": 1840000,
+    "u": "https://www.homegate.ch/buy/apartment/zone-zurich-kreis-9/matching-list"
+   },
+   {
+    "z": 4.5,
+    "m": 119,
+    "p": 2530000,
+    "typ": "Maisonette",
+    "u": "https://www.homegate.ch/buy/apartment/zone-zurich-kreis-9/matching-list"
+   }
+  ],
+  "kontakt": {
+   "wer": "Moccetti Nufer & Partner AG, Architekturbüro",
+   "mail": "info@moccetti-nufer.ch",
+   "web": "https://moccetti-nufer.ch/neubau-mfh-stampfenbrunnenstrasse-11-in-8048-zuerich/",
+   "note": "Eine eigene Verkaufsstelle habe ich nicht gefunden."
+  }
  },
  {
   "id": "zh-olea",
@@ -1093,17 +1297,78 @@
   "zusaetzlich": null,
   "art": "Eigentum",
   "status": "verkauf",
-  "jahr": 2027,
-  "fertig": "2027",
-  "hinweis": "Mehrfamilienhaus mit 7 Eigentumswohnungen.",
+  "jahr": 2028,
+  "fertig": "ab Frühling 2028",
+  "hinweis": "7 Eigentumswohnungen. Übersicht und Einzelseiten des Anbieters nennen teils einen anderen Verkaufsstand.",
   "quellen": [
    {
     "t": "erstbezug.ch",
     "u": "https://www.erstbezug.ch/immobilie/haus/kaufen/zuerich/neubau-ersatzneubau-mehrfamilienhaus-317/"
+   },
+   {
+    "t": "Moser Anlageimmobilien",
+    "u": "https://moser-immo.com/kaufen/neubauprojekt-olea"
    }
   ],
   "preisVon": 1050000,
-  "preisBis": 3110000
+  "preisBis": 3110000,
+  "whg": [
+   {
+    "z": 2,
+    "m": 52.4,
+    "p": 1050000,
+    "typ": "Etage",
+    "lage": "1. OG",
+    "mk": "Wohnung W1.2",
+    "st": "verkauft",
+    "u": "https://moser-immo.com/en/kaufen/2-zimmer-wohnung-nr.-w1.2"
+   },
+   {
+    "z": 4,
+    "m": 102.2,
+    "p": 1940000,
+    "typ": "Maisonette",
+    "lage": "2. OG",
+    "mk": "Wohnung W2.2",
+    "st": "frei",
+    "u": "https://moser-immo.com/kaufen/4-zimmer-wohnung-nr.-w2.2"
+   },
+   {
+    "z": 4.5,
+    "m": 109.1,
+    "p": 2050000,
+    "mk": "Wohnung W1.1",
+    "u": "https://www.homegate.ch/buy/4003420629"
+   },
+   {
+    "z": 4.5,
+    "p": 2090000,
+    "mk": "Wohnung W2.1",
+    "st": "reserviert",
+    "u": "https://moser-immo.com/en/kaufen/4.5-zimmer-wohnung-nr.-w2.1"
+   },
+   {
+    "z": 5.5,
+    "p": 3050000,
+    "typ": "Garten",
+    "lage": "EG",
+    "mk": "Wohnung W0.1",
+    "st": "verkauft",
+    "u": "https://moser-immo.com/en/kaufen/5.5-zimmer-gartenwohnung-nr.-w0.1"
+   }
+  ],
+  "zi": [
+   2,
+   5.5
+  ],
+  "m2": [
+   52.4,
+   151.6
+  ],
+  "kontakt": {
+   "wer": "Moser Anlageimmobilien AG",
+   "web": "https://moser-immo.com/kontakt"
+  }
  },
  {
   "id": "zh-oetlis22",
@@ -1128,8 +1393,64 @@
    {
     "t": "neubauprojekte.ch",
     "u": "https://www.neubauprojekte.ch/listing/kaufen/zuerich/zuerich/mehrfamilienhaus-mit-7-wohneinheiten-6/"
+   },
+   {
+    "t": "Projektseite",
+    "u": "https://www.oetlisberg22.ch/"
    }
-  ]
+  ],
+  "whg": [
+   {
+    "z": 2.5,
+    "m": 72,
+    "p": 1480000,
+    "st": "reserviert",
+    "u": "https://www.homegate.ch/buy/real-estate/district-witikon/matching-list"
+   },
+   {
+    "z": 2.5,
+    "m": 72,
+    "p": 1490000,
+    "u": "https://www.homegate.ch/buy/real-estate/district-witikon/matching-list"
+   },
+   {
+    "z": 3.5,
+    "m": 92,
+    "p": 1990000,
+    "typ": "Maisonette",
+    "lage": "2. OG und Dach",
+    "mk": "Wohnung 202",
+    "st": "reserviert",
+    "u": "https://www.homegate.ch/kaufen/4002615523"
+   },
+   {
+    "z": 4.5,
+    "m": 119,
+    "p": 2480000,
+    "typ": "Etage",
+    "lage": "2. OG",
+    "mk": "Südbalkon 10 m²",
+    "st": "reserviert",
+    "u": "https://www.immoscout24.ch/kaufen/4002615568"
+   },
+   {
+    "z": 4.5,
+    "m": 127,
+    "p": 3170000,
+    "typ": "Attika oder Dach",
+    "mk": "Dachterrasse 34 m², Wohnung 301",
+    "u": "https://www.homegate.ch/kaufen/4003470739"
+   }
+  ],
+  "zi": [
+   2.5,
+   4.5
+  ],
+  "kontakt": {
+   "wer": "LM ImmoInvest GmbH",
+   "mail": "info@lm-immoinvest.ch",
+   "web": "https://www.oetlisberg22.ch/"
+  }
  },
  {
   "id": "zh-the275",
@@ -1154,8 +1475,44 @@
    {
     "t": "neubauprojekte.ch",
     "u": "https://www.neubauprojekte.ch/listing/kaufen/zuerich/zuerich/ersatzneubau-mehrfamilienhaus-279/"
+   },
+   {
+    "t": "Projektseite",
+    "u": "https://twosevenfive.ch/"
    }
-  ]
+  ],
+  "whg": [
+   {
+    "z": 3.5,
+    "m": 101,
+    "u": "https://www.homegate.ch/buy/apartment/district-affoltern/matching-list"
+   },
+   {
+    "z": 4.5,
+    "m": 92,
+    "u": "https://www.homegate.ch/buy/apartment/district-affoltern/matching-list"
+   },
+   {
+    "z": 5.5,
+    "m": 136,
+    "typ": "Etage",
+    "lage": "3. OG",
+    "u": "https://www.homegate.ch/buy/apartment/district-affoltern/matching-list"
+   }
+  ],
+  "zi": [
+   1.5,
+   5.5
+  ],
+  "m2": [
+   33.5,
+   137
+  ],
+  "kontakt": {
+   "wer": "Walde Immobilien AG, Neubau",
+   "mail": "neubau@walde.ch",
+   "web": "https://twosevenfive.ch/"
+  }
  },
  {
   "id": "zh-serenity",
@@ -1167,7 +1524,7 @@
    "nr": "50",
    "gwr": "Carl-Spitteler-Strasse 50"
   },
-  "bauherr": null,
+  "bauherr": "Horizon Project AG",
   "architekt": null,
   "wohnungen": 11,
   "zusaetzlich": null,
@@ -1175,13 +1532,61 @@
   "status": "verkauf",
   "jahr": null,
   "fertig": "Baustart Mai 2027",
-  "hinweis": "Neubau in Witikon.",
+  "hinweis": "Neubau in Witikon. Andere Portale nennen 2 bis 5 m² kleinere Flächen für dieselben Wohnungen, der Quadratmeterpreis läge dann etwas höher.",
   "quellen": [
    {
     "t": "novanest, Zürich",
     "u": "https://novanest.ch/de/projets-neufs/canton/zurich/zurich"
    }
-  ]
+  ],
+  "whg": [
+   {
+    "z": 2.5,
+    "m": 54,
+    "p": 1350000,
+    "typ": "Etage",
+    "u": "https://www.homegate.ch/buy/4003612423"
+   },
+   {
+    "z": 3.5,
+    "m": 86,
+    "p": 2150000,
+    "typ": "Garten",
+    "u": "https://www.homegate.ch/kaufen/4003609169"
+   },
+   {
+    "z": 4.5,
+    "m": 105,
+    "p": 2300000,
+    "typ": "Etage",
+    "lage": "2. OG",
+    "mk": "Balkon",
+    "u": "https://www.homegate.ch/kaufen/4003609208"
+   },
+   {
+    "z": 3.5,
+    "m": 82,
+    "p": 1875000,
+    "typ": "Etage",
+    "u": "https://www.erstbezug.ch/suchen/?alternate=true&cities=Z%C3%BCrich&exclusive=false&ignoreToplisting=false&mainCategory=apartment_and_house&numberOfRoomsFrom=0&numberOfRoomsTo=10&offerType=sale&orderBy=created&order=desc&page=1&priceFrom=0&priceTo=25000000&radius=5&surfaceLivingFrom=0&surfaceLivingTo=300&type=all"
+   },
+   {
+    "z": 3.5,
+    "m": 80,
+    "p": 2275000,
+    "typ": "Attika oder Dach",
+    "u": "https://www.erstbezug.ch/suchen/?alternate=true&cities=Z%C3%BCrich&exclusive=false&ignoreToplisting=false&mainCategory=apartment_and_house&numberOfRoomsFrom=0&numberOfRoomsTo=10&offerType=sale&orderBy=created&order=desc&page=1&priceFrom=0&priceTo=25000000&radius=5&surfaceLivingFrom=0&surfaceLivingTo=300&type=all"
+   }
+  ],
+  "zi": [
+   2.5,
+   4.5
+  ],
+  "kontakt": {
+   "wer": "Horizon Project AG, Zug",
+   "web": "https://www.homegate.ch/buy/4003612423",
+   "note": "Das Inserat hat ein Kontaktformular."
+  }
  },
  {
   "id": "zh-furttal79",
@@ -1199,15 +1604,43 @@
   "zusaetzlich": null,
   "art": "Eigentum",
   "status": "verkauf",
-  "jahr": null,
-  "fertig": "offen",
+  "jahr": 2027,
+  "fertig": "Oktober 2027 laut Inserat",
   "hinweis": "10 Wohnungen im Stockwerkeigentum.",
   "quellen": [
    {
     "t": "novanest",
     "u": "https://novanest.ch/de/projets-neufs/projets/73766f9a-ad58-4656-8770-afb547ca95cb"
+   },
+   {
+    "t": "erstbezug.ch",
+    "u": "https://www.erstbezug.ch/immobilie/wohnung/kaufen/zuerich/neubau-furttalpark-79-ihr-neues-zuhause-in-zuerich-affoltern/"
    }
-  ]
+  ],
+  "whg": [
+   {
+    "z": 4.5,
+    "m": 121,
+    "p": 1950000,
+    "lage": "3. OG",
+    "mk": "Beispielwohnung aus dem Inserat",
+    "u": "https://www.erstbezug.ch/immobilie/wohnung/kaufen/zuerich/neubau-furttalpark-79-ihr-neues-zuhause-in-zuerich-affoltern/"
+   }
+  ],
+  "zi": [
+   3.5,
+   6.5
+  ],
+  "m2": [
+   84,
+   148
+  ],
+  "preisVon": 1450000,
+  "preisBis": 2350000,
+  "kontakt": {
+   "wer": "Patamnak Immobilien AG",
+   "web": "https://www.erstbezug.ch/immobilie/wohnung/kaufen/zuerich/neubau-furttalpark-79-ihr-neues-zuhause-in-zuerich-affoltern/"
+  }
  },
  {
   "id": "zh-seidel73",
@@ -1218,21 +1651,72 @@
    "plz": "8048",
    "nr": "73"
   },
-  "bauherr": null,
+  "bauherr": "Baum Entwicklung AG",
   "architekt": null,
   "wohnungen": 15,
   "zusaetzlich": null,
   "art": "Eigentum",
   "status": "verkauf",
-  "jahr": null,
-  "fertig": "offen",
+  "jahr": 2027,
+  "fertig": "Winter 2027",
   "hinweis": "15 Eigentumswohnungen.",
   "quellen": [
    {
     "t": "novanest",
     "u": "https://novanest.ch/de/projets-neufs/projets/198963a2-85e0-42c1-8e42-a48720c5a5a6"
+   },
+   {
+    "t": "Projektseite",
+    "u": "https://seidelhof73.ch/"
    }
-  ]
+  ],
+  "whg": [
+   {
+    "z": 1.5,
+    "m": 47,
+    "p": 980000,
+    "typ": "Etage",
+    "lage": "4. OG",
+    "mk": "Loggia",
+    "u": "https://www.immoscout24.ch/buy/4002961850"
+   },
+   {
+    "z": 2.5,
+    "m": 70,
+    "p": 1380000,
+    "typ": "Etage",
+    "mk": "Loggia",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/zuerich/zuerich/neubau-2-5-zimmer-wohnung-mit-loggia-in-zuerich-altstetten-1/"
+   },
+   {
+    "z": 3.5,
+    "m": 89,
+    "p": 1790000,
+    "typ": "Etage",
+    "mk": "Loggia",
+    "u": "https://www.homegate.ch/kaufen/4002961853"
+   },
+   {
+    "z": 3.5,
+    "p": 2350000,
+    "typ": "Attika oder Dach",
+    "mk": "Balkon",
+    "u": "https://www.homegate.ch/buy/4002961844"
+   }
+  ],
+  "zi": [
+   1.5,
+   3.5
+  ],
+  "m2": [
+   45,
+   107.5
+  ],
+  "kontakt": {
+   "wer": "Verkauf Seidelhof73",
+   "mail": "verkauf@seidelhof73.ch",
+   "web": "https://seidelhof73.ch/"
+  }
  },
  {
   "id": "zh-buchmatt",
@@ -1248,17 +1732,38 @@
   "architekt": null,
   "wohnungen": 18,
   "zusaetzlich": null,
-  "art": "Eigentum",
+  "art": "9 Eigentum, 9 Miete",
   "status": "verkauf",
-  "jahr": null,
-  "fertig": "offen",
-  "hinweis": "Buchmattweg 2 und 4.",
+  "jahr": 2028,
+  "fertig": "Herbst 2028",
+  "hinweis": "Eigentum im Haus Buchmattweg 4, Miete im Haus Nummer 2.",
   "quellen": [
    {
     "t": "novanest, Kanton Zürich",
     "u": "https://novanest.ch/de/projets-neufs/canton/zurich?retire=1"
    }
-  ]
+  ],
+  "whg": [
+   {
+    "z": 3.5,
+    "m": 77.5,
+    "p": 1990000,
+    "u": "https://www.erstbezug.ch/immobilie/wohnung/kaufen/zuerich/neubau-w"
+   },
+   {
+    "z": 4.5,
+    "m": 111,
+    "p": 2430000,
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/zuerich/zuerich/hochwertige-4-5-zimmer-wohnung-in-zuerich-3"
+   }
+  ],
+  "zi": [
+   3.5,
+   4.5
+  ],
+  "kontakt": {
+   "web": "https://www.neubauprojekte.ch/listing/kaufen/zuerich/zuerich/hochwertige-4-5-zimmer-wohnung-in-zuerich-3"
+  }
  },
  {
   "id": "zh-aurora",
@@ -1270,7 +1775,7 @@
    "nr": "8",
    "gwr": "Richard-Kissling-Weg 8"
   },
-  "bauherr": null,
+  "bauherr": "Sapphire Development AG",
   "architekt": null,
   "wohnungen": 4,
   "zusaetzlich": null,
@@ -1278,13 +1783,43 @@
   "status": "verkauf",
   "jahr": null,
   "fertig": "offen",
-  "hinweis": "4 Eigentumswohnungen am Zürichberg.",
+  "hinweis": "4 Eigentumswohnungen am Zürichberg. Laut novanest ist noch eine frei, der Preis wurde am 23. Oktober 2026 gesenkt.",
   "quellen": [
    {
     "t": "novanest",
     "u": "https://novanest.ch/de/projets-neufs/projets/fd144fce-54cd-42ac-beb6-d73585e40db5"
    }
-  ]
+  ],
+  "whg": [
+   {
+    "z": 4.5,
+    "m": 131,
+    "p": 3990000,
+    "typ": "Maisonette",
+    "lage": "zwei Obergeschosse",
+    "mk": "vorher 4,25 Mio.",
+    "st": "frei",
+    "u": "https://novanest.ch/de/projets-neufs/projets/fd144fce-54cd-42ac-beb6-d73585e40db5"
+   },
+   {
+    "z": 5.5,
+    "m": 142.9,
+    "p": 3800000,
+    "u": "https://realadvisor.ch/en/buy/8044-zurich?redirect=true"
+   }
+  ],
+  "zi": [
+   4.5,
+   5.5
+  ],
+  "m2": [
+   131,
+   151
+  ],
+  "kontakt": {
+   "wer": "Julius Bär Real Estate AG, Verkauf",
+   "web": "https://www.erstbezug.ch/immobilie/haus/kaufen/zuerich/neubau-mehrfamilienhaus-mit-4-wohneinheiten-10/"
+  }
  },
  {
   "id": "zh-rad",
@@ -1314,7 +1849,12 @@
     "t": "Immobilien Business",
     "u": "https://www.immobilienbusiness.ch/en/regionen/2025-05-22/zuerich-siegerprojekt-fuer-wohnbauten-auf-rad-areal-gekuert/"
    }
-  ]
+  ],
+  "kontakt": {
+   "wer": "Mobimo Management AG",
+   "mail": "info@mobimo.ch",
+   "web": "https://www.mobimo.ch/de/immobilien/verkauf/kontakt"
+  }
  },
  {
   "id": "zh-leimbacherhof",
@@ -1328,19 +1868,50 @@
   },
   "bauherr": null,
   "architekt": null,
-  "wohnungen": null,
+  "wohnungen": 14,
   "zusaetzlich": null,
   "art": "Eigentum",
   "status": "geplant",
-  "jahr": null,
-  "fertig": "Verkaufsstart Anfang 2027",
+  "jahr": 2028,
+  "fertig": "Sommer 2028, Verkaufsstart Anfang 2027",
   "hinweis": null,
   "quellen": [
    {
     "t": "novanest, Zürich",
     "u": "https://novanest.ch/de/projets-neufs/canton/zurich/zurich"
+   },
+   {
+    "t": "Projektseite",
+    "u": "https://www.leimbacherhof.ch/home"
    }
-  ]
+  ],
+  "whg": [
+   {
+    "z": 3.5,
+    "m": 88,
+    "typ": "Etage",
+    "u": "https://www.leimbacherhof.ch/home"
+   },
+   {
+    "z": 4.5,
+    "m": 127,
+    "typ": "Attika oder Dach",
+    "u": "https://www.leimbacherhof.ch/home"
+   }
+  ],
+  "zi": [
+   2.5,
+   4.5
+  ],
+  "m2": [
+   63,
+   127
+  ],
+  "kontakt": {
+   "wer": "belle immo ag, Dübendorf",
+   "mail": "info@belle-immo.ch",
+   "web": "https://www.leimbacherhof.ch/home"
+  }
  },
  {
   "id": "zh-lymhof",
@@ -1672,7 +2243,16 @@
     "t": "Atlantis AG",
     "u": "https://www.atlantis.ch/projekte/opfikonerstrasse-wallisellen/"
    }
-  ]
+  ],
+  "zi": [
+   2.5,
+   6.5
+  ],
+  "kontakt": {
+   "wer": "Atlantis AG",
+   "mail": "info@atlantis.ch",
+   "web": "https://www.atlantis.ch/projekte/opfikonerstrasse-wallisellen/"
+  }
  },
  {
   "id": "zh-zwhatt-h1",
@@ -1740,7 +2320,7 @@
    "nr": "6",
    "gwr": "Kirchweg 8"
   },
-  "bauherr": null,
+  "bauherr": "Nexus Immobilien AG",
   "architekt": null,
   "wohnungen": 12,
   "zusaetzlich": null,
@@ -1753,10 +2333,46 @@
    {
     "t": "Homegate, Inserat",
     "u": "https://www.homegate.ch/kaufen/4002971717"
+   },
+   {
+    "t": "Nexus Immobilien",
+    "u": "https://nexus.swiss/news/update-verkaufsstart-waesserwiesen-784.html"
    }
   ],
   "preisVon": 980000,
-  "preisBis": 1130000
+  "preisBis": 1130000,
+  "whg": [
+   {
+    "z": 3.5,
+    "m": 93,
+    "p": 1120000,
+    "u": "https://www.homegate.ch/buy/4002721421"
+   },
+   {
+    "z": 2.5,
+    "m": 109,
+    "p": 1130000,
+    "typ": "Attika oder Dach",
+    "u": "https://www.homegate.ch/kaufen/4002971717"
+   },
+   {
+    "z": 3.5,
+    "p": 980000,
+    "u": "https://www.homegate.ch/buy/4002555083"
+   }
+  ],
+  "zi": [
+   2.5,
+   3.5
+  ],
+  "m2": [
+   90,
+   110
+  ],
+  "kontakt": {
+   "wer": "Nexus Immobilien AG",
+   "web": "https://nexus.swiss/news/update-verkaufsstart-waesserwiesen-784.html"
+  }
  },
  {
   "id": "zh-isengrund",
@@ -1812,28 +2428,79 @@
  {
   "id": "zh-schiedhalden32",
   "region": "zh",
-  "name": "Schiedhaldensteig 32",
+  "name": "Clou, Schiedhaldensteig 32",
   "geo": {
    "street": "Schiedhaldensteig",
    "plz": "8700",
    "nr": "32a",
    "gwr": "Schiedhaldensteig 32a"
   },
-  "bauherr": null,
+  "bauherr": "INIZIA",
   "architekt": null,
-  "wohnungen": 4,
+  "wohnungen": 12,
   "zusaetzlich": null,
   "art": "Eigentum",
-  "status": "geplant",
+  "status": "verkauf",
   "jahr": 2027,
-  "fertig": "Sommer oder Herbst 2027",
-  "hinweis": "4 Eigentumswohnungen laut Portal. Das Register meldet 12 Wohnungen in der ganzen Überbauung, noch nicht bewilligt.",
+  "fertig": "Frühling 2027",
+  "hinweis": "12 Eigentumswohnungen in Küsnacht, laut Anbieter noch 3 frei. Das Register führt die Überbauung noch als projektiert.",
   "quellen": [
    {
     "t": "Homegate, Küsnacht",
     "u": "https://www.homegate.ch/buy/real-estate/city-kuesnacht-zh/matching-list?ac=3"
+   },
+   {
+    "t": "INIZIA, Clou",
+    "u": "https://inizia.ch/en/offers/clou"
    }
-  ]
+  ],
+  "whg": [
+   {
+    "z": 3.5,
+    "m": 126,
+    "p": 2990000,
+    "typ": "Etage",
+    "mk": "Wohnung B001",
+    "st": "frei",
+    "u": "https://www.immoscout24.ch/kaufen/4002662129"
+   },
+   {
+    "z": 3.5,
+    "m": 133,
+    "p": 3120000,
+    "lage": "EG",
+    "mk": "Wohnung A002",
+    "st": "frei",
+    "u": "https://www.homegate.ch/buy/4003108735"
+   },
+   {
+    "z": 4.5,
+    "m": 142,
+    "p": 3650000,
+    "typ": "Etage",
+    "lage": "1. OG",
+    "u": "https://en.comparis.ch/immobilien/marktplatz/details/show/35615221"
+   },
+   {
+    "z": 4.5,
+    "m": 133,
+    "p": 3520000,
+    "u": "https://www.home.ch/de/kaufen/in-kuesnacht-zh/eigenschaft-newbuild?sort=da"
+   }
+  ],
+  "zi": [
+   3.5,
+   4.5
+  ],
+  "m2": [
+   126,
+   146
+  ],
+  "kontakt": {
+   "wer": "INIZIA Living AG",
+   "mail": "living@inizia.ch",
+   "web": "https://inizia.ch/en/offers/clou"
+  }
  },
  {
   "id": "zh-velara",
@@ -1989,8 +2656,8 @@
   "art": "100 Eigentum, übrige Miete",
   "status": "in_bau",
   "jahr": 2029,
-  "fertig": "bis Ende 2029, erste Eigentumswohnungen laut Inserat ab Herbst 2027",
-  "hinweis": "Beim Seetalplatz, Spatenstich am 24. September 2026. Inserat: 3½ Zimmer, 94 m² für 705 000 Franken.",
+  "fertig": "Sommer 2029 laut neueren Inseraten, Projektseite nennt ab Sommer 2028",
+  "hinweis": "Beim Seetalplatz, Spatenstich am 24. September 2026. Verkauf im Baurecht: Das Land gehört weiter dem Kanton Luzern, dazu kommt ein jährlicher Baurechtszins von rund 3000 bis 11 200 Franken. Darum sind die Preise mit anderen Projekten nur begrenzt vergleichbar.",
   "quellen": [
    {
     "t": "Gemeinde Emmen",
@@ -1999,11 +2666,76 @@
    {
     "t": "neubauprojekte.ch",
     "u": "https://www.neubauprojekte.ch/listing/kaufen/luzern/emmenbruecke/rueuessegg-fluss-stadt-land/"
+   },
+   {
+    "t": "Projektseite",
+    "u": "https://xn--rss-egg-n2aa.ch/wohnungsangebot/"
    }
   ],
-  "preisVon": 705000,
-  "ppmVon": 7500,
-  "ppmBis": 7500
+  "preisVon": 525000,
+  "whg": [
+   {
+    "z": 2.5,
+    "m": 65,
+    "p": 525000,
+    "typ": "Etage",
+    "lage": "4. OG",
+    "u": "https://homematch.ch/de/kaufen/wohnung/ort-emmenbruecke/H2GcqN83"
+   },
+   {
+    "z": 2.5,
+    "m": 70,
+    "p": 575000,
+    "u": "https://www.homegate.ch/buy/apartment/city-emmenbruecke/matching-list"
+   },
+   {
+    "z": 3.5,
+    "m": 94,
+    "p": 705000,
+    "typ": "Etage",
+    "lage": "3. OG",
+    "u": "https://www.homegate.ch/buy/apartment/city-emmenbruecke/matching-list"
+   },
+   {
+    "z": 5.5,
+    "m": 130.2,
+    "p": 990000,
+    "u": "https://www.homegate.ch/buy/apartment/city-emmenbruecke/matching-list"
+   },
+   {
+    "z": 4.5,
+    "m": 127.5,
+    "p": 970000,
+    "u": "https://www.homegate.ch/kaufen/4003559005"
+   },
+   {
+    "z": 4.5,
+    "m": 125,
+    "p": 975000,
+    "typ": "Etage",
+    "lage": "1. OG",
+    "u": "https://homematch.ch/de/kaufen/wohnung/ort-emmenbruecke/FJG2hOkl"
+   },
+   {
+    "z": 5.5,
+    "m": 123,
+    "p": 835000,
+    "typ": "Etage",
+    "lage": "3. OG",
+    "mk": "älteres Inserat",
+    "u": "https://www.homegate.ch/kaufen/4002625114"
+   }
+  ],
+  "zi": [
+   1.5,
+   5.5
+  ],
+  "baurecht": true,
+  "kontakt": {
+   "wer": "Tend AG, Verkaufsteam Rüüssegg",
+   "mail": "ruess-egg@tend.ch",
+   "web": "https://xn--rss-egg-n2aa.ch/wohnungsangebot/"
+  }
  },
  {
   "id": "lu-pilatustower",
@@ -2023,7 +2755,7 @@
   "status": "fertig",
   "jahr": 2026,
   "fertig": "Bezug ab Herbst 2026",
-  "hinweis": "113 Meter hoch, 36 Etagen. Mieten in Inseraten für 2½ Zimmer rund 2570 bis 2680 Franken im Monat.",
+  "hinweis": "113 Meter hoch, 36 Etagen. Mieten in Inseraten für 2½ Zimmer rund 2570 bis 2680 Franken im Monat. Laut SRF sind 156 der 167 Eigentumswohnungen verkauft. Der Preis hängt stark vom Stockwerk ab.",
   "quellen": [
    {
     "t": "Luzerner Zeitung",
@@ -2032,9 +2764,91 @@
    {
     "t": "Homegate, Inserat",
     "u": "https://www.homegate.ch/mieten/4003466379"
+   },
+   {
+    "t": "SRF",
+    "u": "https://www.srf.ch/news/schweiz/eroeffnung-pilatus-tower-wer-hier-oben-wohnen-will-braucht-sehr-viel-geld"
    }
   ],
-  "preisVon": 2400000
+  "preisVon": 748000,
+  "whg": [
+   {
+    "z": 2.5,
+    "m": 55,
+    "p": 1590000,
+    "typ": "Etage",
+    "lage": "20. OG",
+    "mk": "Seesicht",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/luzern/kriens/2-5-zimmer-wohnung-im-20-stock-des-pilatus-tower-mit-seesicht/"
+   },
+   {
+    "z": 2.5,
+    "m": 68,
+    "p": 1895000,
+    "typ": "Etage",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/luzern/kriens/pilatustower-ueber-den-daechern-von-luzern/"
+   },
+   {
+    "z": 3.5,
+    "m": 121,
+    "p": 2560000,
+    "typ": "Etage",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/luzern/kriens/pilatustower-ueber-den-daechern-von-luzern/"
+   },
+   {
+    "z": 4.5,
+    "m": 163,
+    "p": 4725000,
+    "typ": "Etage",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/luzern/kriens/pilatustower-ueber-den-daechern-von-luzern/"
+   },
+   {
+    "z": 2.5,
+    "m": 68,
+    "p": 2400000,
+    "typ": "Etage",
+    "u": "https://www.erstbezug.ch/immobilie/haus/kaufen/kriens/neubau-pilatustower-ueber-den-daechern-von-luzern/"
+   },
+   {
+    "z": 3.5,
+    "m": 141,
+    "p": 3700000,
+    "typ": "Etage",
+    "u": "https://www.erstbezug.ch/immobilie/haus/kaufen/kriens/neubau-pilatustower-ueber-den-daechern-von-luzern/"
+   },
+   {
+    "z": 3.5,
+    "m": 95,
+    "p": 1750000,
+    "typ": "Etage",
+    "u": "https://www.neubauprojekte.ch/kaufen/?alternate=true&cities=Kriens&exclusive=false&ignoreToplisting=false&mainCategory=apartment_and_house&numberOfRoomsFrom=0&numberOfRoomsTo=10&offerType=sale&orderBy=created&order=desc&page=1&priceFrom=0&priceTo=25000000&radius=5&surfaceLivingFrom=0&surfaceLivingTo=300&type=all"
+   },
+   {
+    "z": 3.5,
+    "m": 106,
+    "p": 2490000,
+    "typ": "Etage",
+    "u": "https://www.neubauprojekte.ch/kaufen/?alternate=true&cities=Kriens&exclusive=false&ignoreToplisting=false&mainCategory=apartment_and_house&numberOfRoomsFrom=0&numberOfRoomsTo=10&offerType=sale&orderBy=created&order=desc&page=1&priceFrom=0&priceTo=25000000&radius=5&surfaceLivingFrom=0&surfaceLivingTo=300&type=all"
+   },
+   {
+    "z": 4.5,
+    "m": 121,
+    "p": 1804000,
+    "typ": "Etage",
+    "lage": "28. OG",
+    "mk": "älteres Inserat",
+    "u": "https://www.immoscout24.ch/kaufen/4000824775"
+   }
+  ],
+  "zi": [
+   2.5,
+   5.5
+  ],
+  "kontakt": {
+   "wer": "Pilatus Arena AG, Verkauf",
+   "mail": "info@pilatustower.ch",
+   "web": "https://pilatustower.ch/wohnungsangebot/"
+  }
  },
  {
   "id": "lu-mattenplatz",
@@ -2053,7 +2867,7 @@
   "status": "kurz_vor",
   "jahr": 2026,
   "fertig": "Ende 2026",
-  "hinweis": "Früheres Heggli-Areal. Alle Eigentumswohnungen sind laut Anbieter verkauft.",
+  "hinweis": "Früheres Heggli-Areal. Alle Eigentumswohnungen sind laut Anbieter verkauft. Die Preise galten für 3½ Zimmer beim Verkauf, Flächen nennt der Bericht nicht.",
   "quellen": [
    {
     "t": "Projektseite",
@@ -2062,8 +2876,24 @@
    {
     "t": "Luzerner Zeitung",
     "u": "https://www.luzernerzeitung.ch/zentralschweiz/luzern/mattenplatz-kriens-neue-ueberbauung-mit-141-wohnungen-ld.1238214"
+   },
+   {
+    "t": "zentralplus, Preise",
+    "u": "https://www.zentralplus.ch/wohnen-bauen/in-rekordzeit-fast-100-wohnungen-in-kriens-verkauft-2700135/"
    }
-  ]
+  ],
+  "preisVon": 560000,
+  "preisBis": 850000,
+  "zi": [
+   3.5,
+   3.5
+  ],
+  "kontakt": {
+   "wer": "Verima, Vermietung",
+   "mail": "info@verima.ch",
+   "web": "https://www.mattenplatz.ch/vorabseite/angebot/miete",
+   "note": "Das Eigentum ist verkauft, die Adresse gehört zur Vermietung."
+  }
  },
  {
   "id": "lu-eichhof",
@@ -2248,7 +3078,21 @@
     "t": "alle-immobilien.ch",
     "u": "https://www.alle-immobilien.ch/en/buy/apartment/at-emmenbruecke"
    }
-  ]
+  ],
+  "whg": [
+   {
+    "z": 4.5,
+    "m": 118,
+    "p": 1050000,
+    "typ": "Maisonette",
+    "lage": "Attika",
+    "mk": "grosse Terrasse",
+    "u": "https://www.immoscout24.ch/en/flat/buy/city-emmenbruecke"
+   }
+  ],
+  "kontakt": {
+   "web": "https://www.immoscout24.ch/en/flat/buy/city-emmenbruecke"
+  }
  },
  {
   "id": "lu-udligenswil5",
@@ -2264,17 +3108,22 @@
   "architekt": null,
   "wohnungen": null,
   "zusaetzlich": null,
-  "art": "Eigentum",
+  "art": "Miete oder Eigentum, Quellen uneinig",
   "status": "fertig",
   "jahr": 2022,
   "fertig": "2022 laut Bundesregister",
-  "hinweis": "2 Mehrfamilienhäuser in Udligenswil. Das Portal führt sie noch als Neubau.",
+  "hinweis": "2 Mehrfamilienhäuser in Udligenswil. Die Projektseite spricht von Mietwohnungen, ein Portal führt sie als Eigentum.",
   "quellen": [
    {
     "t": "novanest",
     "u": "https://novanest.ch/de/projets-neufs/projets/5cbe92b9-17c5-4636-a2ff-745330813c4e"
    }
-  ]
+  ],
+  "kontakt": {
+   "wer": "Wohnen in Udligenswil",
+   "mail": "info@wohnen-in-udligenswil.ch",
+   "web": "https://novanest.ch/de/projets-neufs/projets/5cbe92b9-17c5-4636-a2ff-745330813c4e"
+  }
  },
  {
   "id": "lu-rotsee8",
@@ -2302,7 +3151,37 @@
    }
   ],
   "preisVon": 1750000,
-  "preisBis": 1950000
+  "preisBis": 1950000,
+  "whg": [
+   {
+    "z": 3.5,
+    "m": 107,
+    "p": 1750000,
+    "typ": "Garten",
+    "lage": "EG",
+    "mk": "Garten 75 m²",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/luzern/luzern/5-eigentumswohnungen-in-luzern-nahe-rotsee/"
+   },
+   {
+    "z": 3.5,
+    "m": 83,
+    "p": 1850000,
+    "typ": "Attika oder Dach",
+    "u": "https://homematch.ch/de/kaufen/wohnung/ort-luzern/g55Z1M0w"
+   }
+  ],
+  "zi": [
+   3.5,
+   4.5
+  ],
+  "m2": [
+   83,
+   120
+  ],
+  "kontakt": {
+   "wer": "Marbet Immobilien AG",
+   "web": "https://xn--rotseehhe-67a.ch/kontakt/"
+  }
  },
  {
   "id": "lu-k46",
@@ -2320,43 +3199,332 @@
   "zusaetzlich": null,
   "art": "Eigentum",
   "status": "verkauf",
-  "jahr": null,
-  "fertig": "offen",
-  "hinweis": "3½ Zimmer ab 1,32 Mio. Franken.",
+  "jahr": 2028,
+  "fertig": "Ende 2028",
+  "hinweis": "3½ Zimmer laut Inserat ab 1,32 Mio. Franken.",
   "quellen": [
    {
     "t": "neubauprojekte.ch",
     "u": "https://www.neubauprojekte.ch/listing/kaufen/luzern/st-niklausen-lu/k46-luzern-sonnige-3-5-zimmer-neubauwohnung-an-begehrter-lage/"
    }
   ],
-  "preisVon": 1320000
+  "preisVon": 1320000,
+  "whg": [
+   {
+    "z": 3.5,
+    "m": 82,
+    "p": 1370000,
+    "typ": "Etage",
+    "lage": "3. OG",
+    "u": "https://www.homegate.ch/kaufen/4003564308"
+   },
+   {
+    "z": 4.5,
+    "m": 100,
+    "p": 1550000,
+    "u": "https://www.homegate.ch/kaufen/4003110405"
+   },
+   {
+    "z": 4.5,
+    "m": 159,
+    "typ": "Attika oder Dach",
+    "mk": "Dachterrasse 75 m²",
+    "u": "https://www.immoscout24.ch/en/flat/buy/quarter-unterlachen-tribschen-luzern"
+   }
+  ],
+  "zi": [
+   3.5,
+   4.5
+  ],
+  "kontakt": {
+   "wer": "IMMO N. LUZERN GmbH",
+   "web": "https://www.k46luzern.ch/"
+  }
  },
  {
   "id": "lu-chaeppeli7",
   "region": "lu",
-  "name": "Chäppelimattstrasse 7",
+  "name": "Chäppelimatt, Chäppelimattstrasse 7",
   "geo": {
    "street": "Chäppelimattstrasse",
    "plz": "6030",
    "ungenau": true,
    "gwr": "Chäppelimattstrasse 7"
   },
-  "bauherr": null,
+  "bauherr": "Jego AG",
   "architekt": null,
-  "wohnungen": null,
+  "wohnungen": 10,
   "zusaetzlich": null,
   "art": "Eigentum",
   "status": "verkauf",
-  "jahr": null,
-  "fertig": "offen",
-  "hinweis": "3½ und 4½ Zimmer in Ebikon.",
+  "jahr": 2028,
+  "fertig": "Herbst 2028",
+  "hinweis": "Sechs Wohnungen mit 3½ Zimmern, drei mit 4½ Zimmern und eine Attika. Im Erdgeschoss Gewerbe.",
   "quellen": [
    {
     "t": "neubauprojekte.ch, Luzern",
     "u": "https://www.neubauprojekte.ch/neubauobjekte/luzern/luzern/"
+   },
+   {
+    "t": "Projektseite",
+    "u": "https://www.chaeppelimatt.ch/"
    }
   ],
   "preisVon": 980000,
-  "preisBis": 1880000
+  "preisBis": 1880000,
+  "whg": [
+   {
+    "z": 3.5,
+    "m": 100,
+    "p": 1130000,
+    "u": "https://www.homegate.ch/kaufen/4003575416"
+   },
+   {
+    "z": 4.5,
+    "m": 130.7,
+    "p": 1880000,
+    "typ": "Attika oder Dach",
+    "mk": "Wohnung 4.1",
+    "st": "frei",
+    "u": "https://www.chaeppelimatt.ch/"
+   }
+  ],
+  "zi": [
+   3.5,
+   4.5
+  ],
+  "m2": [
+   90,
+   131
+  ],
+  "kontakt": {
+   "wer": "Jego AG",
+   "mail": "info@jego.ch",
+   "web": "https://www.chaeppelimatt.ch/"
+  }
+ },
+ {
+  "bauherr": "Halter AG",
+  "architekt": null,
+  "zusaetzlich": null,
+  "jahr": 2028,
+  "id": "zh-frymaa",
+  "region": "zh",
+  "name": "Frymaa",
+  "geo": {
+   "street": "Leimbachstrasse",
+   "plz": "8041",
+   "nr": "30",
+   "gwr": "Leimbachstrasse 28"
+  },
+  "wohnungen": 43,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "fertig": "Frühling 2028",
+  "hinweis": "Leimbachstrasse 28 bis 32. Dazu rund 80 m² Gewerbe und 35 Parkplätze.",
+  "quellen": [
+   {
+    "t": "Halter AG",
+    "u": "https://www.halter.ch/de/projekte/frymaa-zuerich-leimbach"
+   }
+  ],
+  "whg": [
+   {
+    "z": 2.5,
+    "m": 69,
+    "p": 1200000,
+    "typ": "Etage",
+    "mk": "Leimbachstrasse 30",
+    "u": "https://www.homegate.ch/buy/4002612457"
+   },
+   {
+    "z": 2.5,
+    "m": 69,
+    "p": 1250000,
+    "typ": "Garten",
+    "mk": "Sitzplatz, Leimbachstrasse 30",
+    "u": "https://www.homegate.ch/buy/4003265780"
+   },
+   {
+    "z": 2.5,
+    "m": 64,
+    "p": 1290000,
+    "typ": "Attika oder Dach",
+    "mk": "Leimbachstrasse 28",
+    "u": "https://www.immoscout24.ch/en/flat/buy/quarter-leimbach-zurich?expired=4002615477"
+   },
+   {
+    "z": 3.5,
+    "m": 84,
+    "p": 1360000,
+    "typ": "Garten",
+    "mk": "Leimbachstrasse 32",
+    "u": "https://www.immoscout24.ch/en/flat/buy/quarter-leimbach-zurich?expired=4002615477"
+   },
+   {
+    "z": 3.5,
+    "m": 84,
+    "p": 1350000,
+    "typ": "Etage",
+    "mk": "Leimbachstrasse 30",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/zuerich/zuerich/moderne-3-5-zimmerwohnung-im-neubauprojekt-frymaa-ihr-neues-zuhause-in-zuerich-leimbach/"
+   }
+  ],
+  "kontakt": {
+   "wer": "Régie Eric Glauser SA, Vermarktung",
+   "mail": "contact@regieglauser.ch",
+   "web": "https://www.frymaa.ch/"
+  }
+ },
+ {
+  "bauherr": "INIZIA",
+  "architekt": null,
+  "zusaetzlich": null,
+  "jahr": 2027,
+  "id": "zh-maiacher",
+  "region": "zh",
+  "name": "Maiacher Park",
+  "geo": {
+   "street": "Maiacher",
+   "plz": "8126",
+   "nr": "7",
+   "gwr": "Maiacher 7"
+  },
+  "wohnungen": 14,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "fertig": "Herbst oder Winter 2026/27",
+  "hinweis": "2 Mehrfamilienhäuser in Zumikon. Haus B ist laut Anbieter verkauft.",
+  "quellen": [
+   {
+    "t": "INIZIA, Maiacher Park",
+    "u": "https://inizia.ch/en/offers/maiacherpark"
+   }
+  ],
+  "whg": [
+   {
+    "z": 3.5,
+    "m": 93,
+    "typ": "Etage",
+    "lage": "2. OG",
+    "mk": "Wohnung A201",
+    "st": "frei",
+    "u": "https://inizia.ch/en/offers/maiacherpark"
+   },
+   {
+    "z": 4.5,
+    "m": 143,
+    "p": 2650000,
+    "typ": "Garten",
+    "lage": "Gartengeschoss",
+    "mk": "Wohnung A001",
+    "st": "frei",
+    "u": "https://www.homegate.ch/kaufen/4003158775"
+   },
+   {
+    "z": 3.5,
+    "m": 108,
+    "p": 2290000,
+    "u": "https://www.homegate.ch/buy/4002547536"
+   }
+  ],
+  "zi": [
+   3.5,
+   4.5
+  ],
+  "m2": [
+   93,
+   160
+  ],
+  "kontakt": {
+   "wer": "INIZIA Living AG",
+   "mail": "living@inizia.ch",
+   "web": "https://inizia.ch/en/offers/maiacherpark"
+  }
+ },
+ {
+  "bauherr": "Schoch + Partner AG",
+  "architekt": null,
+  "zusaetzlich": null,
+  "jahr": null,
+  "id": "lu-horw103",
+  "region": "lu",
+  "name": "Kantonsstrasse 103 Horw",
+  "geo": {
+   "street": "Kantonsstrasse",
+   "plz": "6048",
+   "nr": "103",
+   "gwr": "Kantonsstrasse 103"
+  },
+  "wohnungen": 4,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "fertig": "offen, Baustart Herbst oder Winter 2026",
+  "hinweis": "4 Eigentumswohnungen mit 3½ und 4½ Zimmern.",
+  "quellen": [
+   {
+    "t": "Schoch + Partner",
+    "u": "https://www.schochpartner.ch/wohnbauten"
+   },
+   {
+    "t": "neubauprojekte.ch, Horw",
+    "u": "https://www.neubauprojekte.ch/kaufen/?alternate=true&cities=Horw&exclusive=false&ignoreToplisting=false&mainCategory=apartment_and_house&numberOfRoomsFrom=0&numberOfRoomsTo=10&offerType=sale&orderBy=created&order=desc&page=1&priceFrom=0&priceTo=25000000&radius=5&surfaceLivingFrom=0&surfaceLivingTo=300&type=all"
+   }
+  ],
+  "preisVon": 1690000,
+  "preisBis": 2140000,
+  "zi": [
+   3.5,
+   4.5
+  ],
+  "m2": [
+   100,
+   140
+  ],
+  "kontakt": {
+   "wer": "Schoch + Partner AG",
+   "mail": "info@schochpartner.ch",
+   "web": "https://www.schochpartner.ch/"
+  }
+ },
+ {
+  "bauherr": "Romano & Christen",
+  "architekt": null,
+  "zusaetzlich": null,
+  "jahr": 2027,
+  "id": "lu-suncrest",
+  "region": "lu",
+  "name": "Sun Crest Obernau",
+  "geo": {
+   "street": "Schützenheimweg",
+   "plz": "6012",
+   "nr": "20"
+  },
+  "wohnungen": 11,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "fertig": "März 2027",
+  "hinweis": "2 Häuser mit 3½ und 4½ Zimmern, Terrassen-, Etagen- und Attikawohnungen. Ein anderes Portal nennt Ende 2026.",
+  "quellen": [
+   {
+    "t": "neubauprojekte.ch",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/luzern/obernau/sun-crest-obernau-luzern-1/"
+   }
+  ],
+  "preisVon": 1950000,
+  "preisBis": 2330000,
+  "zi": [
+   3.5,
+   4.5
+  ],
+  "m2": [
+   120,
+   170.5
+  ],
+  "kontakt": {
+   "wer": "Romano & Christen",
+   "mail": "info@romanoundchristen.ch",
+   "web": "https://romanochristen.ch/raeume-der-kraft/kontakt/"
+  }
  }
 ]
