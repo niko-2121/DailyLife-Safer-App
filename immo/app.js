@@ -409,6 +409,8 @@ function readF() {
 }
 const rng = (v, a, b) => (a == null || (v != null && v >= a)) && (b == null || (v != null && v <= b));
 // Projekte ohne bekannte Adresse zählen nur über Ort und Kreis, nicht über Ausschnitt, Umkreis oder Wege
+/* Kartentext nur mit Zeichen aus glyphs/ (0-511, 8192-8447): fehlt ein Zeichen, lädt MapLibre die ganze Kachel nicht */
+const kartT = t => String(t || '').normalize('NFC').replace(/\u2219/g, '·').replace(/[^\u0000-\u01ff\u2000-\u20ff]/g, '').replace(/\s+/g, ' ').trim();
 function prjGeo(R, F, p) { return p.ohneLage ? !(F.view || S.box || S.circle || S.poly || F.doev != null || F.dschule != null || F.deink != null || F.dbahn != null || F.plz) && (!F.gem || p.gem === F.gem) && (!F.kreis || p.kreis === F.kreis) : geoOK(F, p.lon, p.lat, p.gem, p.kreis, p.plz) && reachOK(R, F, p); }
 function geoOK(F, lon, lat, gem, kreis, plz) {
   if (F.gem && gem !== F.gem) return false;
@@ -463,7 +465,7 @@ function applyFilters() {
     map.getSource('bauv').setData(FC((S.pick ? R.bau.filter((q, i) => S.pick.bau.has(i)) : B).map(q => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [q.lon, q.lat] }, properties: { i: R.bau.indexOf(q), s: q.s, w: q.w } }))));
     map.getSource('fert').setData(FC((S.pick ? R.done.filter((q, i) => S.pick.fert.has(i)) : D).map(q => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [q.lon, q.lat] }, properties: { i: R.done.indexOf(q), w: q.w, j: q.j } }))));
     map.getSource('ges').setData(FC((S.pick ? R.ges.filter((q, i) => S.pick.ges.has(i)) : GE).map(q => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [q.lon, q.lat] }, properties: { i: R.ges.indexOf(q), w: q.w || 0 } }))));
-    map.getSource('prj').setData(FC((S.pick ? R.projects.filter(p => S.pick.prj.has(p.id)) : FP).filter(p => !p.ohneLage).map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { id: p.id, n: p.name, st: p.status, pl: pillT(p), w: abP(p) || 0 } }))));
+    map.getSource('prj').setData(FC((S.pick ? R.projects.filter(p => S.pick.prj.has(p.id)) : FP).filter(p => !p.ohneLage).map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { id: p.id, n: kartT(p.name), st: p.status, pl: pillT(p), w: abP(p) || 0 } }))));
   }
   if (map?.getLayer('fert-pt')) { const z = S.pick && S.pick.fert.size < 250 ? 9 : 13.2; map.setLayerZoomRange('fert-pt', z, 24); map.setLayerZoomRange('fert-dot', 0, z); }
   updateHeat(); layerBar(); renderFbar(); renderLp();
@@ -619,7 +621,7 @@ function styleFor(R) {
       water: { type: 'geojson', data: R.fc.water }, river: { type: 'geojson', data: R.fc.river }, green: { type: 'geojson', data: R.fc.green },
       road: { type: 'geojson', data: R.fc.road, tolerance: 0.5 }, rail: { type: 'geojson', data: R.fc.rail }, gem: { type: 'geojson', data: R.fc.gem },
       kreis: { type: 'geojson', data: R.fc.kreis }, lbl: { type: 'geojson', data: R.fc.lbl }, bld: { type: 'geojson', data: FC([]), tolerance: 0.6 }, roadf: { type: 'geojson', data: FC([]), tolerance: 0.5 }, greenf: { type: 'geojson', data: FC([]) },
-      poi: { type: 'geojson', data: FC(R.poi.map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { g: p.g, n: p.n, i: p.i } }))) },
+      poi: { type: 'geojson', data: FC(R.poi.map(p => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { g: p.g, n: kartT(p.n), i: p.i } }))) },
       lst: { type: 'geojson', data: FC([]), cluster: true, clusterRadius: 55, clusterMaxZoom: 15 },
       prj: { type: 'geojson', data: FC([]) }, sites: { type: 'geojson', data: R.fc.sites }, parz: { type: 'geojson', data: FC([]) }, parzhl: { type: 'geojson', data: FC([]) }, bauv: { type: 'geojson', data: FC([]) }, fert: { type: 'geojson', data: FC([]) }, ges: { type: 'geojson', data: FC([]) }, infra: { type: 'geojson', data: R.fc.infra }, sel: { type: 'geojson', data: FC([]) }, heat: { type: 'geojson', data: FC([]) }, draw: { type: 'geojson', data: FC([]) }
     },
@@ -668,7 +670,7 @@ function styleFor(R) {
       { id: 'prj-dot', type: 'circle', source: 'prj', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9.5, 3, 12, 5, 15, 8], 'circle-color': ['match', ['get', 'st'], ['vergeben', 'offen'], '#8b988f', ['geplant', 'baugesuch'], dark() ? '#16241d' : '#ffffff', dark() ? '#5fc091' : PCOL], 'circle-stroke-color': ['match', ['get', 'st'], ['geplant', 'baugesuch'], dark() ? '#5fc091' : PCOL, dark() ? '#121d18' : '#ffffff'], 'circle-stroke-width': ['match', ['get', 'st'], ['geplant', 'baugesuch'], 2, 1.4] } },
       { id: 'prj-nm', type: 'symbol', source: 'prj', minzoom: 13, layout: { 'text-field': ['get', 'n'], 'text-font': ['notom'], 'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-optional': true, 'text-max-width': 11 }, paint: { 'text-color': dark() ? '#9fe0bf' : '#17523a', 'text-halo-color': P.halo, 'text-halo-width': 2 } },
       { id: 'prj-pt', type: 'symbol', source: 'prj', filter: ['!=', ['get', 'pl'], ''], layout: { 'icon-image': dark() ? 'pilld' : 'pill', 'icon-text-fit': 'both', 'icon-text-fit-padding': [0, 0, 0, 0], 'text-field': ['get', 'pl'], 'text-font': ['notom'], 'text-size': 13, 'symbol-sort-key': ['get', 'w'], 'icon-padding': 1, 'text-padding': 1, 'icon-allow-overlap': ['step', ['zoom'], false, 14, true], 'text-allow-overlap': ['step', ['zoom'], false, 14, true] }, paint: { 'text-color': P.lbl } },
-      { id: 'prj-sel', type: 'symbol', source: 'prj', filter: ['==', ['get', 'id'], S.sel?.t === 'prj' ? S.sel.id : ''], layout: { 'icon-image': 'pills', 'icon-text-fit': 'both', 'text-field': ['case', ['==', ['get', 'pl'], ''], ' ● ', ['get', 'pl']], 'text-font': ['notom'], 'text-size': 15, 'icon-allow-overlap': true, 'text-allow-overlap': true }, paint: { 'text-color': '#ffffff' } },
+      { id: 'prj-sel', type: 'symbol', source: 'prj', filter: ['==', ['get', 'id'], S.sel?.t === 'prj' ? S.sel.id : ''], layout: { 'icon-image': 'pills', 'icon-text-fit': 'both', 'text-field': ['case', ['==', ['get', 'pl'], ''], ' • ', ['get', 'pl']], 'text-font': ['notom'], 'text-size': 15, 'icon-allow-overlap': true, 'text-allow-overlap': true }, paint: { 'text-color': '#ffffff' } },
       { id: 'sel-pt', type: 'circle', source: 'sel', paint: { 'circle-radius': 14, 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': SCOL, 'circle-stroke-width': 3 } }
     ]
   };
