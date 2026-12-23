@@ -102,3 +102,19 @@ Bei 29 Projekten wichen Angaben ab, bei 183 kam etwas dazu (3347 einzelne Wohnun
 - **Vorsicht:** Einige Baukasten-Seiten enthalten Reste anderer Projekte (z. B. dieselben Firmen auf vier Seiten). Solche Angaben sind weggelassen.
 - **Felder:** `ab` (u Seite, st Ergebnis, ok, korr, neu), `freiStand`, je Wohnung `r` Miete im Monat (`rn` = netto), `st` auch `vermietet`. Ohne `u` stammt die Wohnung von der Seite in `ab.u`.
 - Portale (Homegate, ImmoScout24, Comparis, newhome und ähnliche) wurden nicht gelesen.
+
+## Oberfläche seit 23.12.2026 („Karte zuerst“)
+- Beim ersten Öffnen fragt ein Fenster (`#startd`) nach Kaufen oder Mieten und der Region. Gespeichert in `S.q.art` (`kauf`, `miete`, `alle`).
+- Filterleiste `#fbar`: Kaufen/Mieten, Ort, Preis, Zimmer. Alles andere steht unter „Mehr“ (`#side`). Die Leiste gilt für Karte, Liste, Überblick und Tabelle (`qFit`, `qArt`, `ortQ`, `zQ`, `pQ`).
+- `qFit(p)`: 2 = passt, 1 = könnte passen (Preis oder Zimmerzahl unbekannt), 0 = passt nicht. Fälle mit 1 blendet „Auch diese zeigen“ ein.
+- Karte mit Preisschildern, links die Projektliste `#lp`, rechts das Projekt `#detail` (Wohnungen, Lage, Preise, Quellen). Am Handy: Liste als eigene Ansicht, Leiste unten, Projekt erst klein, dann gross.
+- Überblick (`ueberHtml`): Schritte, Kennzahlen, Preis pro m² nach Gebiet, Wohnungen je Bezugsjahr, günstigste Projekte.
+- Projekte, deren Quelle Miete oder Eigentum nicht nennt, erscheinen in beiden Ansichten.
+
+## Kostenrechner
+`rechner.js` rechnet (ohne Oberfläche), `renderCalc` in `app.js` zeigt an. Prüfen: `node tools/test_rechner.js`.
+- Kaufen: Zins, Abzahlung der zweiten Hypothek auf zwei Drittel in 15 Jahren, Unterhalt; 20 % Eigenmittel, davon 10 % nicht aus der 2. Säule; Tragbarkeit mit kalkulatorischem Zins und höchstens einem Drittel des Einkommens; höchster Kaufpreis.
+- Mieten: Wohnkosten, Anteil am Einkommen, Kaution. Mieten aus Projekten gelten als brutto, dann sind die Nebenkosten 0.
+- Kaufen oder mieten: Vermögen nach Jahren, ohne Steuern und Verkaufskosten.
+- Vorgaben sind änderbare Annahmen: Zins 2 %, kalkulatorisch 5 %, Unterhalt 1 %, Kaufnebenkosten Zürich 0,3 % und Luzern 2 %. Zürich und der Luzerner Notartarif stammen aus nicht amtlichen Quellen.
+- Quellen stehen in der App unter „Regeln und Quellen“ (`calcQuellen`).
