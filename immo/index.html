@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Immo-Atlas Luzern Zürich</title>
-<meta name="claude:search" content="Interaktive Immobilien- und Standortanalyse auf einer Karte mit echten Gebäuden, Strassen, Haltestellen und Gemeindegrenzen. Man filtert alle Neubauprojekte in einer Tabelle mit Link zur Quelle, sieht Parzellen, Bauvorhaben, Preis-Heatmaps und bezahlte Quartierpreise, filtert Inserate und Neubauprojekte, klickt ein Objekt an und erhält gewichtete Vergleichsobjekte, Quadratmeterpreis-Vergleich, Mikrolage und Entwicklungspotenzial. Kartenoberfläche im Stil einer Landeskarte mit Seitenleiste, Detailfenster und Dashboard; ähnlich einem GIS- oder Immobilien-Intelligence-Werkzeug.">
+<meta name="claude:search" content="Interaktive Karte zu Neubau und Standorten in Zürich, Luzern und Umgebung. Zeigt recherchierte Neubauprojekte mit Mehrfamilienhäusern samt Link zur Quelle, amtliche Bauvorhaben (projektiert, bewilligt, im Bau) und fertige Mehrfamilienhäuser seit 2020. Filterbare Tabelle nach Ort, Stand, Jahr und Zahl der Wohnungen, Parzellen und Bauzonen, bezahlte Quartierpreise der Stadt Zürich, Mikrolage, Entwicklungspotenzial und Projektvergleich.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
@@ -73,7 +73,7 @@ input[type=number],input[type=text],select,textarea{width:100%;min-height:38px;b
 #load progress{width:100%}
 #legbox{position:absolute;left:10px;bottom:28px;z-index:3;max-width:250px;display:grid;gap:6px}
 #legend,#heatleg,#resleg{background:color-mix(in srgb,var(--panel) 94%,transparent);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 2px 10px #0002}
-#heatleg[hidden]{display:none}#heatleg small{color:var(--mute);display:block;line-height:1.35}
+#heatleg[hidden]{display:none!important}#heatleg small{color:var(--mute);display:block;line-height:1.35}
 .hl{display:grid;gap:1px;margin:4px 0}.hl span{display:flex;align-items:center;gap:7px}.hl i{width:22px;height:13px;display:block}
 .heatsel{display:grid;grid-template-columns:1fr 1fr;gap:1px;border:1px solid var(--line);border-radius:8px;overflow:hidden}.heatsel button{flex:1;border:0;background:var(--bg);min-height:40px;padding:4px 6px;font-size:14px}.heatsel button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
 details summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:40px}
@@ -105,7 +105,6 @@ details summary{cursor:pointer;font-weight:700;padding:8px 0;min-height:40px}
 .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;margin-left:4px;vertical-align:middle}
 .t-ver{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
 .t-est{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
-.t-demo{background:color-mix(in srgb,var(--acc) 15%,transparent);color:var(--acc)}
 .t-miss{background:var(--soft);color:var(--mute)}
 section.blk{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
 section.blk h3{font-size:16px;margin-bottom:6px;color:var(--brown)}
@@ -168,7 +167,7 @@ main.full{grid-template-columns:1fr}main.full aside#side{display:none}
 .ltab{padding:0;overflow-x:auto}.ltab table{font-size:14px}.ltab td{padding:9px 10px}.ltab th{padding:0 10px;background:var(--soft)}.ltab th:last-child{padding-block:10px}.ltab th button{background:none;border:0;padding:10px 0;font-weight:700;color:var(--mute);white-space:nowrap}.ltab th[aria-sort$=ending] button{color:var(--ink)}
 .ltab small{display:block;color:var(--mute);font-size:12.5px;line-height:1.35}.lnk{background:none;border:0;padding:0;font-weight:700;text-align:left;color:var(--ink)}.nm{display:flex;gap:9px;align-items:flex-start}.nm img{flex:none;margin-top:1px}.nm img[src]{width:20px!important;height:auto!important}
 .src a{display:block;padding:2px 0}.om{display:none!important}
-@media(max-width:820px){.hm{display:none!important}.om{display:block!important}th .om{display:inline!important}.ltab table{font-size:13.5px}.ltab td{padding:9px 4px 9px 5px}.ltab th{padding:0 4px 0 5px}.ltab td:first-child,.ltab th:first-child{padding-left:9px}.nm{gap:6px}.lfilt{grid-template-columns:1fr 1fr}.ltabs{gap:16px}.ltabs button{font-size:16px}#lbar{gap:5px}#lbar button{font-size:13px;padding:3px 9px 3px 7px}.src a{white-space:nowrap}.lfilt .chips{display:grid;grid-template-columns:1fr 1fr}.lfilt .chip{margin:0}.lbarx{margin-top:10px}#mapwrap:has(#detail.open) #lbar{display:none}}
+@media(max-width:820px){.ltab td:first-child{overflow-wrap:anywhere;hyphens:auto}.hm{display:none!important}.om{display:block!important}th .om{display:inline!important}.ltab table{font-size:13.5px}.ltab td{padding:9px 4px 9px 5px}.ltab th{padding:0 4px 0 5px}.ltab td:first-child,.ltab th:first-child{padding-left:9px}.nm{gap:6px}.lfilt{grid-template-columns:1fr 1fr}.ltabs{gap:16px}.ltabs button{font-size:16px}#lbar{gap:5px}#lbar button{font-size:13px;padding:3px 9px 3px 7px}.src a{white-space:nowrap}.lfilt .chips{display:grid;grid-template-columns:1fr 1fr}.lfilt .chip{margin:0}.lbarx{margin-top:10px}#mapwrap:has(#detail.open) #lbar{display:none}}
 .maplibregl-popup-content{background:var(--panel);color:var(--ink);font:13px/1.4 Overpass,system-ui,sans-serif;padding:8px 10px}
 .maplibregl-popup-tip{border-top-color:var(--panel)!important}
 .maplibregl-ctrl-attrib{font-size:11px;max-width:min(420px,calc(100vw - 20px))}details.maplibregl-ctrl-attrib summary{min-height:24px;padding:0}
@@ -238,7 +237,14 @@ main.full{grid-template-columns:1fr}main.full aside#side{display:none}
         <div class="row"><div><label for="f_deink">Einkauf (m)</label><input id="f_deink" type="number" min="0" step="50" placeholder="egal"></div>
         <div><label for="f_dbahn">Bahnhof (m)</label><input id="f_dbahn" type="number" min="0" step="100" placeholder="egal"></div></div>
       </fieldset>
-      <fieldset><legend>Objekt</legend>
+      <fieldset><legend>Neubau</legend>
+        <div class="chips"><label class="chip"><input type="checkbox" id="f_mfh" checked> Nur Mehrfamilienhäuser</label></div>
+        <div class="row"><div><label for="f_w0">Wohnungen ab</label><input id="f_w0" type="number" min="1" step="1" placeholder="egal"></div>
+        <div><label for="f_fj">Fertig gebaut seit</label><select id="f_fj"><option>2020</option><option>2021</option><option>2022</option><option>2023</option><option>2024</option><option>2025</option><option>2026</option></select></div></div>
+        <label>Stand der Projekte</label><div class="chips" id="f_pst"></div>
+      </fieldset>
+      <div id="insf" hidden>
+      <fieldset><legend>Eigene Inserate</legend>
         <div class="chips" id="f_typ">
           <label class="chip"><input type="checkbox" value="ETW" checked> Eigentumswohnung</label>
           <label class="chip"><input type="checkbox" value="EFH" checked> Einfamilienhaus</label>
@@ -270,19 +276,17 @@ main.full{grid-template-columns:1fr}main.full aside#side{display:none}
           <label class="chip"><input type="checkbox" id="f_out" checked> Ausreisser ausblenden</label>
         </div>
       </fieldset>
-      <fieldset><legend>Neubauprojekte</legend>
-        <div class="chips" id="f_pst"></div>
-      </fieldset>
+      </div>
       <div class="row"><button class="btn ghost" id="b_reset">Filter zurücksetzen</button></div>
     </div>
     <div class="pane" id="pl" hidden>
       <fieldset id="heatbar"><legend>Preis-Heatmap</legend>
-        <div class="heatsel" role="group" aria-label="Preis-Heatmap"><button data-heat="aus" aria-pressed="true">Aus</button><button data-heat="gebiet" aria-pressed="false">Kreis / Gemeinde</button><button data-heat="raster" aria-pressed="false">Raster</button><button data-heat="kauf" aria-pressed="false">Echte Käufe</button></div>
+        <div class="heatsel" role="group" aria-label="Preis-Heatmap"><button data-heat="aus" aria-pressed="true">Aus</button><button data-ins hidden data-heat="gebiet" aria-pressed="false">Kreis / Gemeinde</button><button data-ins hidden data-heat="raster" aria-pressed="false">Raster</button><button data-heat="kauf" aria-pressed="false">Bezahlte Preise</button></div>
         <label class="chip" style="margin-top:8px" id="heatadjl" hidden><input type="checkbox" id="heatadj" checked> Auf gleiche Wohnung umrechnen</label>
         <div id="kaufl" hidden><label for="kaufj">Jahr <b id="kaufo">2025</b></label><input type="range" id="kaufj" min="2009" max="2025" value="2025" style="width:100%"></div>
-        <p class="hint">„Echte Käufe“ zeigt bezahlte Preise je Quartier der Stadt Zürich. Die anderen Karten beruhen auf den Inseraten, zurzeit Beispieldaten.</p>
+        <p class="hint">Zeigt bezahlte Preise je Quartier der Stadt Zürich. Für andere Gemeinden gibt es keine offene Quelle.</p>
       </fieldset>
-      <fieldset><legend>Immobilien</legend><div class="chips" id="l_imm"></div></fieldset>
+      <fieldset><legend>Neubau</legend><div class="chips" id="l_imm"></div></fieldset>
       <fieldset><legend>Infrastruktur</legend><div class="chips" id="l_poi"></div></fieldset>
       <fieldset><legend>Grundkarte</legend><div class="chips" id="l_base"></div></fieldset>
       <fieldset><legend>Online-Ebenen (swisstopo / geo.admin.ch)</legend><div class="chips" id="l_onl"></div>

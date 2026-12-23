@@ -5,7 +5,8 @@
   "name": "Koch-Quartier, ABZ",
   "geo": {
    "osm": "Kochquartier",
-   "t": "Baustelle Kochquartier"
+   "t": "Baustelle Kochquartier",
+   "gwr": "Flurstrasse 71"
   },
   "bauherr": "Allgemeine Baugenossenschaft Zürich (ABZ)",
   "architekt": null,
@@ -29,8 +30,8 @@
   "name": "Koch-Quartier, Kraftwerk1",
   "geo": {
    "osm": "Kochquartier",
-   "dx": 90,
-   "t": "Baustelle Kochquartier"
+   "t": "Baustelle Kochquartier",
+   "gwr": "Flüelastrasse 54"
   },
   "bauherr": "Kraftwerk1",
   "architekt": null,
@@ -79,16 +80,17 @@
   "name": "Siedlung Afaltra, 3. Etappe",
   "geo": {
    "osm": "Ersatzneubau BGW, Etappe 3, Siedliung 16 Dihei",
-   "t": "Baustelle Etappe 3"
+   "t": "Baustelle Etappe 3",
+   "gwr": "In Böden 125"
   },
   "bauherr": "Baugenossenschaft Waidmatt",
   "architekt": null,
   "wohnungen": null,
   "zusaetzlich": null,
   "art": "Miete (gemeinnützig)",
-  "status": "kurz_vor",
+  "status": "fertig",
   "jahr": 2026,
-  "fertig": "3. Etappe 2026",
+  "fertig": "2026 laut Bundesregister",
   "hinweis": "Ganze Siedlung in drei Etappen: 276 bis 278 Wohnungen statt bisher 157. Zahl der 3. Etappe nicht gefunden.",
   "quellen": [
    {
@@ -107,21 +109,26 @@
   "name": "Wohnsiedlung Hardau I",
   "geo": {
    "street": "Bullingerstrasse",
-   "plz": "8004"
+   "plz": "8004",
+   "gwr": "bei Hardstrasse 35"
   },
   "bauherr": "Stadt Zürich",
   "architekt": null,
   "wohnungen": 122,
   "zusaetzlich": 42,
   "art": "Miete (städtisch)",
-  "status": "kurz_vor",
+  "status": "fertig",
   "jahr": 2026,
-  "fertig": "etappenweise ab Ende Mai 2026",
+  "fertig": "bezogen ab Ende Mai 2026",
   "hinweis": "Ersetzt 80 Wohnungen. Bauzeit 2022 bis 2026. Laut Stadt alle Wohnungen vermietet.",
   "quellen": [
    {
     "t": "Stadt Zürich, Ersatzneubau Hardau I",
     "u": "https://www.stadt-zuerich.ch/de/planen-und-bauen/projekte-und-ausschreibungen/hochbauvorhaben/planung-ausfuehrung/wohnsiedlung-hardau-1.html"
+   },
+   {
+    "t": "wohnenaktuell.ch, Mai 2026",
+    "u": "https://wohnenaktuell.ch/2026/05/19/hardau-i-in-zuerich-fertiggestellt-122-neue-wohnungen-bezugsbereit/"
    }
   ]
  },
@@ -159,7 +166,8 @@
   "name": "Wohnsiedlung Salzweg",
   "geo": {
    "osm": "Ersatzneubau Wohnsiedlung Salzweg",
-   "t": "Baustelle Salzweg"
+   "t": "Baustelle Salzweg",
+   "gwr": "Rautistrasse 343"
   },
   "bauherr": "Stadt Zürich",
   "architekt": null,
@@ -263,7 +271,8 @@
   "name": "Areal Industriestrasse",
   "geo": {
    "osm": "Baufeld Industriestrasse",
-   "t": "Baufeld Industriestrasse"
+   "t": "Baufeld Industriestrasse",
+   "gwr": "Industriestrasse 17"
   },
   "bauherr": "Kooperation Industriestrasse (fünf Genossenschaften)",
   "architekt": null,
@@ -345,19 +354,23 @@
    "street": "Gersagstrasse",
    "plz": "6020"
   },
-  "bauherr": null,
+  "bauherr": "Realstone SA",
   "architekt": null,
   "wohnungen": 201,
   "zusaetzlich": null,
   "art": "offen",
   "status": "baugesuch",
-  "jahr": null,
-  "fertig": "offen, Baustart frühestens Ende 2026",
-  "hinweis": "Ganzes Areal rund 275 Wohnungen. Baueingabe 2025, Bewilligung 2026 erwartet.",
+  "jahr": 2029,
+  "fertig": "Baustart frühestens Ende 2026, Bezug ab 2029",
+  "hinweis": "201 Wohnungen, davon 49 im Eigentum. Baugesuch im März 2026 aufgelegt. Früher waren 275 geplant.",
   "quellen": [
    {
     "t": "sonne-emmen.ch",
     "u": "https://www.sonne-emmen.ch/"
+   },
+   {
+    "t": "Luzerner Zeitung, Baugesuch",
+    "u": "https://www.luzernerzeitung.ch/zentralschweiz/stadt-region-luzern/sonne-emmenbruecke-baugesuch-fuer-201-wohnungen-ist-da-ld.4140179"
    }
   ]
  },
@@ -368,7 +381,8 @@
   "geo": {
    "street": "Mühleweg",
    "plz": "6030",
-   "nr": "30"
+   "nr": "30",
+   "gwr": "Mühleweg 32"
   },
   "bauherr": null,
   "architekt": null,
@@ -392,17 +406,18 @@
   "name": "Überbauung Grünmatt, 3. Etappe",
   "geo": {
    "street": "Grünmatt",
-   "plz": "6032"
+   "plz": "6032",
+   "gwr": "Grünmatt 15"
   },
   "bauherr": "Schmid Gruppe",
   "architekt": null,
   "wohnungen": null,
   "zusaetzlich": null,
   "art": "offen",
-  "status": "geplant",
+  "status": "in_bau",
   "jahr": null,
   "fertig": "offen",
-  "hinweis": "Nur in der Projektliste des Entwicklers erwähnt.",
+  "hinweis": "Haus D, Grünmatt 13 bis 18. Das Register meldet den Bau.",
   "quellen": [
    {
     "t": "schmid.lu, Projekte Neubau",
@@ -410,5 +425,1938 @@
    }
   ],
   "unsicher": true
+ },
+ {
+  "id": "zh-harsplen",
+  "region": "zh",
+  "name": "Wohnsiedlung Harsplen",
+  "geo": {
+   "street": "Witikonerstrasse",
+   "plz": "8053",
+   "ungenau": true,
+   "bei": "Witikonerstrasse 438"
+  },
+  "bauherr": "Stadt Zürich",
+  "architekt": null,
+  "wohnungen": 367,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "geplant",
+  "jahr": 2031,
+  "fertig": "Erstbezug 2031, falls das Volk im Juni 2027 zustimmt",
+  "hinweis": "Areal am östlichen Rand von Witikon, 425,7 Mio. Franken inkl. Land. Der Punkt steht nur ungefähr.",
+  "quellen": [
+   {
+    "t": "Stadt Zürich, Projektseite",
+    "u": "https://www.stadt-zuerich.ch/de/planen-und-bauen/projekte-und-ausschreibungen/hochbauvorhaben/planung-ausfuehrung/wohnsiedlung-harsplen.html"
+   },
+   {
+    "t": "Stadt Zürich, Mitteilung Juli 2026",
+    "u": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2026/07/wohnsiedlung-fuer-witikon-stadt-treibt-projekt-harsplen-voran.html"
+   }
+  ]
+ },
+ {
+  "id": "zh-luchswiese",
+  "region": "zh",
+  "name": "Wohnsiedlung Luchswiese",
+  "geo": {
+   "street": "Luchswiesenstrasse",
+   "plz": "8051",
+   "ungenau": true
+  },
+  "bauherr": "Stadt Zürich",
+  "architekt": null,
+  "wohnungen": 90,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "bewilligt",
+  "jahr": 2030,
+  "fertig": "1. Etappe Sommer 2028, ganz bis Mitte 2030",
+  "hinweis": "Ersetzt 72 Wohnungen von 1961. Baustart war für Frühjahr oder Frühsommer 2026 angekündigt.",
+  "quellen": [
+   {
+    "t": "Stadt Zürich, Projektseite",
+    "u": "https://www.stadt-zuerich.ch/bau-wohnsiedlung-luchswiese"
+   },
+   {
+    "t": "Stadt Zürich, Mitteilung April 2025",
+    "u": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2025/04/neue-wohnsiedlung-luchswiese-und-schulerweiterung-geplant.html"
+   }
+  ]
+ },
+ {
+  "id": "zh-seebahn",
+  "region": "zh",
+  "name": "Seebahn-Höfe",
+  "geo": {
+   "street": "Kanzleistrasse",
+   "plz": "8004",
+   "ungenau": true
+  },
+  "bauherr": "ABZ und BEP",
+  "architekt": null,
+  "wohnungen": 350,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "geplant",
+  "jahr": 2030,
+  "fertig": "frühestens 2030",
+  "hinweis": "Ersetzt die Siedlungen Kanzlei (ABZ) und Seebahn (BEP), davon 147 Wohnungen der BEP. Privater Gestaltungsplan beschlossen.",
+  "quellen": [
+   {
+    "t": "BEP, Ersatzneubau Seebahn",
+    "u": "https://bep-zuerich.ch/de/bauprojekte/ersatz-neubau-seebahn"
+   },
+   {
+    "t": "Stadt Zürich, Gestaltungsplan",
+    "u": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2024/09/gestaltungsplan-seebahn-hoefe.html"
+   }
+  ]
+ },
+ {
+  "id": "zh-hardturm",
+  "region": "zh",
+  "name": "Hardturm-Areal, Projekt Ensemble",
+  "geo": {
+   "street": "Hardturmstrasse",
+   "plz": "8005",
+   "ungenau": true
+  },
+  "bauherr": "ABZ, HRS und Partner",
+  "architekt": null,
+  "wohnungen": 744,
+  "zusaetzlich": null,
+  "art": "Miete, zum Teil gemeinnützig",
+  "status": "geplant",
+  "jahr": 2030,
+  "fertig": "Genossenschaftsbau ab Ende 2030 erwartet",
+  "hinweis": "174 Genossenschaftswohnungen und 570 Mietwohnungen in zwei Hochhäusern, dazu das Stadion. Baustart erhofft für 2027, Verfahren hängig.",
+  "quellen": [
+   {
+    "t": "HRS, Hardturm-Areal",
+    "u": "https://www.hrs.ch/de/projekte/hardturm-areal"
+   },
+   {
+    "t": "ABZ, Projekt Ensemble",
+    "u": "https://www.abz.ch/bauten/bauprojekte/projekt-ensemble/"
+   }
+  ]
+ },
+ {
+  "id": "zh-koeschenrueti",
+  "region": "zh",
+  "name": "Gartenstadt Köschenrüti",
+  "geo": {
+   "street": "Köschenrütistrasse",
+   "plz": "8052",
+   "ungenau": true
+  },
+  "bauherr": "Pensionskasse Rheinmetall, Allreal",
+  "architekt": "Fiederling Habersang Architekten",
+  "wohnungen": 300,
+  "zusaetzlich": null,
+  "art": "Miete",
+  "status": "bewilligt",
+  "jahr": 2029,
+  "fertig": "1. Etappe Anfang 2029, 2. Etappe Anfang 2030",
+  "hinweis": "9 Zeilenbauten: Süd 207 Wohnungen, Nord 93 (Allreal). Bewilligt im Januar 2026. Der Baustart wird je nach Quelle mit 2026 oder Anfang 2027 angegeben.",
+  "quellen": [
+   {
+    "t": "Projektseite",
+    "u": "https://www.gartenstadt-koeschenrueti.ch/projekt/"
+   },
+   {
+    "t": "Allreal, laufende Projekte",
+    "u": "https://www.allreal.ch/en/realisation/current-projects"
+   }
+  ]
+ },
+ {
+  "id": "zh-badener501",
+  "region": "zh",
+  "name": "Badenerstrasse 501 bis 505",
+  "geo": {
+   "street": "Badenerstrasse",
+   "plz": "8048",
+   "nr": "501",
+   "gwr": "Badenerstrasse 501"
+  },
+  "bauherr": "Allreal",
+  "architekt": null,
+  "wohnungen": 65,
+  "zusaetzlich": null,
+  "art": "Miete",
+  "status": "in_bau",
+  "jahr": 2029,
+  "fertig": "2029",
+  "hinweis": "Wohnhochhaus mit Gewerbe. Baubewilligung im Januar 2026 gemeldet.",
+  "quellen": [
+   {
+    "t": "Immobilien Business, August 2026",
+    "u": "https://www.immobilienbusiness.ch/en/regionen/2026-08-03/zuerich-allreal-baut-an-der-badenerstrasse/"
+   },
+   {
+    "t": "cash.ch, Bewilligung",
+    "u": "https://www.cash.ch/news/allreal-erhalt-bewilligung-fur-wohnbauprojekt-in-zurich-altstetten-957470"
+   }
+  ]
+ },
+ {
+  "id": "zh-espenhof-nord",
+  "region": "zh",
+  "name": "Siedlung Espenhof Nord",
+  "geo": {
+   "street": "Espenhofweg",
+   "plz": "8047",
+   "ungenau": true
+  },
+  "bauherr": "Stiftung Alterswohnungen der Stadt Zürich (SAW)",
+  "architekt": null,
+  "wohnungen": 138,
+  "zusaetzlich": null,
+  "art": "Alterswohnungen, Miete (gemeinnützig)",
+  "status": "in_bau",
+  "jahr": 2028,
+  "fertig": "Frühling 2028",
+  "hinweis": "3 Neubauten statt bisher 84 Wohnungen, dazu Pflegewohngruppen. Grundstein im Januar 2026.",
+  "quellen": [
+   {
+    "t": "SAW, Espenhof Nord",
+    "u": "https://www.wohnenab60.ch/siedlungen/bauprojekte/espenhof-nord/"
+   },
+   {
+    "t": "Stadt Zürich, Grundsteinlegung",
+    "u": "https://www.stadt-zuerich.ch/de/aktuell/medienmitteilungen/2026/01/espenhof-nord-grundstein-fuer-visionaeres-wohnen-im-alter.html"
+   }
+  ]
+ },
+ {
+  "id": "zh-felsenrain",
+  "region": "zh",
+  "name": "Siedlung Felsenrain",
+  "geo": {
+   "street": "Felsenrainstrasse",
+   "plz": "8052",
+   "ungenau": true
+  },
+  "bauherr": "Stiftung Alterswohnungen der Stadt Zürich (SAW)",
+  "architekt": null,
+  "wohnungen": 235,
+  "zusaetzlich": null,
+  "art": "Alterswohnungen, Miete (gemeinnützig)",
+  "status": "geplant",
+  "jahr": 2031,
+  "fertig": "2031",
+  "hinweis": "Über 200 Alterswohnungen und rund 35 Familienwohnungen. Baustart 2028 erwartet, ersetzt eine Siedlung von 1958.",
+  "quellen": [
+   {
+    "t": "SAW, Bauprojekte",
+    "u": "https://www.wohnenab60.ch/siedlungen/bauprojekte/"
+   }
+  ]
+ },
+ {
+  "id": "zh-rosi",
+  "region": "zh",
+  "name": "Roswiesenstrasse «Rosi»",
+  "geo": {
+   "street": "Roswiesenstrasse",
+   "plz": "8051",
+   "ungenau": true
+  },
+  "bauherr": "BVK Pensionskasse",
+  "architekt": null,
+  "wohnungen": 223,
+  "zusaetzlich": null,
+  "art": "Miete",
+  "status": "geplant",
+  "jahr": 2029,
+  "fertig": "Winter 2029",
+  "hinweis": "Ersatzneubau, 1 bis 5½ Zimmer. Vermarktung ab Herbst oder Winter 2028.",
+  "quellen": [
+   {
+    "t": "BVK, aktuelle Bauprojekte",
+    "u": "https://bvk.ch/de/immobilien/aktuelle-bauprojekte"
+   }
+  ]
+ },
+ {
+  "id": "zh-schwamend98",
+  "region": "zh",
+  "name": "Schwamendingenstrasse 98",
+  "geo": {
+   "street": "Schwamendingenstrasse",
+   "plz": "8050",
+   "nr": "98",
+   "gwr": "Schwamendingenstrasse 98"
+  },
+  "bauherr": "BVK Pensionskasse",
+  "architekt": null,
+  "wohnungen": 9,
+  "zusaetzlich": null,
+  "art": "Miete",
+  "status": "in_bau",
+  "jahr": 2027,
+  "fertig": "Winter 2027",
+  "hinweis": "Vermarktung ab Sommer 2027.",
+  "quellen": [
+   {
+    "t": "BVK, aktuelle Bauprojekte",
+    "u": "https://bvk.ch/de/immobilien/aktuelle-bauprojekte"
+   }
+  ]
+ },
+ {
+  "id": "zh-neuwiesen",
+  "region": "zh",
+  "name": "Siedlung Neuwiesen",
+  "geo": {
+   "street": "Glattwiesenstrasse",
+   "plz": "8051",
+   "ungenau": true
+  },
+  "bauherr": "Baugenossenschaft Glattal Zürich (BGZ)",
+  "architekt": "BS+EMI Architekten",
+  "wohnungen": 160,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "in_bau",
+  "jahr": 2029,
+  "fertig": "Juni 2029",
+  "hinweis": "Ersatzneubau in Holz, dazu Doppelkindergarten. Baustart war für Juni 2026 angekündigt. Der Punkt steht nur ungefähr im Quartier.",
+  "quellen": [
+   {
+    "t": "Baublatt, Juni 2026",
+    "u": "https://www.baublatt.ch/bauprojekte/erne-ag-holzbau-realisiert-neuwiesen-ersatzneubau-in-zuerich-schwamendingen-39202"
+   },
+   {
+    "t": "BGZ, Projekte",
+    "u": "https://www.bg-glattal.ch/siedlungen-projekte/planung-projekte/projekte-in-schwamendingen"
+   }
+  ]
+ },
+ {
+  "id": "zh-gisa",
+  "region": "zh",
+  "name": "GISA Binzmühle",
+  "geo": {
+   "street": "Binzmühlestrasse",
+   "plz": "8046",
+   "ungenau": true,
+   "gwr": "Zelghalde 30"
+  },
+  "bauherr": "Baugenossenschaft GISA",
+  "architekt": null,
+  "wohnungen": 243,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "in_bau",
+  "jahr": 2027,
+  "fertig": "2. Etappe (104 Wohnungen) ab Herbst 2027",
+  "hinweis": "Zwei Etappen, zusammen 243 Wohnungen mit 1½ bis 5½ Zimmern.",
+  "quellen": [
+   {
+    "t": "Projektseite",
+    "u": "https://www.binzmuehle.ch/"
+   },
+   {
+    "t": "genossenschaftsscout.ch",
+    "u": "https://www.genossenschaftsscout.ch/blog/gisa-binzmuehle-neubau-zuerich-affoltern-2027"
+   }
+  ]
+ },
+ {
+  "id": "zh-rebenstrasse",
+  "region": "zh",
+  "name": "Rebenstrasse und Bruderwies",
+  "geo": {
+   "street": "Bruderwies",
+   "plz": "8041",
+   "ungenau": true
+  },
+  "bauherr": "Baugenossenschaft Linth-Escher",
+  "architekt": null,
+  "wohnungen": 104,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "geplant",
+  "jahr": 2028,
+  "fertig": "ab 2028",
+  "hinweis": "Nur in einer Übersicht gefunden, Baustand unklar.",
+  "quellen": [
+   {
+    "t": "wohnmaulwurf.ch, 8041",
+    "u": "https://wohnmaulwurf.ch/orte/8041-zuerich"
+   }
+  ],
+  "unsicher": true
+ },
+ {
+  "id": "zh-zwischenbaechen",
+  "region": "zh",
+  "name": "Siedlung Zwischenbächen, 2. Etappe",
+  "geo": {
+   "street": "Zwischenbächen",
+   "plz": "8048",
+   "ungenau": true,
+   "gwr": "Zwischenbächen 92"
+  },
+  "bauherr": "bgnzwo",
+  "architekt": null,
+  "wohnungen": null,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "kurz_vor",
+  "jahr": 2027,
+  "fertig": "voraussichtlich Anfang 2027",
+  "hinweis": "Ersatzneubau in Etappen, die erste ist fertig.",
+  "quellen": [
+   {
+    "t": "BSLA",
+    "u": "https://www.bsla.ch/de/aktuelles/projets/ersatzneubau-siedlung-zwischenbaechen-zuerich-1-etappe/"
+   }
+  ]
+ },
+ {
+  "id": "zh-letzigarten",
+  "region": "zh",
+  "name": "Letzigarten",
+  "geo": {
+   "street": "Baslerstrasse",
+   "plz": "8048",
+   "ungenau": true
+  },
+  "bauherr": "Halter (Entwickler)",
+  "architekt": null,
+  "wohnungen": 376,
+  "zusaetzlich": null,
+  "art": "Miete",
+  "status": "geplant",
+  "jahr": 2028,
+  "fertig": "erste Wohnungen frühestens 2028",
+  "hinweis": "Ersetzt 317 Wohnungen, mit 60-Meter-Hochhaus. Bei der gefundenen Quelle noch nicht bewilligt.",
+  "quellen": [
+   {
+    "t": "Tsri, Neubauprojekt Letzigarten",
+    "u": "https://tsri.ch/a/neubauprojekt-letzigarten-altstetten-735-mietenden-blueht-die-verdraengung-halter"
+   }
+  ]
+ },
+ {
+  "id": "zh-alto",
+  "region": "zh",
+  "name": "Alto Tower",
+  "geo": {
+   "street": "Freihofstrasse",
+   "plz": "8048",
+   "nr": "25",
+   "gwr": "Freihofstrasse 23"
+  },
+  "bauherr": "HIAG",
+  "architekt": "pool Architekten",
+  "wohnungen": 149,
+  "zusaetzlich": null,
+  "art": "Miete",
+  "status": "fertig",
+  "jahr": 2026,
+  "fertig": "Februar 2026",
+  "hinweis": "Wohnhochhaus mit 25 Geschossen.",
+  "quellen": [
+   {
+    "t": "espazium",
+    "u": "https://www.espazium.ch/de/aktuelles/ressourceneffizient-die-hoehe-alto-tower-pool"
+   },
+   {
+    "t": "punkt4.info",
+    "u": "https://punkt4.info/en/nachrichten/detail/news/hiag-erhaelt-baubewilligung-fuer-wohnhochhaus-in-zuerich-altstetten/"
+   }
+  ]
+ },
+ {
+  "id": "zh-depot-hard",
+  "region": "zh",
+  "name": "Wohnsiedlung Depot Hard",
+  "geo": {
+   "street": "Hardturmstrasse",
+   "plz": "8005",
+   "ungenau": true
+  },
+  "bauherr": "Stadt Zürich",
+  "architekt": null,
+  "wohnungen": 193,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "fertig",
+  "jahr": 2025,
+  "fertig": "Bezug ab Sommer 2025",
+  "hinweis": "Zwei Hochhäuser über dem Tramdepot beim Escher-Wyss-Platz.",
+  "quellen": [
+   {
+    "t": "20 Minuten",
+    "u": "https://www.20min.ch/story/zuerich-neue-stadtwohnungen-wer-hier-wohnen-will-darf-kein-auto-haben-103253740"
+   }
+  ]
+ },
+ {
+  "id": "zh-letzi",
+  "region": "zh",
+  "name": "Wohnüberbauung Letzi",
+  "geo": {
+   "street": "Hohlstrasse",
+   "plz": "8048",
+   "ungenau": true,
+   "bei": "Hohlstrasse 444"
+  },
+  "bauherr": "Stadt Zürich, SAW und Stiftung Familienwohnungen",
+  "architekt": null,
+  "wohnungen": 265,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "fertig",
+  "jahr": 2025,
+  "fertig": "Bezug seit Herbst 2025",
+  "hinweis": "Davon 131 Alterswohnungen der SAW. Der Punkt steht nur ungefähr.",
+  "quellen": [
+   {
+    "t": "Projektseite",
+    "u": "https://letzi.zuerich/"
+   },
+   {
+    "t": "SAW",
+    "u": "https://www.wohnenab60.ch/news/alterswohnungen-im-letzi/"
+   }
+  ]
+ },
+ {
+  "id": "zh-manegghof",
+  "region": "zh",
+  "name": "Manegghof, Greencity",
+  "geo": {
+   "street": "Maneggplatz",
+   "plz": "8041",
+   "ungenau": true,
+   "gwr": "Maneggplatz 12"
+  },
+  "bauherr": "Pensimo, SAW",
+  "architekt": null,
+  "wohnungen": 179,
+  "zusaetzlich": null,
+  "art": "Alterswohnungen, Miete",
+  "status": "fertig",
+  "jahr": 2026,
+  "fertig": "Übergabe Ende August 2026",
+  "hinweis": "60 Wohnungen der SAW, 119 für Menschen ab 55.",
+  "quellen": [
+   {
+    "t": "Losinger Marazzi",
+    "u": "https://www.losinger-marazzi.ch/de/artikel/greencity-manegghof-uebergabe"
+   },
+   {
+    "t": "Projektseite",
+    "u": "https://manegghof.ch/"
+   }
+  ]
+ },
+ {
+  "id": "zh-hurdaecker",
+  "region": "zh",
+  "name": "Überbauung Hurdäcker",
+  "geo": {
+   "street": "Hurdäckerstrasse",
+   "plz": "8049",
+   "ungenau": true,
+   "gwr": "Riedweg 3"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 52,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "in_bau",
+  "jahr": 2027,
+  "fertig": "2027 laut Projektseite",
+  "hinweis": "5 Mehrfamilienhäuser, 2½ bis 5½ Zimmer, Preise auf Anfrage. Eine Ankündigung im Netz nennt noch „ab 2030“, im Register steht aber „im Bau“.",
+  "quellen": [
+   {
+    "t": "Projektseite",
+    "u": "https://www.hurdaecker.ch/"
+   },
+   {
+    "t": "Markstein, Ankündigung",
+    "u": "https://markstein.ch/immobilien/a0e0900000dysnrea5de-projektankuendigung"
+   }
+  ]
+ },
+ {
+  "id": "zh-eich",
+  "region": "zh",
+  "name": "Eichstrasse 5 und 7",
+  "geo": {
+   "street": "Eichstrasse",
+   "plz": "8045",
+   "nr": "5",
+   "gwr": "Eichstrasse 7"
+  },
+  "bauherr": null,
+  "architekt": "horisberger wagen architekten",
+  "wohnungen": 34,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "jahr": null,
+  "fertig": "nach Vereinbarung, Bau läuft",
+  "hinweis": "Dazu 4 Ateliers. Beispiele aus Inseraten: 3½ Zimmer, 91 m² für 2,07 Mio.; 94 m² für 2,145 Mio.",
+  "quellen": [
+   {
+    "t": "novanest",
+    "u": "https://novanest.ch/de/projets-neufs/projets/b066faee-fc25-432f-afc0-3cd4d763d466"
+   },
+   {
+    "t": "Homegate, Inserat",
+    "u": "https://www.homegate.ch/kaufen/4003462947"
+   }
+  ],
+  "preisVon": 1230000,
+  "preisBis": 3950000,
+  "ppmVon": 22747,
+  "ppmBis": 22819
+ },
+ {
+  "id": "zh-neutor",
+  "region": "zh",
+  "name": "Neutor",
+  "geo": {
+   "street": "Birchstrasse",
+   "plz": "8050",
+   "ungenau": true
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 156,
+  "zusaetzlich": null,
+  "art": "26 Eigentum, 130 Miete",
+  "status": "geplant",
+  "jahr": null,
+  "fertig": "Verkaufsstart Sommer 2027",
+  "hinweis": "Früheres Industrieareal in Oerlikon. Ein Inserat für Birchstrasse 149 passt in der Grösse, die Adresse ist nicht bestätigt.",
+  "quellen": [
+   {
+    "t": "novanest, Zürich",
+    "u": "https://novanest.ch/de/projets-neufs/canton/zurich/zurich"
+   },
+   {
+    "t": "Neubauprojekte.ch",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen-mieten/zuerich/zuerich/ankuendigung-neubauprojekt-in-zuerich-oerlikon/"
+   }
+  ],
+  "unsicher": true
+ },
+ {
+  "id": "zh-stampf11",
+  "region": "zh",
+  "name": "Stampfenbrunnenstrasse 11",
+  "geo": {
+   "street": "Stampfenbrunnenstrasse",
+   "plz": "8048",
+   "nr": "11",
+   "gwr": "Stampfenbrunnenstrasse 11"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 15,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "in_bau",
+  "jahr": 2027,
+  "fertig": "30. April 2027",
+  "hinweis": "Neues Mehrfamilienhaus mit Eigentumswohnungen.",
+  "quellen": [
+   {
+    "t": "Moccetti Nufer",
+    "u": "https://moccetti-nufer.ch/neubau-mfh-stampfenbrunnenstrasse-11-in-8048-zuerich/"
+   }
+  ]
+ },
+ {
+  "id": "zh-olea",
+  "region": "zh",
+  "name": "Olea, Feldblumenweg 11",
+  "geo": {
+   "street": "Feldblumenweg",
+   "plz": "8048",
+   "nr": "11"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 7,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "jahr": 2027,
+  "fertig": "2027",
+  "hinweis": "Mehrfamilienhaus mit 7 Eigentumswohnungen.",
+  "quellen": [
+   {
+    "t": "erstbezug.ch",
+    "u": "https://www.erstbezug.ch/immobilie/haus/kaufen/zuerich/neubau-ersatzneubau-mehrfamilienhaus-317/"
+   }
+  ],
+  "preisVon": 1050000,
+  "preisBis": 3110000
+ },
+ {
+  "id": "zh-oetlis22",
+  "region": "zh",
+  "name": "Oetlisbergstrasse 22",
+  "geo": {
+   "street": "Oetlisbergstrasse",
+   "plz": "8053",
+   "nr": "22",
+   "gwr": "Oetlisbergstrasse 22"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 7,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "jahr": 2027,
+  "fertig": "1. November 2027",
+  "hinweis": "Mehrfamilienhaus mit 7 Wohnungen.",
+  "quellen": [
+   {
+    "t": "neubauprojekte.ch",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/zuerich/zuerich/mehrfamilienhaus-mit-7-wohneinheiten-6/"
+   }
+  ]
+ },
+ {
+  "id": "zh-the275",
+  "region": "zh",
+  "name": "The 275",
+  "geo": {
+   "street": "Wehntalerstrasse",
+   "plz": "8046",
+   "nr": "275",
+   "gwr": "Wehntalerstrasse 275"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 12,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "jahr": 2027,
+  "fertig": "31. Dezember 2027",
+  "hinweis": "Ersatzneubau, Preise auf Anfrage.",
+  "quellen": [
+   {
+    "t": "neubauprojekte.ch",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/zuerich/zuerich/ersatzneubau-mehrfamilienhaus-279/"
+   }
+  ]
+ },
+ {
+  "id": "zh-serenity",
+  "region": "zh",
+  "name": "Serenity",
+  "geo": {
+   "street": "Carl-Spitteler-Strasse",
+   "plz": "8053",
+   "nr": "50",
+   "gwr": "Carl-Spitteler-Strasse 50"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 11,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "jahr": null,
+  "fertig": "Baustart Mai 2027",
+  "hinweis": "Neubau in Witikon.",
+  "quellen": [
+   {
+    "t": "novanest, Zürich",
+    "u": "https://novanest.ch/de/projets-neufs/canton/zurich/zurich"
+   }
+  ]
+ },
+ {
+  "id": "zh-furttal79",
+  "region": "zh",
+  "name": "Furttalpark 79",
+  "geo": {
+   "street": "Furttalstrasse",
+   "plz": "8046",
+   "nr": "79",
+   "gwr": "Furttalstrasse 79"
+  },
+  "bauherr": "Patamnak Immobilien AG",
+  "architekt": null,
+  "wohnungen": 10,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "jahr": null,
+  "fertig": "offen",
+  "hinweis": "10 Wohnungen im Stockwerkeigentum.",
+  "quellen": [
+   {
+    "t": "novanest",
+    "u": "https://novanest.ch/de/projets-neufs/projets/73766f9a-ad58-4656-8770-afb547ca95cb"
+   }
+  ]
+ },
+ {
+  "id": "zh-seidel73",
+  "region": "zh",
+  "name": "Seidelhof73",
+  "geo": {
+   "street": "Robert-Seidel-Hof",
+   "plz": "8048",
+   "nr": "73"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 15,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "jahr": null,
+  "fertig": "offen",
+  "hinweis": "15 Eigentumswohnungen.",
+  "quellen": [
+   {
+    "t": "novanest",
+    "u": "https://novanest.ch/de/projets-neufs/projets/198963a2-85e0-42c1-8e42-a48720c5a5a6"
+   }
+  ]
+ },
+ {
+  "id": "zh-buchmatt",
+  "region": "zh",
+  "name": "Buchmatt",
+  "geo": {
+   "street": "Buchmattweg",
+   "plz": "8057",
+   "nr": "2",
+   "gwr": "Buchmattweg 2"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 18,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "jahr": null,
+  "fertig": "offen",
+  "hinweis": "Buchmattweg 2 und 4.",
+  "quellen": [
+   {
+    "t": "novanest, Kanton Zürich",
+    "u": "https://novanest.ch/de/projets-neufs/canton/zurich?retire=1"
+   }
+  ]
+ },
+ {
+  "id": "zh-aurora",
+  "region": "zh",
+  "name": "Aurora",
+  "geo": {
+   "street": "Richard-Kissling-Weg",
+   "plz": "8044",
+   "nr": "8",
+   "gwr": "Richard-Kissling-Weg 8"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 4,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "jahr": null,
+  "fertig": "offen",
+  "hinweis": "4 Eigentumswohnungen am Zürichberg.",
+  "quellen": [
+   {
+    "t": "novanest",
+    "u": "https://novanest.ch/de/projets-neufs/projets/fd144fce-54cd-42ac-beb6-d73585e40db5"
+   }
+  ]
+ },
+ {
+  "id": "zh-rad",
+  "region": "zh",
+  "name": "RAD-Areal",
+  "geo": {
+   "street": "Birchstrasse",
+   "plz": "8050",
+   "ungenau": true,
+   "dx": -140
+  },
+  "bauherr": "Mobimo",
+  "architekt": null,
+  "wohnungen": 150,
+  "zusaetzlich": null,
+  "art": "Miete und Eigentum",
+  "status": "geplant",
+  "jahr": 2030,
+  "fertig": "2030",
+  "hinweis": "Teil des früheren Industrieareals. Wettbewerb 2025 von HRS mit Michael Meier Marius Hug Architekten gewonnen. Der Punkt steht nur ungefähr.",
+  "quellen": [
+   {
+    "t": "HRS",
+    "u": "https://www.hrs.ch/en/news/hrs-gewinnt-gesamtleistungswettbewerb-in-oerlikon"
+   },
+   {
+    "t": "Immobilien Business",
+    "u": "https://www.immobilienbusiness.ch/en/regionen/2025-05-22/zuerich-siegerprojekt-fuer-wohnbauten-auf-rad-areal-gekuert/"
+   }
+  ]
+ },
+ {
+  "id": "zh-leimbacherhof",
+  "region": "zh",
+  "name": "Leimbacherhof",
+  "geo": {
+   "street": "Leimbachstrasse",
+   "plz": "8041",
+   "nr": "36",
+   "gwr": "Leimbachstrasse 36"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": null,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "geplant",
+  "jahr": null,
+  "fertig": "Verkaufsstart Anfang 2027",
+  "hinweis": null,
+  "quellen": [
+   {
+    "t": "novanest, Zürich",
+    "u": "https://novanest.ch/de/projets-neufs/canton/zurich/zurich"
+   }
+  ]
+ },
+ {
+  "id": "zh-lymhof",
+  "region": "zh",
+  "name": "Lymhof",
+  "geo": {
+   "street": "Brandstrasse",
+   "plz": "8952",
+   "ungenau": true,
+   "gwr": "Wiesenstrasse 8"
+  },
+  "bauherr": "Geistlich Immobilien",
+  "architekt": null,
+  "wohnungen": 346,
+  "zusaetzlich": null,
+  "art": "Miete",
+  "status": "in_bau",
+  "jahr": 2027,
+  "fertig": "etappenweise Juli bis November 2027",
+  "hinweis": "Nördlich vom Bahnhof Schlieren, mit Hotel und Gewerbe. Andere Quellen nennen 350 Wohnungen.",
+  "quellen": [
+   {
+    "t": "Limmattaler Zeitung",
+    "u": "https://www.limmattalerzeitung.ch/limmattal/region-limmattal/schlieren-beim-bahnhof-schlieren-entstehen-jetzt-nochmals-fast-350-wohnungen-spatenstich-fuer-lymhof-ist-erfolgt-ld.2672439"
+   },
+   {
+    "t": "amRietpark",
+    "u": "https://www.amrietpark.ch/"
+   }
+  ]
+ },
+ {
+  "id": "zh-sky",
+  "region": "zh",
+  "name": "SKY, Hochbord",
+  "geo": {
+   "street": "Am Stadtrand",
+   "plz": "8600",
+   "nr": "41",
+   "gwr": "Am Stadtrand 41.1"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 150,
+  "zusaetzlich": null,
+  "art": "Miete",
+  "status": "in_bau",
+  "jahr": 2027,
+  "fertig": "1. April 2027",
+  "hinweis": "Hochhaus beim Bahnhof Stettbach. Mieten in Inseraten: 1810 bis 4030 Franken im Monat.",
+  "quellen": [
+   {
+    "t": "Homegate, Inserat",
+    "u": "https://www.homegate.ch/mieten/4003449200"
+   }
+  ]
+ },
+ {
+  "id": "zh-yardino",
+  "region": "zh",
+  "name": "Yardino",
+  "geo": {
+   "street": "Hochbordstrasse",
+   "plz": "8600",
+   "nr": "15"
+  },
+  "bauherr": "Beerstechers Hofgarten KLG",
+  "architekt": "Caruso St John Architects",
+  "wohnungen": 255,
+  "zusaetzlich": null,
+  "art": null,
+  "status": "baugesuch",
+  "jahr": 2029,
+  "fertig": "Winter 2029",
+  "hinweis": "2 Wohntürme und 9 Mehrfamilienhäuser. Baugesuch BG 2026-0140, Baustart Sommer 2027 geplant.",
+  "quellen": [
+   {
+    "t": "Projektseite",
+    "u": "https://yardino.ch/"
+   },
+   {
+    "t": "Tages-Anzeiger",
+    "u": "https://www.tagesanzeiger.ch/wohnen-duebendorf-soll-zwei-neue-90-meter-hochhaeuser-erhalten1-703798469229"
+   }
+  ]
+ },
+ {
+  "id": "zh-younic",
+  "region": "zh",
+  "name": "Younic",
+  "geo": {
+   "street": "Sonnentalstrasse",
+   "plz": "8600",
+   "ungenau": true,
+   "gwr": "Industriestrasse 1d"
+  },
+  "bauherr": "UBS (Sima)",
+  "architekt": null,
+  "wohnungen": 228,
+  "zusaetzlich": null,
+  "art": "Miete",
+  "status": "fertig",
+  "jahr": 2025,
+  "fertig": "2025 laut Bundesregister",
+  "hinweis": "Auf der Seite der Eigentümerin stehen 336 Wohnungen, bei Bauteilherstellern 228. Das Register führt hier zwei Gruppen mit zusammen 228.",
+  "quellen": [
+   {
+    "t": "UBS",
+    "u": "https://www.ubs.com/ch/de/assetmanagement/insights/asset-class-perspectives/real-estate/immo-update/articles/sima-younic.html"
+   }
+  ]
+ },
+ {
+  "id": "zh-birchlen21",
+  "region": "zh",
+  "name": "Birchlenstrasse 21",
+  "geo": {
+   "street": "Birchlenstrasse",
+   "plz": "8600",
+   "nr": "20",
+   "ungenau": true,
+   "gwr": "Birchlenstrasse 21b"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 34,
+  "zusaetzlich": null,
+  "art": "Miete",
+  "status": "fertig",
+  "jahr": 2026,
+  "fertig": "2026",
+  "hinweis": "Mietwohnungen mit Tiefgarage.",
+  "quellen": [
+   {
+    "t": "genossenschaftsscout.ch",
+    "u": "https://www.genossenschaftsscout.ch/neubauten-zuerich"
+   }
+  ],
+  "unsicher": false
+ },
+ {
+  "id": "zh-elly",
+  "region": "zh",
+  "name": "Elly, Glattpark",
+  "geo": {
+   "street": "Glattparkstrasse",
+   "plz": "8152",
+   "ungenau": true,
+   "gwr": "Glattparkstrasse 21.4"
+  },
+  "bauherr": "Mettler Entwickler",
+  "architekt": null,
+  "wohnungen": 262,
+  "zusaetzlich": null,
+  "art": "Miete",
+  "status": "bewilligt",
+  "jahr": 2029,
+  "fertig": "Frühling 2029",
+  "hinweis": "3 Gebäude an der Kreuzung Thurgauerstrasse und Glattparkstrasse.",
+  "quellen": [
+   {
+    "t": "Projektseite",
+    "u": "https://www.elly-glattpark.ch/home"
+   },
+   {
+    "t": "Mettler Entwickler",
+    "u": "https://mettler-entwickler.ch/projects/elly-glattpark"
+   }
+  ]
+ },
+ {
+  "id": "zh-glattpark8168",
+  "region": "zh",
+  "name": "Glattpark 8168",
+  "geo": {
+   "street": "Boulevard Lilienthal",
+   "plz": "8152",
+   "ungenau": true,
+   "gwr": "Boulevard Lilienthal 30"
+  },
+  "bauherr": "PUBLICA",
+  "architekt": null,
+  "wohnungen": 198,
+  "zusaetzlich": null,
+  "art": "Miete",
+  "status": "in_bau",
+  "jahr": 2028,
+  "fertig": "Mitte 2028",
+  "hinweis": "Baubeginn laut Planer Frühling 2026.",
+  "quellen": [
+   {
+    "t": "Ralbau",
+    "u": "https://ralbau.ch/projekte/glattpark-8168"
+   },
+   {
+    "t": "Tages-Anzeiger",
+    "u": "https://www.tagesanzeiger.ch/glattpark-in-opfikon-460-neue-mietwohnungen-geplant-849435922360"
+   }
+  ]
+ },
+ {
+  "id": "zh-ruemlang",
+  "region": "zh",
+  "name": "Siedlung Rümlang, Bauetappe 2",
+  "geo": {
+   "street": "Tempelhofstrasse",
+   "plz": "8153",
+   "ungenau": true,
+   "gwr": "Tempelhofstrasse 7b"
+  },
+  "bauherr": "Baugenossenschaft Röntgenhof Zürich",
+  "architekt": null,
+  "wohnungen": 139,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "in_bau",
+  "jahr": 2027,
+  "fertig": "Frühling bis Spätsommer 2027",
+  "hinweis": "5 Neubauten mit zusammen 139 statt 103 Wohnungen, die erste Etappe ist bezogen. Das Register zeigt nur die laufende Etappe.",
+  "quellen": [
+   {
+    "t": "Röntgenhof",
+    "u": "https://www.roentgenhof.ch/aktuelles/bauprojekte/ersatzneubau-siedlung-ruemlang-bauetappe-2/"
+   }
+  ]
+ },
+ {
+  "id": "zh-chasern",
+  "region": "zh",
+  "name": "Quartier Chasern",
+  "geo": {
+   "street": "Chasernweg",
+   "plz": "8302",
+   "ungenau": true
+  },
+  "bauherr": "Baugenossenschaft Silu",
+  "architekt": null,
+  "wohnungen": 130,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "geplant",
+  "jahr": null,
+  "fertig": "Neubau ab 2028 oder 2029",
+  "hinweis": "Rund 130 preisgünstige Wohnungen in Kloten.",
+  "quellen": [
+   {
+    "t": "Tages-Anzeiger",
+    "u": "https://www.tagesanzeiger.ch/kloten-130-neue-wohnungen-im-quartier-chasern-geplant-382218194173"
+   }
+  ]
+ },
+ {
+  "id": "zh-obstgarten",
+  "region": "zh",
+  "name": "Arealüberbauung Obstgarten",
+  "geo": {
+   "street": "Obstgartenstrasse",
+   "plz": "8302",
+   "ungenau": true,
+   "gwr": "Obstgartenstrasse 3"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 76,
+  "zusaetzlich": null,
+  "art": null,
+  "status": "in_bau",
+  "jahr": 2028,
+  "fertig": "2028",
+  "hinweis": "3 Mehrfamilienhäuser mit Ateliers, Baustart März 2026.",
+  "quellen": [
+   {
+    "t": "lilin ag",
+    "u": "https://www.lilin.ch/projekt/ogs/"
+   },
+   {
+    "t": "Bauconstruct",
+    "u": "https://www.bauconstruct-services.ch/projekte/arealueberbauung-obstgarten-kloten/"
+   }
+  ]
+ },
+ {
+  "id": "zh-bassersdorf44",
+  "region": "zh",
+  "name": "Klotenerstrasse Bassersdorf",
+  "geo": {
+   "street": "Klotenerstrasse",
+   "plz": "8303",
+   "ungenau": true,
+   "gwr": "Klotenerstrasse"
+  },
+  "bauherr": "HIG Immobilien Anlagestiftung",
+  "architekt": null,
+  "wohnungen": 44,
+  "zusaetzlich": null,
+  "art": null,
+  "status": "bewilligt",
+  "jahr": null,
+  "fertig": "Baustart nötig bis April 2027",
+  "hinweis": "2 Blöcke im Ortskern. Ohne Baustart bis April 2027 verfällt die Bewilligung.",
+  "quellen": [
+   {
+    "t": "Tages-Anzeiger",
+    "u": "https://www.tagesanzeiger.ch/bassersdorf-baubewilligung-fuer-44-wohnungen-droht-erneut-zu-verfallen-331527420291"
+   }
+  ]
+ },
+ {
+  "id": "zh-opfikoner43",
+  "region": "zh",
+  "name": "Opfikonerstrasse 43",
+  "geo": {
+   "street": "Opfikonerstrasse",
+   "plz": "8304",
+   "nr": "43",
+   "gwr": "Opfikonerstrasse 43"
+  },
+  "bauherr": "Atlantis AG",
+  "architekt": null,
+  "wohnungen": 12,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "bewilligt",
+  "jahr": 2028,
+  "fertig": "Winter 2028",
+  "hinweis": "Mehrfamilienhaus in Wallisellen. Der Entwickler nennt 12 Eigentumswohnungen, das Register 21 Wohnungen.",
+  "quellen": [
+   {
+    "t": "Atlantis AG",
+    "u": "https://www.atlantis.ch/projekte/opfikonerstrasse-wallisellen/"
+   }
+  ]
+ },
+ {
+  "id": "zh-zwhatt-h1",
+  "region": "zh",
+  "name": "Zwhatt, Holzhochhaus",
+  "geo": {
+   "street": "Althardstrasse",
+   "plz": "8105",
+   "ungenau": true,
+   "gwr": "Hardstrasse 6"
+  },
+  "bauherr": "Pensimo",
+  "architekt": null,
+  "wohnungen": 156,
+  "zusaetzlich": null,
+  "art": "Miete",
+  "status": "fertig",
+  "jahr": 2025,
+  "fertig": "Bezug ab August 2025",
+  "hinweis": "75 Meter hohes Hochhaus in Holz-Hybrid.",
+  "quellen": [
+   {
+    "t": "Tages-Anzeiger",
+    "u": "https://www.tagesanzeiger.ch/erstbezug-der-mietwohnungen-im-holzhochhaus-in-regensdorf-698355279134"
+   },
+   {
+    "t": "Projektseite",
+    "u": "https://www.zwhatt.ch/de-ch/alles-ueber-zwhatt/auf-einen-blick.html"
+   }
+  ]
+ },
+ {
+  "id": "zh-zwhatt-turm",
+  "region": "zh",
+  "name": "Zwhatt, Wohnturm",
+  "geo": {
+   "street": "Althardstrasse",
+   "plz": "8105",
+   "ungenau": true,
+   "gwr": "Hardstrasse 10"
+  },
+  "bauherr": "Pensimo",
+  "architekt": null,
+  "wohnungen": 165,
+  "zusaetzlich": null,
+  "art": "Miete",
+  "status": "fertig",
+  "jahr": 2026,
+  "fertig": "Bezug ab September 2026",
+  "hinweis": "1½ bis 4½ Zimmer. Weitere Gebäude auf dem Areal sind für 2030/31 angekündigt.",
+  "quellen": [
+   {
+    "t": "Zwhatt, Wohnturm",
+    "u": "https://www.zwhatt.ch/de-ch/wohnungen/wohnturm.html"
+   }
+  ]
+ },
+ {
+  "id": "zh-waesserwiesen",
+  "region": "zh",
+  "name": "Wässerwiesen",
+  "geo": {
+   "street": "Kirchweg",
+   "plz": "8604",
+   "nr": "6",
+   "gwr": "Kirchweg 8"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 12,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "jahr": 2027,
+  "fertig": "ab Juni 2027",
+  "hinweis": "2 Mehrfamilienhäuser in Volketswil, 2½ und 3½ Zimmer.",
+  "quellen": [
+   {
+    "t": "Homegate, Inserat",
+    "u": "https://www.homegate.ch/kaufen/4002971717"
+   }
+  ],
+  "preisVon": 980000,
+  "preisBis": 1130000
+ },
+ {
+  "id": "zh-isengrund",
+  "region": "zh",
+  "name": "Isengrundstrasse Adliswil",
+  "geo": {
+   "street": "Isengrundstrasse",
+   "plz": "8134",
+   "ungenau": true,
+   "gwr": "Isengrundstrasse 6"
+  },
+  "bauherr": "Swiss Life",
+  "architekt": null,
+  "wohnungen": 77,
+  "zusaetzlich": null,
+  "art": "Miete",
+  "status": "in_bau",
+  "jahr": 2027,
+  "fertig": "Frühling 2027",
+  "hinweis": "72 Wohnungen und 5 Reihenhäuser. Vermietung seit August 2026.",
+  "quellen": [
+   {
+    "t": "Projektseite",
+    "u": "https://www.isengrundstrasse-adliswil.ch/"
+   }
+  ]
+ },
+ {
+  "id": "zh-kilchbergstr",
+  "region": "zh",
+  "name": "Kilchbergstrasse Adliswil",
+  "geo": {
+   "street": "Kilchbergstrasse",
+   "plz": "8134",
+   "ungenau": true
+  },
+  "bauherr": "Thalwiler Genossenschaft",
+  "architekt": null,
+  "wohnungen": 37,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "geplant",
+  "jahr": null,
+  "fertig": "offen",
+  "hinweis": "2 neue Wohnblöcke ersetzen Häuser, die 80 Jahre alt sind.",
+  "quellen": [
+   {
+    "t": "bezirk.ch",
+    "u": "https://bezirk.ch/adliswil/thalwiler-genossenschaft-plant-in-adliswil-37-gunstige-wohnungen/"
+   }
+  ]
+ },
+ {
+  "id": "zh-schiedhalden32",
+  "region": "zh",
+  "name": "Schiedhaldensteig 32",
+  "geo": {
+   "street": "Schiedhaldensteig",
+   "plz": "8700",
+   "nr": "32a",
+   "gwr": "Schiedhaldensteig 32a"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 4,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "geplant",
+  "jahr": 2027,
+  "fertig": "Sommer oder Herbst 2027",
+  "hinweis": "4 Eigentumswohnungen laut Portal. Das Register meldet 12 Wohnungen in der ganzen Überbauung, noch nicht bewilligt.",
+  "quellen": [
+   {
+    "t": "Homegate, Küsnacht",
+    "u": "https://www.homegate.ch/buy/real-estate/city-kuesnacht-zh/matching-list?ac=3"
+   }
+  ]
+ },
+ {
+  "id": "zh-velara",
+  "region": "zh",
+  "name": "Velara",
+  "geo": {
+   "street": "Küsnachterstrasse",
+   "plz": "8126",
+   "ungenau": true
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": null,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "geplant",
+  "jahr": null,
+  "fertig": "Verkaufsstart Anfang 2027",
+  "hinweis": "Zumikon. Zahl der Wohnungen nicht gefunden.",
+  "quellen": [
+   {
+    "t": "neubauprojekte.ch",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/zuerich/zumikon/neubau-mehrfamilienhaus-mit-tiefgarage-634/"
+   }
+  ],
+  "unsicher": true
+ },
+ {
+  "id": "lu-hochhuesliweid",
+  "region": "lu",
+  "name": "Hochhüsliweid",
+  "geo": {
+   "street": "Hochhüsliweid",
+   "plz": "6006",
+   "ungenau": true,
+   "gwr": "Hochhüsliweid 16"
+  },
+  "bauherr": "SBL Wohnbaugenossenschaft Luzern",
+  "architekt": null,
+  "wohnungen": 103,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "in_bau",
+  "jahr": 2027,
+  "fertig": "ab Ende 2027",
+  "hinweis": "Holzbau im Würzenbach, rund 60 Mio. Franken. Vermietung ab Frühjahr 2027.",
+  "quellen": [
+   {
+    "t": "Projektseite",
+    "u": "https://www.hochhuesliweid-luzern.ch/home"
+   },
+   {
+    "t": "Baublatt",
+    "u": "https://www.baublatt.ch/bauprojekte/spatenstich-fuer-neue-siedlung-hochhuesliweid-in-luzern-erfolgt-37854"
+   }
+  ]
+ },
+ {
+  "id": "lu-amrain",
+  "region": "lu",
+  "name": "Am Rain, Geissenstein",
+  "geo": {
+   "street": "Untergeissenstein",
+   "plz": "6005",
+   "ungenau": true,
+   "gwr": "Am Rain 10"
+  },
+  "bauherr": "EBG",
+  "architekt": null,
+  "wohnungen": 60,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "bewilligt",
+  "jahr": 2029,
+  "fertig": "Anfang 2029",
+  "hinweis": "Rund 40 Mio. Franken. Baustart war für Mitte 2026 vorgesehen.",
+  "quellen": [
+   {
+    "t": "Luzerner Zeitung",
+    "u": "https://www.luzernerzeitung.ch/zentralschweiz/stadt-region-luzern/stadt-luzern-im-geissenstein-gebiet-entstehen-60-neue-genossenschaftswohnungen-ld.2798027"
+   }
+  ]
+ },
+ {
+  "id": "lu-reusszopf",
+  "region": "lu",
+  "name": "Reusszopf",
+  "geo": {
+   "street": "Reusszopf",
+   "plz": "6015",
+   "ungenau": true,
+   "gwr": "Reusszopf 9"
+  },
+  "bauherr": "Baugenossenschaft Reussbühl und Partner",
+  "architekt": null,
+  "wohnungen": 82,
+  "zusaetzlich": null,
+  "art": "Miete, die Hälfte gemeinnützig",
+  "status": "in_bau",
+  "jahr": 2027,
+  "fertig": "ab November 2027",
+  "hinweis": "Neue Siedlung in Reussbühl.",
+  "quellen": [
+   {
+    "t": "swissinfo",
+    "u": "https://www.swissinfo.ch/ger/in-reussb%C3%BChl-lu-werden-80-neue-wohnungen-gebaut/89641809"
+   },
+   {
+    "t": "Blick",
+    "u": "https://www.blick.ch/schweiz/zentralschweiz/luzern/neue-teils-gemeinnuetzige-siedlung-in-reussbuehl-werden-80-neue-wohnungen-gebaut-id21029251.html"
+   }
+  ]
+ },
+ {
+  "id": "lu-libellenhof",
+  "region": "lu",
+  "name": "Libellenhof, 2. Etappe",
+  "geo": {
+   "street": "Libellenstrasse",
+   "plz": "6004",
+   "ungenau": true,
+   "gwr": "Libellenstrasse 27"
+  },
+  "bauherr": "Wohngenossenschaft Libellenhof",
+  "architekt": null,
+  "wohnungen": 138,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "bewilligt",
+  "jahr": null,
+  "fertig": "Baustart 2. Quartal 2027",
+  "hinweis": "Ersatzneubau. Bauträger bitte auf der Projektseite prüfen.",
+  "quellen": [
+   {
+    "t": "Projektseite",
+    "u": "https://www.libellenhof-luzern.ch/siedlung"
+   }
+  ]
+ },
+ {
+  "id": "lu-ruessegg",
+  "region": "lu",
+  "name": "Rüüssegg",
+  "geo": {
+   "street": "Seetalplatz",
+   "plz": "6020",
+   "ungenau": true
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 344,
+  "zusaetzlich": null,
+  "art": "100 Eigentum, übrige Miete",
+  "status": "in_bau",
+  "jahr": 2029,
+  "fertig": "bis Ende 2029, erste Eigentumswohnungen laut Inserat ab Herbst 2027",
+  "hinweis": "Beim Seetalplatz, Spatenstich am 24. September 2026. Inserat: 3½ Zimmer, 94 m² für 705 000 Franken.",
+  "quellen": [
+   {
+    "t": "Gemeinde Emmen",
+    "u": "https://www.emmen.ch/aktuellesinformationen/2994988"
+   },
+   {
+    "t": "neubauprojekte.ch",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/luzern/emmenbruecke/rueuessegg-fluss-stadt-land/"
+   }
+  ],
+  "preisVon": 705000,
+  "ppmVon": 7500,
+  "ppmBis": 7500
+ },
+ {
+  "id": "lu-pilatustower",
+  "region": "lu",
+  "name": "Pilatus Tower",
+  "geo": {
+   "street": "Am Mattenhof",
+   "plz": "6010",
+   "nr": "1",
+   "gwr": "Am Mattenhof 1"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 233,
+  "zusaetzlich": null,
+  "art": "167 Eigentum, 66 Miete",
+  "status": "fertig",
+  "jahr": 2026,
+  "fertig": "Bezug ab Herbst 2026",
+  "hinweis": "113 Meter hoch, 36 Etagen. Mieten in Inseraten für 2½ Zimmer rund 2570 bis 2680 Franken im Monat.",
+  "quellen": [
+   {
+    "t": "Luzerner Zeitung",
+    "u": "https://www.luzernerzeitung.ch/zentralschweiz/stadt-region-luzern/pilatus-tower-in-kriens-bezug-des-hoechsten-hochhauses-beginnt-ld.4244160"
+   },
+   {
+    "t": "Homegate, Inserat",
+    "u": "https://www.homegate.ch/mieten/4003466379"
+   }
+  ],
+  "preisVon": 2400000
+ },
+ {
+  "id": "lu-mattenplatz",
+  "region": "lu",
+  "name": "Mattenplatz",
+  "geo": {
+   "street": "Nidfeldstrasse",
+   "plz": "6010",
+   "ungenau": true
+  },
+  "bauherr": "Gesellschaft für Immobilien-Anlagewerte AG, Anliker",
+  "architekt": null,
+  "wohnungen": 141,
+  "zusaetzlich": null,
+  "art": "92 Eigentum, 49 Miete",
+  "status": "kurz_vor",
+  "jahr": 2026,
+  "fertig": "Ende 2026",
+  "hinweis": "Früheres Heggli-Areal. Alle Eigentumswohnungen sind laut Anbieter verkauft.",
+  "quellen": [
+   {
+    "t": "Projektseite",
+    "u": "https://www.mattenplatz.ch/vorabseite/projekt"
+   },
+   {
+    "t": "Luzerner Zeitung",
+    "u": "https://www.luzernerzeitung.ch/zentralschweiz/luzern/mattenplatz-kriens-neue-ueberbauung-mit-141-wohnungen-ld.1238214"
+   }
+  ]
+ },
+ {
+  "id": "lu-eichhof",
+  "region": "lu",
+  "name": "Eichhof West",
+  "geo": {
+   "street": "Langsägestrasse",
+   "plz": "6010",
+   "ungenau": true,
+   "gwr": "Langsägestrasse 17b"
+  },
+  "bauherr": "BVK Pensionskasse",
+  "architekt": null,
+  "wohnungen": 234,
+  "zusaetzlich": null,
+  "art": "Miete",
+  "status": "kurz_vor",
+  "jahr": 2026,
+  "fertig": "etappenweise 2026",
+  "hinweis": "Dazu rund 6000 m² Büro und Gewerbe. Laut Register sind 131 Wohnungen fertig und 103 im Bau.",
+  "quellen": [
+   {
+    "t": "BVK, Eichhof West",
+    "u": "https://bvk.ch/de/immobilien/metropol/eichhof-west"
+   }
+  ]
+ },
+ {
+  "id": "lu-tschuopis",
+  "region": "lu",
+  "name": "Littau West, Areal Tschuopis",
+  "geo": {
+   "street": "Tschuopis",
+   "plz": "6014",
+   "ungenau": true
+  },
+  "bauherr": "Stadt Luzern (Landeigentümerin)",
+  "architekt": null,
+  "wohnungen": 98,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "geplant",
+  "jahr": null,
+  "fertig": "offen, Baurecht ausgeschrieben",
+  "hinweis": "Im August 2026 erneut an gemeinnützige Bauträger ausgeschrieben. Später sollen 270 weitere Wohnungen folgen.",
+  "quellen": [
+   {
+    "t": "Stadt Luzern, Projektseite",
+    "u": "https://www.stadtluzern.ch/projekte/bau/71785"
+   },
+   {
+    "t": "blue News",
+    "u": "https://www.bluewin.ch/de/news/schweiz/stadt-luzern-plant-98-gemeinnuetzige-wohnungen-in-littau-li.2418557"
+   }
+  ]
+ },
+ {
+  "id": "lu-horw-bach",
+  "region": "lu",
+  "name": "Siedlung Bachstrasse Horw",
+  "geo": {
+   "street": "Bachstrasse",
+   "plz": "6048",
+   "ungenau": true
+  },
+  "bauherr": "Baugenossenschaft Familie Horw",
+  "architekt": null,
+  "wohnungen": 161,
+  "zusaetzlich": null,
+  "art": "Miete (gemeinnützig)",
+  "status": "baugesuch",
+  "jahr": null,
+  "fertig": "offen",
+  "hinweis": "Rund 71 Mio. Franken, nur 21 Parkplätze. Soll die grösste autofreie Siedlung der Zentralschweiz werden.",
+  "quellen": [
+   {
+    "t": "zentralplus",
+    "u": "https://www.zentralplus.ch/wohnen-bauen/hier-entstehen-161-neue-und-guenstige-wohnungen-2896418/"
+   },
+   {
+    "t": "Luzerner Zeitung",
+    "u": "https://www.luzernerzeitung.ch/zentralschweiz/stadt-region-luzern/autofreie-siedlung-in-horw-ziegeleipark-als-vorbild-ld.4231182"
+   }
+  ]
+ },
+ {
+  "id": "lu-horw-kirchweg",
+  "region": "lu",
+  "name": "Kirchweg 4 Horw",
+  "geo": {
+   "street": "Kirchweg",
+   "plz": "6048",
+   "nr": "5",
+   "ungenau": true
+  },
+  "bauherr": "Römisch-katholische Kirchgemeinde Horw",
+  "architekt": null,
+  "wohnungen": 6,
+  "zusaetzlich": null,
+  "art": null,
+  "status": "baugesuch",
+  "jahr": null,
+  "fertig": "offen",
+  "hinweis": "Dreistöckiges Haus mit sechs 4½-Zimmer-Wohnungen, rund 4 Mio. Franken. Baugesuch lag im Herbst 2026 auf.",
+  "quellen": [
+   {
+    "t": "zentralplus",
+    "u": "https://www.zentralplus.ch/news/hier-will-die-kirche-neue-wohnungen-bauen-2894974/"
+   }
+  ]
+ },
+ {
+  "id": "lu-chrischona",
+  "region": "lu",
+  "name": "Chrischona-Areal Kastanienbaum",
+  "geo": {
+   "street": "Kastanienbaumstrasse",
+   "plz": "6047",
+   "ungenau": true
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 45,
+  "zusaetzlich": null,
+  "art": "30 Eigentum, übrige Miete",
+  "status": "geplant",
+  "jahr": null,
+  "fertig": "offen, Bebauungsplan in Arbeit",
+  "hinweis": "10 Gebäude auf rund 30 000 m². Der Punkt steht nur ungefähr.",
+  "quellen": [
+   {
+    "t": "zentralplus",
+    "u": "https://www.zentralplus.ch/wohnen-bauen/neue-luxus-wohnlage-am-vierwaldstaettersee-das-ist-geplant-2869501/"
+   }
+  ]
+ },
+ {
+  "id": "lu-neuschwand",
+  "region": "lu",
+  "name": "Neuschwand (Herdschwand)",
+  "geo": {
+   "street": "Gerliswilstrasse",
+   "plz": "6020",
+   "ungenau": true
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 153,
+  "zusaetzlich": null,
+  "art": "Miete",
+  "status": "in_bau",
+  "jahr": 2030,
+  "fertig": "bis 2030",
+  "hinweis": "Der Rückbau hat begonnen. Der Punkt steht nur ungefähr.",
+  "quellen": [
+   {
+    "t": "Luzerner Zeitung",
+    "u": "https://www.luzernerzeitung.ch/zentralschweiz/stadt-region-luzern/emmenbruecke-rueckbau-fuer-ueberbauung-neuschwand-hat-begonnen-ld.4250774"
+   }
+  ]
+ },
+ {
+  "id": "lu-oberewiese",
+  "region": "lu",
+  "name": "Obere Wiese 13",
+  "geo": {
+   "street": "Obere Wiese",
+   "plz": "6020",
+   "ungenau": true
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 8,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "jahr": 2027,
+  "fertig": "3. Quartal 2027",
+  "hinweis": "Mehrfamilienhaus mit 8 Wohnungen. Nur aus einem Portal.",
+  "quellen": [
+   {
+    "t": "alle-immobilien.ch",
+    "u": "https://www.alle-immobilien.ch/en/buy/apartment/at-emmenbruecke"
+   }
+  ]
+ },
+ {
+  "id": "lu-udligenswil5",
+  "region": "lu",
+  "name": "Meierskappelstrasse 5A und 5B",
+  "geo": {
+   "street": "Meierskappelstrasse",
+   "plz": "6044",
+   "ungenau": true,
+   "gwr": "Meierskappelstrasse 5a"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": null,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "fertig",
+  "jahr": 2022,
+  "fertig": "2022 laut Bundesregister",
+  "hinweis": "2 Mehrfamilienhäuser in Udligenswil. Das Portal führt sie noch als Neubau.",
+  "quellen": [
+   {
+    "t": "novanest",
+    "u": "https://novanest.ch/de/projets-neufs/projets/5cbe92b9-17c5-4636-a2ff-745330813c4e"
+   }
+  ]
+ },
+ {
+  "id": "lu-rotsee8",
+  "region": "lu",
+  "name": "Rotseehöhe 8",
+  "geo": {
+   "street": "Rotseehöhe",
+   "plz": "6006",
+   "nr": "8",
+   "gwr": "Rotseehöhe 8"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": 5,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "jahr": 2026,
+  "fertig": "ab November 2026",
+  "hinweis": "5 Eigentumswohnungen, 3½ und 4½ Zimmer.",
+  "quellen": [
+   {
+    "t": "neubauprojekte.ch",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/luzern/luzern/5-eigentumswohnungen-in-luzern-nahe-rotsee/"
+   }
+  ],
+  "preisVon": 1750000,
+  "preisBis": 1950000
+ },
+ {
+  "id": "lu-k46",
+  "region": "lu",
+  "name": "K46, Kellerstrasse 46",
+  "geo": {
+   "street": "Kellerstrasse",
+   "plz": "6005",
+   "nr": "46",
+   "gwr": "Kellerstrasse 46"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": null,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "jahr": null,
+  "fertig": "offen",
+  "hinweis": "3½ Zimmer ab 1,32 Mio. Franken.",
+  "quellen": [
+   {
+    "t": "neubauprojekte.ch",
+    "u": "https://www.neubauprojekte.ch/listing/kaufen/luzern/st-niklausen-lu/k46-luzern-sonnige-3-5-zimmer-neubauwohnung-an-begehrter-lage/"
+   }
+  ],
+  "preisVon": 1320000
+ },
+ {
+  "id": "lu-chaeppeli7",
+  "region": "lu",
+  "name": "Chäppelimattstrasse 7",
+  "geo": {
+   "street": "Chäppelimattstrasse",
+   "plz": "6030",
+   "ungenau": true,
+   "gwr": "Chäppelimattstrasse 7"
+  },
+  "bauherr": null,
+  "architekt": null,
+  "wohnungen": null,
+  "zusaetzlich": null,
+  "art": "Eigentum",
+  "status": "verkauf",
+  "jahr": null,
+  "fertig": "offen",
+  "hinweis": "3½ und 4½ Zimmer in Ebikon.",
+  "quellen": [
+   {
+    "t": "neubauprojekte.ch, Luzern",
+    "u": "https://www.neubauprojekte.ch/neubauobjekte/luzern/luzern/"
+   }
+  ],
+  "preisVon": 980000,
+  "preisBis": 1880000
  }
 ]
