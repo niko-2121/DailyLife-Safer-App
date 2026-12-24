@@ -176,7 +176,7 @@ export function placeOut(p: Any) {
 }
 async function place(start: URL, original: string, key: string) {
   if (!isGoogle(start)) return { ok: false, error: "no_maps" };
-  const done = (u: URL) => { const q = parseMaps(u); return /\/maps/.test(u.pathname) && !!q.text; };
+  const done = (u: URL) => { const q = parseMaps(u); return (/\/maps/.test(u.pathname) || /^maps\.google\./.test(u.hostname)) && !!q.text; };
   const { url, res } = await follow(start, HEAD, done, isGoogle);
   let q = parseMaps(url);
   if (res) {
