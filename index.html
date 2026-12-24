@@ -1521,6 +1521,13 @@ html.intro-on #hubs { visibility: hidden; }
 .ar-tx { display: grid; gap: 3px; min-width: 0; } .ar-tx b { font: 700 15px/1.25 var(--body); overflow-wrap: anywhere; } .ar-tx small { font: 13px/1.35 var(--body); color: var(--muted); }
 .ar-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 5px; }
 .mv-l { margin: 4px 0 8px; } .mv-new { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 12px 0 16px; }
+
+/* Schnell per Link */
+.lk-box { padding: 12px; border-radius: 14px; background: color-mix(in srgb, var(--sc, #F3D36B) 26%, #fff); }
+.lk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: start; }
+#rfLink { width: 100%; min-height: 48px; padding: 12px 14px; font: 16px/1.4 var(--body); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 14px; resize: vertical; }
+.lk-shop { display: grid; gap: 6px; justify-items: start; margin-top: -6px; }
+#urlLinkBox[hidden] { display: none; }
 .hright{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:none}
 .app-share{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 13px var(--body);cursor:pointer;white-space:nowrap;box-shadow:0 6px 16px -10px rgba(0,0,0,.35)}
 .app-share:active{transform:scale(.96)}
@@ -1691,6 +1698,7 @@ body.snapview #shareBtn{display:none!important}
       <label class="fld"><span class="lbl" id="urlLbl">Link zum Produkt</span>
         <input id="url" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="https://shop.de/produkt">
       </label>
+      <div class="lk-shop" id="urlLinkBox" hidden><button type="button" class="btn" id="urlGo">Daten vom Link holen</button><p class="small" id="urlLinkMsg" role="status">Füllt Name, Preis und Bild aus.</p></div>
 
       <div class="fld">
         <span class="lbl" id="photoLbl">Produktfoto</span>
@@ -2039,6 +2047,11 @@ body.snapview #shareBtn{display:none!important}
   <div class="sheet form-sheet" role="dialog" aria-modal="true" aria-labelledby="rfT">
     <h2 id="rfT">Restaurant / Bar hinzufügen</h2>
     <form class="form" id="rfF" novalidate>
+      <div class="fld lk-box" id="rfLinkBox" hidden>
+        <label class="lbl" for="rfLink">Schnell per Google-Maps-Link</label>
+        <div class="lk-row"><textarea id="rfLink" rows="1" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Link hier einfügen"></textarea><button type="button" class="btn primary" id="rfLinkGo">Ausfüllen</button></div>
+        <p class="small" id="rfLinkMsg" role="status">In Google Maps auf Teilen → Link kopieren. Mehrere Links auf einmal werden direkt hinzugefügt.</p>
+      </div>
       <div class="fld" id="rfShotBox" hidden>
         <button type="button" class="btn" id="rfShot">Screenshot einlesen</button>
         <input id="rfShotFile" type="file" accept="image/*" hidden>
@@ -3725,7 +3738,7 @@ body.snapview #shareBtn{display:none!important}
     closeMenu(true);
     var k = kind === 'wine' ? 'wine' : 'item';
     if (S.pfKind !== k || wine || S.pfEdit) { resetForm(); }
-    S.pfKind = k; S.pfEdit = wine || null; S.pfType = wine ? wine.type || '' : (S.pfType || '');
+    S.pfKind = k; S.pfEdit = wine || null; urlBox(); S.pfType = wine ? wine.type || '' : (S.pfType || '');
     S.pfList = wine ? wlistOf(wine) : (S.wlist || 'fav');
     if (wine) {
       $('#url').value = wine.url || ''; $('#name').value = wine.name || ''; S.nameTouched = true;
@@ -5202,6 +5215,7 @@ body.snapview #shareBtn{display:none!important}
   });
   function openRform(p, kind) {
     S.rf = { place: p || null, logo: p ? p.logo || '' : '', im: null, P: null, auto: !!(p && p.logoAuto), photo: p ? p.photo || '' : '', kind: p ? kindOf(p) : (kind === 'bar' ? 'bar' : (kind || (S.rwin && S.rwin.kind) || 'rest')) };
+    $('#rfLinkBox').hidden = !!p || typeof window.dlsLink !== 'function'; $('#rfLink').value = ''; $('#rfLinkMsg').textContent = LINK_HINT; LK.run++;
     $('#rfShotBox').hidden = !(typeof sample === 'function' && S.imgOK);
     $('#rform').classList.toggle('isbar', S.rf.kind === 'bar');
     $('#rfT').textContent = p ? 'Eintrag bearbeiten' : 'Restaurant / Bar hinzufügen';
@@ -5365,6 +5379,84 @@ body.snapview #shareBtn{display:none!important}
       }
     } finally { resetRf(); }
   }
+
+  /* ---------- Schnell eintragen per Link (nur App, Supabase-Funktion „linkinfo“) ---------- */
+  var LK = { run: 0 }, LINK_HINT = 'In Google Maps auf Teilen → Link kopieren. Mehrere Links auf einmal werden direkt hinzugefügt.';
+  var LINK_ERR = { missing: 'Die Link-Funktion ist in Supabase noch nicht eingerichtet.', not_signed_in: 'Bitte melde dich neu an.', bad_url: 'Der Link ist ungültig.', no_maps: 'Das ist kein Google-Maps-Link.',
+    not_found: 'Zu diesem Link wurde kein Ort gefunden. Trage den Namen selbst ein.', blocked: 'Dieser Shop lässt sich nicht automatisch auslesen. Nimm dafür einen Screenshot oder das Produktbild.', no_page: 'Unter diesem Link liegt keine Produktseite.', unreachable: 'Die Seite antwortet nicht. Versuche es noch einmal.' };
+  function linksIn(v) { return Array.from(new Set((String(v || '').match(/https?:\/\/[^\s<>"]+/g) || []).map(function (u) { return u.replace(/[),.;]+$/, ''); }))); }
+  async function askLink(url, kind) {
+    try { var r = await window.dlsLink(url, kind); return r && r.ok ? r : { ok: false, error: r && r.error || 'unreachable' }; }
+    catch (e) { return { ok: false, error: e && e.code || 'unreachable' }; }
+  }
+  async function linkPhoto(src) {
+    if (!/^data:image\//.test(src || '')) return '';
+    try { var c = await blobCanvas(await fileToJpeg(await (await fetch(src)).blob(), 1400)); return canvasPhoto(c, 0, 0, c.width, c.height); } catch (e) { return ''; }
+  }
+  function linkPlace(r, photo, kind) {
+    var name = String(r.name || '').trim().slice(0, 60);
+    return { kind: r.kind === 'bar' || r.kind === 'rest' ? r.kind : kind, name: name, cuisine: cleanCuisine(r.cuisine || ''), city: String(r.city || '').trim().slice(0, 60), mapsUrl: String(r.mapsUrl || '').slice(0, 600),
+      rating: parseRating(r.rating), price: String(r.price || '').trim().slice(0, 30), note: String(r.note || '').slice(0, 80), photo: photo };
+  }
+  async function rfFromLinks() {
+    var f = S.rf, m = $('#rfLinkMsg'), btn = $('#rfLinkGo'), links = linksIn($('#rfLink').value); if (!f || btn.disabled) return;
+    if (!links.length) { m.textContent = 'Füge zuerst einen Google-Maps-Link ein.'; $('#rfLink').focus(); return; }
+    links = links.slice(0, 20); var run = ++LK.run; btn.disabled = true; btn.textContent = 'Lädt …';
+    function gone() { return S.rf !== f || LK.run !== run; }
+    try {
+      if (links.length === 1) {
+        m.textContent = 'Daten werden geholt …';
+        var r = await askLink(links[0], 'place'), ph = r.ok ? await linkPhoto(r.photo) : ''; if (gone()) return;
+        if (!r.ok) { $('#rfMaps').value = links[0]; m.textContent = LINK_ERR[r.error] || LINK_ERR.unreachable; return; }
+        var d = linkPlace(r, ph, f.kind);
+        f.kind = d.kind; $('#rform').classList.toggle('isbar', f.kind === 'bar'); rfKindUi();
+        $('#rfName').value = d.name; $('#rfMaps').value = links[0];
+        if (d.cuisine) $('#rfCuisine').value = d.cuisine; rfChips();
+        if (d.city) $('#rfCity').value = d.city;
+        if (d.rating) { $('#rfRating').value = fmtRating(d.rating); rfRateSync(); }
+        if (d.price) $('#rfPrice').value = d.price; if (d.note) $('#rfNote').value = d.note;
+        if (d.photo) { f.photo = d.photo; rfPhotoUpdate(); }
+        if (!f.im && (!f.logo || f.auto)) { try { f.logo = wordmarkLogo(d.name); f.auto = true; rfLogoUpdate(); } catch (e) {} }
+        m.textContent = r.full ? 'Fertig ausgefüllt. Kurz prüfen und unten auf „Hinzufügen“ tippen.' : r.warn ? 'Google hat den Schlüssel abgelehnt. Nur Name und Ort sind ausgefüllt.' : 'Name und Ort sind ausgefüllt. Bewertung und Foto gibt es erst mit einem Google-Schlüssel.';
+        return;
+      }
+      var n = 0, dup = 0, bad = [];
+      for (var i = 0; i < links.length; i++) {
+        m.textContent = 'Ort ' + (i + 1) + ' von ' + links.length + ' …';
+        var q = await askLink(links[i], 'place'); if (gone()) break;
+        if (q.error === 'missing' || q.error === 'not_signed_in') { m.textContent = LINK_ERR[q.error]; return; }
+        if (!q.ok || !String(q.name || '').trim()) { bad.push(links[i]); continue; }
+        var o = linkPlace(q, await linkPhoto(q.photo), f.kind);
+        if (allPlaces().some(function (k) { return k.name.toLowerCase() === o.name.toLowerCase() && cityOf(k).toLowerCase() === cityOf(o).toLowerCase(); })) { dup++; continue; }
+        o.cuisine = o.cuisine || 'Sonstiges'; o.logoAuto = true; try { o.logo = wordmarkLogo(o.name); } catch (e) { o.logo = ''; }
+        try { await insertPlace(o); n++; } catch (e) { bad.push(links[i]); }
+      }
+      var txt = n + (n === 1 ? ' Ort' : ' Orte') + ' hinzugefügt' + (dup ? ', ' + dup + ' schon vorhanden' : '') + (bad.length ? ', ' + bad.length + ' nicht erkannt' : '') + '.';
+      render(); toast(txt); if (gone()) return;
+      if (bad.length) { $('#rfLink').value = bad.join('\n'); m.textContent = txt + ' Die übrigen Links stehen noch im Feld.'; } else closeRform();
+    } finally { btn.disabled = false; btn.textContent = 'Ausfüllen'; }
+  }
+  $('#rfLinkGo').addEventListener('click', rfFromLinks);
+  $('#rfLink').addEventListener('paste', function () { setTimeout(function () { if (linksIn($('#rfLink').value).length === 1) rfFromLinks(); }, 0); });
+  function urlBox() { $('#urlLinkBox').hidden = typeof window.dlsLink !== 'function' || !!S.pfEdit; $('#urlLinkMsg').textContent = 'Füllt Name, Preis und Bild aus.'; if (typeof window.dlsLink === 'function') $('#dropHint').textContent = 'Kommt das Bild nicht automatisch über den Link, wähle ein Foto oder einen Screenshot der Produktseite.'; }
+  async function urlFromLink() {
+    var btn = $('#urlGo'), m = $('#urlLinkMsg'), u = linksIn($('#url').value)[0] || normUrl($('#url').value), tok = S.token; if (btn.disabled) return;
+    if (!u) { m.textContent = 'Füge zuerst den Link zum Produkt ein.'; $('#url').focus(); return; }
+    $('#url').value = u; btn.disabled = true; btn.textContent = 'Lädt …'; m.textContent = 'Daten werden geholt …';
+    try {
+      var r = await askLink(u, 'product'); if (!S.pf || S.token !== tok || $('#url').value !== u) return;
+      if (!r.ok) { m.textContent = LINK_ERR[r.error] || LINK_ERR.unreachable; return; }
+      $('#name').value = String(r.title || '').slice(0, 60); S.nameTouched = true;
+      if (S.pfKind === 'wine' && r.brand && !$('#wfWinery').value) $('#wfWinery').value = r.brand;
+      var pr = /^\d+\.\d+$/.test(r.price) ? Math.round(+r.price * 100) / 100 : parsePrice(r.price), cur = CURS.indexOf(r.currency) >= 0;
+      if (pr && (cur || !r.currency)) { $('#price').value = priceValue(pr); if (cur) $('#cur').value = r.currency; }
+      var img = /^data:image\//.test(r.image || '');
+      m.textContent = 'Ausgefüllt' + (pr ? '' : ', Preis bitte selbst eintragen') + (img ? '' : ', Bild bitte selbst wählen') + '. Prüfe es kurz' + (S.pfKind === 'wine' ? '.' : ' und wähle die Kategorie.');
+      if (img) { var b = await (await fetch(r.image)).blob(); if (S.pf && S.token === tok) await setFile(new File([b], 'produkt', { type: b.type })); }
+    } finally { btn.disabled = false; btn.textContent = 'Daten vom Link holen'; }
+  }
+  $('#urlGo').addEventListener('click', urlFromLink);
+  $('#url').addEventListener('paste', function () { if (typeof window.dlsLink === 'function') setTimeout(urlFromLink, 0); });
 
   /* Screenshot einlesen */
   $('#rfShot').addEventListener('click', function () { $('#rfShotFile').click(); });
@@ -5701,8 +5793,10 @@ body.snapview #shareBtn{display:none!important}
   $('#mapwin').addEventListener('click', function (e) { if (e.target === this) closeMap(); });
 
   /* ---------- Kategorien: Reihenfolge, Umbenennen, Löschen (lange drücken) ---------- */
+  /* Startaufbau für neue Konten: Shopping oben, Einkaufszettel unten, Bergwanderungen ausgeblendet (über das Plus wieder da) */
+  var START_LAYOUT = { hubOrder: ['shop', 'rest', 'bar', 'wine', 'trips', 'list'], hubHidden: ['hike'], shopCats: [] };
   function normLayout(d) {
-    d = d || {};
+    d = d || START_LAYOUT;
     function arr(a) { return Array.isArray(a) ? a.filter(function (x) { return typeof x === 'string'; }).slice(0, 300) : []; }
     var hn = {}; if (d.hubNames && typeof d.hubNames === 'object') Object.keys(HUB_DEF).forEach(function (k) { if (typeof d.hubNames[k] === 'string' && d.hubNames[k].trim()) hn[k] = d.hubNames[k].trim().slice(0, 24); });
     var hid = arr(d.hubHidden).filter(function (k) { return HUB_DEF[k]; });
@@ -7360,6 +7454,19 @@ body.snapview #shareBtn{display:none!important}
     if (opts.onText) try { opts.onText({ text: text, delta: text }); } catch (e) {}
     return { text: text, truncated: !!(j && j.truncated) };
   }
+  /* Daten aus einem Google-Maps- oder Shop-Link (Edge Function „linkinfo“) */
+  window.dlsLink = async function (url, kind) {
+    function bad(c) { var e = new Error(c); e.code = c; return e; }
+    var ss = await SB.auth.getSession(), tok = ss && ss.data && ss.data.session && ss.data.session.access_token;
+    if (!tok) throw bad('not_signed_in');
+    var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 40000), r;
+    try {
+      r = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/functions/v1/linkinfo', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok, apikey: CFG.supabaseKey }, body: JSON.stringify({ url: url, kind: kind }) });
+      if (r.status === 404) throw bad('missing');
+      return await r.json();
+    } catch (e) { throw e && e.code === 'missing' ? e : bad(!r && !ac.signal.aborted && navigator.onLine !== false ? 'missing' : 'unreachable'); }
+    finally { clearTimeout(t); }
+  };
   function makeSample() {
     var f = function (input, opts) { return aiCall(input, opts); };
     f.json = async function (input, opts) { var r = await aiCall(input, opts); return looseJson(r.text); };

@@ -194,6 +194,19 @@
     if (opts.onText) try { opts.onText({ text: text, delta: text }); } catch (e) {}
     return { text: text, truncated: !!(j && j.truncated) };
   }
+  /* Daten aus einem Google-Maps- oder Shop-Link (Edge Function „linkinfo“) */
+  window.dlsLink = async function (url, kind) {
+    function bad(c) { var e = new Error(c); e.code = c; return e; }
+    var ss = await SB.auth.getSession(), tok = ss && ss.data && ss.data.session && ss.data.session.access_token;
+    if (!tok) throw bad('not_signed_in');
+    var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 40000), r;
+    try {
+      r = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/functions/v1/linkinfo', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok, apikey: CFG.supabaseKey }, body: JSON.stringify({ url: url, kind: kind }) });
+      if (r.status === 404) throw bad('missing');
+      return await r.json();
+    } catch (e) { throw e && e.code === 'missing' ? e : bad(!r && !ac.signal.aborted && navigator.onLine !== false ? 'missing' : 'unreachable'); }
+    finally { clearTimeout(t); }
+  };
   function makeSample() {
     var f = function (input, opts) { return aiCall(input, opts); };
     f.json = async function (input, opts) { var r = await aiCall(input, opts); return looseJson(r.text); };

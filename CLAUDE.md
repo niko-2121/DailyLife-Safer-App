@@ -16,7 +16,8 @@ Jede Design- oder Funktionsänderung kommt in **beide** Versionen, gleiches Layo
      - Tabelle `docs(user_id, path, data jsonb)` mit RLS (`supabase-setup.sql`)
      - Tabelle `shares` + Funktion `get_share(sid)` für eingefrorene Kategorie-Links `#s=<id>` (`supabase/shares.sql`, vom User am 9.11.2026 auszuführen)
      - Edge Function `claude` (`supabase/functions/claude/`, Secrets ANTHROPIC_API_KEY, ALLOWED_EMAILS) für Claude-Funktionen in der App. Ob sie deployt ist, ist unbestätigt.
-   - Neue Konten starten leer; die Daten des Users bleiben privat.
+     - Edge Function `linkinfo` (`supabase/functions/linkinfo/`, optional Secret GOOGLE_MAPS_KEY + ALLOWED_EMAILS): füllt Restaurant-/Bar- und Shopping-Formular aus einem Link (`window.dlsLink`, `rfFromLinks`, `urlFromLink`). Nur App; im Artefakt sind die Felder ausgeblendet (kein Internetzugriff). Vom User zu deployen, Stand 24.12.2026 unbestätigt.
+   - Neue Konten starten leer; Startaufbau in `START_LAYOUT`; die Daten des Users bleiben privat.
    - Aus der Cloud-Umgebung ist Supabase und github.io meist nicht erreichbar (Proxy-Allowlist). Pages-Status über `gh run list` prüfen.
 
 ## Bauen und testen
