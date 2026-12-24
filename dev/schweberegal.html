@@ -1934,9 +1934,9 @@ html.intro-on #hubs { visibility: hidden; }
         <span class="lbl">Buchung</span>
         <div class="chips" id="tfBook" role="group" aria-label="Buchungsstatus">
           <button type="button" class="chip bk" data-v="all" aria-pressed="false"><i class="dot ok"></i>Gebucht</button>
-          <button type="button" class="chip bk" data-v="hotel" aria-pressed="false"><i class="dot y"></i>Hotel gebucht</button>
-          <button type="button" class="chip bk" data-v="flight" aria-pressed="false"><i class="dot y"></i>Flug gebucht</button>
-          <button type="button" class="chip bk" data-v="none" aria-pressed="false"><i class="dot r"></i>Nicht gebucht</button>
+          <button type="button" class="chip bk" data-v="hotel" aria-pressed="false"><i class="dot ok"></i>Hotel gebucht</button>
+          <button type="button" class="chip bk" data-v="flight" aria-pressed="false"><i class="dot ok"></i>Transport gebucht</button>
+          <button type="button" class="chip bk" data-v="none" aria-pressed="false"><i class="dot y"></i>In Planung</button>
         </div>
       </div>
       <div class="row">
@@ -3859,7 +3859,7 @@ window.DLS_STICKERS = {"amsterdam":"<svg xmlns=\"http://www.w3.org/2000/svg\" vi
     var count = parts.length ? parts.join(' · ') : 'Noch keine Reise';
     return hubEl('trips', 'Unterwegs', 'Reisen', count, entries, hubName('trips') + ', ' + count, openTwin);
   }
-  var BOOK = { all: { t: 'gebucht', c: 'ok' }, hotel: { t: 'Hotel gebucht', c: 'y' }, flight: { t: 'Flug gebucht', c: 'y' }, fh: { t: 'Flug + Hotel gebucht', c: 'ok' }, none: { t: 'nicht gebucht', c: 'r' } };
+  var BOOK = { all: { t: 'gebucht', c: 'ok' }, hotel: { t: 'Hotel gebucht', c: 'ok' }, flight: { t: 'Transport gebucht', c: 'ok' }, fh: { t: 'Flug + Hotel gebucht', c: 'ok' }, none: { t: 'in Planung', c: 'y' } };
   function stickerEl(t, i) {
     var label = t.name + (t.from || t.to ? ', ' + fmtRange(t.from, t.to) : '') + (BOOK[t.booked] ? ', ' + BOOK[t.booked].t : '');
     return h('button', { class: 'stk' + (S.drawing.has(t.id) ? ' drawing' : ''), type: 'button', 'aria-label': label,
