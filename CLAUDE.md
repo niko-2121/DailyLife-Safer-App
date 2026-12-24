@@ -28,6 +28,7 @@ python3 src/build.py       # -> ../index.html (fügt src/supa.js, Konto-UI, PWA,
 node --check build/check3.js
 python3 test/ui_artifact.py  # Playwright, Artefakt mit Mock-DB, Screenshots in build/
 python3 test/ui_app.py       # Playwright, App mit Supabase-Mock, testet auch Kategorie-Teilen
+python3 test/ui_reisen.py    # Playwright, Reisen-Fenster: Übersicht, Wischen, Liste (erfundene Daten)
 ```
 - Chromium: `/usr/bin/google-chrome` (in den Skripten gesetzt). Screenshots bei 390×844 ansehen.
 - Echte Daten des Users nie ins Repo legen. `test/seed/<sammlung>/<id>.json` ist optional und lokal (per ArtifactData aus dem Artefakt holen), sonst synthetische Daten.
@@ -45,6 +46,8 @@ python3 test/ui_app.py       # Playwright, App mit Supabase-Mock, testet auch Ka
 - Startseite „Reisetagebuch“: `jHub`, `jHead`, `jTrips` (Bordkarte), `jPlaces`, `jShop`, `jWine`, `jHike`, `jCustom`, `jList` (Einkaufszettel, Fenster `#lwin`, Funktionen `lz*`); Konstanten `JCOL`, `JNOTE`, `PHL`, `JKICK`. Teilen-Symbol pro Zettel: `catShareIcon` → `shareCategory` (App: `window.dlsSnapShare`, Artefakt: Live-Teilen-Fenster `openShare`).
 - Fenster: `#swin` Shopping, `#twin` Reisen, `#rwin` Restaurants/Bars, `#vwin` Weine (Reiter `#vwTabs`, `S.wlist`), `#hwin` Wanderungen, `#cwin` eigene Kategorien.
 - Shopping: gekaufte Artikel haben `bought:true`/`boughtAt` und liegen im Archiv (`#arch`, `archBtn`, `buyItem`); `openItems()` = nicht gekauft. Langes Drücken auf einen Artikel öffnet `openItemSheet` (verschieben, Stern, gekauft). Feste, auch leere Kategorien: `layout.shopCats` (Standard `Parfüme`).
+- Reisen (`#twin`): zwei Ansichten über `#twTabs` (`S.tview` = `kreis` | `liste`, gemerkt in `localStorage` `dls_tview`). `kreis` = Gesamtübersicht mit Tageskreisen, Stadt-Sticker und eigenem Hotelfoto (`hotelImg`), Antippen öffnet die Wischansicht (`renderKreis`, `tk*`-Funktionen, Zustand `TK`, Stil `.tk-*`). `liste` = bisherige Ansicht (`renderTlist`). Farben nur für den Status: Grün gebucht, Gelb in Planung, Rosa Wunsch.
+- Reisen kommen auch aus dem Reiseplaner des Users (Claude-Artefakt, schreibt bei jeder Änderung direkt in `docs`): Felder wie im Formular, dazu `mit` (mit wem). Der Reiseplaner gilt immer als richtig.
 - Flaggen: `FLAG_SVG`, `flagCode`, `cuisineIcon`.
 - Zustand in `S`, Rendering über `render()`, `h()` als DOM-Helfer.
 

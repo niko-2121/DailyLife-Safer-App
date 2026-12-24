@@ -1528,6 +1528,58 @@ html.intro-on #hubs { visibility: hidden; }
 #rfLink { width: 100%; min-height: 48px; padding: 12px 14px; font: 16px/1.4 var(--body); color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 14px; resize: vertical; }
 .lk-shop { display: grid; gap: 6px; justify-items: start; margin-top: -6px; }
 #urlLinkBox[hidden] { display: none; }
+/* Reisen: Gesamtübersicht mit Tageskreisen, daraus Wischansicht je Reise. Farbe zeigt nur den Status. */
+#twTabs { margin: 2px 0 10px; }
+#twTabs .vtab { min-height: 44px; }
+#twGrid[hidden], #twKreis[hidden] { display: none; }
+#twKreis { --k: cubic-bezier(.22, .8, .24, 1); position: relative; overflow: hidden; margin: 0 -14px calc(-32px - env(safe-area-inset-bottom, 0px)); color: #26324B; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#twKreis button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+#twKreis button:focus-visible { outline: 2px solid #26324B; outline-offset: -3px; border-radius: 12px; }
+.tk-sky { position: absolute; left: 0; right: 0; top: 0; opacity: 1; transition: opacity .45s, background-color .6s, height .7s var(--k); }
+.tk-leg { position: absolute; left: 16px; right: 16px; top: 2px; display: flex; gap: 16px; font: 500 12px/18px var(--mono); color: #564F42; transition: opacity .3s; }
+.tk-leg span { display: inline-flex; align-items: center; gap: 6px; }
+.tk-leg i { width: 10px; height: 10px; border-radius: 50%; }
+.tk-so { position: absolute; left: -100px; top: -100px; width: 200px; height: 200px; box-sizing: border-box; border-radius: 50%; border: 4px solid #fff; box-shadow: 0 6px 16px -8px rgba(38, 50, 75, .55); pointer-events: none; transition: transform .7s var(--k), border-width .4s; }
+.tk-so > span { position: absolute; left: -12px; right: -12px; display: flex; flex-direction: column; align-items: center; transition: top .7s var(--k), opacity .4s; }
+.tk-so b { font: 400 78px/74px var(--jdisp); letter-spacing: -.04em; font-variant-numeric: tabular-nums; } .tk-so b.w { font-size: 54px; }
+.tk-so small { font: 500 15px/18px var(--mono); transition: opacity .3s; }
+.tk-row { position: absolute; left: 0; right: 0; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; padding: 0 78px 0 92px; border: 0; background: none; text-align: left; transition: opacity .3s, visibility .3s; }
+.tk-row.hf { padding-right: 130px; }
+.tk-row::after { content: ""; position: absolute; left: 92px; right: 16px; bottom: 0; height: 1px; background: rgba(38, 50, 75, .1); }
+.tk-row:last-of-type::after { display: none; }
+.tk-row:active { background: rgba(38, 50, 75, .05); }
+.tk-row b { font: 750 17px/21px var(--body); } .tk-row span { font: 400 13.5px/18px var(--body); color: #5B5446; } .tk-row em { font: italic 400 13.5px/18px var(--body); color: #5B5446; }
+.tk-row b, .tk-row span, .tk-row em { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-st, .tk-ph { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; transition: transform .7s var(--k), opacity .4s; }
+.tk-st { width: 116px; height: 116px; filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(0 4px 5px rgba(0, 0, 0, .25)); }
+.tk-ph { width: 116px; height: 92px; box-sizing: border-box; padding: 5px; background: #fff; box-shadow: 0 5px 12px -5px rgba(38, 50, 75, .6), 0 0 0 .5px rgba(38, 50, 75, .12); }
+.tk-ph img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tk-ph::before { content: ""; position: absolute; left: 36px; top: -9px; width: 44px; height: 17px; transform: rotate(-3deg); background: rgba(247, 210, 96, .88); transition: opacity .3s; }
+.tk-bo { position: absolute; left: 0; right: 0; background: #F5F8FE; box-shadow: 0 -1px 0 rgba(120, 95, 20, .12), 0 -5px 10px -4px rgba(60, 45, 10, .22); transition: top .7s var(--k), opacity .4s, visibility .7s; }
+.tk-re { position: absolute; left: 18px; right: 18px; top: 16px; transition: opacity .4s, transform .6s var(--k), visibility .4s; }
+.tk-re h3 { margin: 0; font: 400 30px/36px var(--jdisp); letter-spacing: -.02em; white-space: nowrap; }
+.tk-zt { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 5px; white-space: nowrap; font: 600 15px/24px var(--body); }
+.tk-zt span + span { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px; background: rgba(38, 50, 75, .07); font: 650 13px/16px var(--body); }
+.tk-zt i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+.tk-no { height: 20px; margin-top: 2px; font: italic 400 15px/20px var(--body); color: #5B5446; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-fa { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 9px 16px; margin-top: 10px; }
+.tk-fa div { min-width: 0; } .tk-fa small { display: block; font: 400 12px/16px var(--mono); color: #675F50; }
+.tk-fa b { display: block; font: 700 15px/20px var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .tk-fa b.o { color: #675F50; font-weight: 600; }
+#twKreis .tk-go { position: absolute; left: 18px; right: 18px; top: 202px; height: 48px; border: 0; border-radius: 999px; background: #26324B; color: #FFFDF7; font: 700 15px/1 var(--body); text-align: center; }
+.tk-ja { position: absolute; left: 24px; right: 24px; top: 262px; height: 48px; }
+.tk-ja input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; touch-action: none; }
+.tk-ja input:focus-visible + div { outline: 2px solid #26324B; outline-offset: 3px; border-radius: 8px; }
+.tk-ja div { position: absolute; inset: 0; pointer-events: none; } .tk-ja div::before { content: ""; position: absolute; left: 0; right: 0; top: 14px; border-top: 1.5px dashed rgba(38, 50, 75, .3); }
+.tk-ja i { position: absolute; top: 14px; width: 11px; height: 11px; margin: -5px 0 0 -5px; border-radius: 50%; box-shadow: 0 0 0 1.5px #F5F8FE; transition: transform .3s, box-shadow .3s; }
+.tk-ja i.an { z-index: 2; transform: scale(1.7); box-shadow: 0 0 0 1.6px #F5F8FE, 0 0 0 2.8px #26324B; }
+.tk-ja span { position: absolute; top: 28px; font: 400 12px/16px var(--mono); color: #675F50; }
+#twKreis .tk-zu { position: absolute; left: 10px; top: 0; height: 44px; padding: 0 12px 0 6px; display: flex; align-items: center; gap: 5px; border: 0; background: none; font: 700 15px/1 var(--body); transition: opacity .3s, visibility .3s; }
+#twKreis.alle .tk-sky { opacity: 0; } #twKreis.alle .tk-so { border-width: 9px; } #twKreis.alle .tk-so small, #twKreis.alle .tk-ph::before { opacity: 0; }
+#twKreis.alle .tk-bo { opacity: 0; visibility: hidden; } #twKreis.alle .tk-zu { opacity: 0; visibility: hidden; }
+#twKreis:not(.alle) .tk-row { opacity: 0; visibility: hidden; } #twKreis:not(.alle) .tk-leg { opacity: 0; }
+#twKreis.still, #twKreis.still * { transition: none !important; } #twKreis.zug .tk-so, #twKreis.zug .tk-so > span, #twKreis.zug .tk-st, #twKreis.zug .tk-ph, #twKreis.zug .tk-re { transition: none; }
+.tk-leer { margin: 8px 14px; }
+@media (prefers-reduced-motion: reduce) { #twKreis, #twKreis * { transition: none !important; } }
 .hright{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:none}
 .app-share{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 13px var(--body);cursor:pointer;white-space:nowrap;box-shadow:0 6px 16px -10px rgba(0,0,0,.35)}
 .app-share:active{transform:scale(.96)}
@@ -1839,6 +1891,8 @@ body.snapview #shareBtn{display:none!important}
       <button type="button" class="ibtn acc" id="twAdd" aria-label="Reise hinzufügen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <button type="button" class="ibtn" id="twClose" aria-label="Schließen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
+    <div class="vtabs" id="twTabs" role="group" aria-label="Ansicht der Reisen"><button type="button" class="vtab" data-v="kreis" aria-pressed="true">Übersicht</button><button type="button" class="vtab" data-v="liste" aria-pressed="false">Liste</button></div>
+    <div id="twKreis"></div>
     <div class="tgrid" id="twGrid"></div>
     <section class="wish" aria-label="Wunschliste">
       <div class="wish-head"><span class="wish-t">Wunschliste</span><span class="wish-c" id="wishCount"></span>
@@ -3984,7 +4038,7 @@ body.snapview #shareBtn{display:none!important}
       h('span', { class: 'tc-main' },
         h('span', { class: 'tc-name' }, t.name),
         meta.children.length ? meta : null,
-        t.note ? h('span', { class: 'tc-note' }, t.note) : null,
+        tkNote(t) ? h('span', { class: 'tc-note' }, tkNote(t)) : null,
         h('span', { class: 'tc-tags' }, bookPill(t), ti.dated && !ti.past ? h('span', { class: 'tc-until' }, untilText(ti)) : null)));
   }
   function heroCard(t) {
@@ -4002,7 +4056,8 @@ body.snapview #shareBtn{display:none!important}
         bookPill(t)),
       h('img', { class: 'th-stk sticker', src: stickerSrc(t), alt: '', decoding: 'async' }));
   }
-  function renderTwin() {
+  function renderTwin() { renderTlist(); renderKreis(); }
+  function renderTlist() {
     var list = allTrips(), wl = allWishes();
     $('#twCount').textContent = list.length + (list.length === 1 ? ' Reise' : ' Reisen') + (wl.length ? ' · ' + wl.length + (wl.length === 1 ? ' Wunsch' : ' Wünsche') : '');
     $('#twAdd').hidden = !S.canEdit;
@@ -4047,8 +4102,128 @@ body.snapview #shareBtn{display:none!important}
     });
     if (!wl.length) row.append(h('p', { class: 'wish-empty' }, S.canEdit ? 'Noch kein Wunschziel. Tippe auf das Plus.' : 'Noch kein Wunschziel.'));
   }
+  /* ---------- Reisen: Gesamtübersicht mit Tageskreisen und Wischansicht ---------- */
+  var TK = { id: '', p: 0, alle: true, ver: 0, zu: 0, key: '', el: null }, TK_F = { g: '#5FC492', y: '#F6C945', p: '#F5A6C1' }, TK_H = { g: '#DCF0E4', y: '#FCF0C9', p: '#FCE4EC' }, TK_Z = 68, TK_O = 26;
+  try { S.tview = localStorage.getItem('dls_tview') === 'liste' ? 'liste' : 'kreis'; } catch (e) { S.tview = 'kreis'; }
+  function tkClamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function tkTrips() {
+    return allTripDocs().filter(function (t) { var ti = tripInfo(t); return ti.dated && !ti.past; }).sort(function (a, b) { var x = tripInfo(a), y = tripInfo(b); return x.a < y.a ? -1 : x.a > y.a ? 1 : (a.createdAt || 0) - (b.createdAt || 0); });
+  }
+  function tkCol(t) { return t.wish ? 'p' : (BOOK[t.booked] || {}).c === 'ok' ? 'g' : 'y'; }
+  function tkStat(t) { var b = BOOK[t.booked]; return t.wish ? 'Wunschreise' : b ? b.t.charAt(0).toUpperCase() + b.t.slice(1) : 'In Planung'; }
+  function tkDate(t, wd) {
+    var ti = tripInfo(t), W = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], a = new Date(ti.a + 'T12:00:00'), b = new Date(ti.b + 'T12:00:00');
+    var f = function (d, m) { return (wd ? W[d.getDay()] + ' ' : '') + d.getDate() + '.' + (m ? ' ' + MONTHS[d.getMonth()] : ''); };
+    return ti.a === ti.b ? f(a, true) : f(a, a.getMonth() !== b.getMonth()) + ' – ' + f(b, true);
+  }
+  function tkWith(t) { var v = String(t.mit || '').trim(); return !v ? '' : /^(mit|ohne|allein|solo)/i.test(v) ? v : 'mit ' + v; }
+  function tkNote(t) { return [tkWith(t), t.note].filter(Boolean).join(', '); }
+  function tkCost(t) {
+    var l = [t.transportCost, t.stayCost].map(function (x) { return String(x || '').trim(); }).filter(Boolean); if (!l.length) return '';
+    var cur = {}, sum = 0, ok = l.every(function (x) {
+      var m = /\d[\d.,'’]*/.exec(x); if (!m) return false;
+      cur[/chf|fr\.|sfr/i.test(x) ? 'CHF' : /[$£]|usd|gbp/i.test(x) ? '?' : '€'] = 1;
+      sum += parseFloat(m[0].replace(/['’]/g, '').replace(/[.,](?=\d{3}(\D|$))/g, '').replace(',', '.')); return isFinite(sum);
+    }), k = Object.keys(cur);
+    if (!ok || k.length !== 1 || k[0] === '?') return l.join(' + ');
+    var n = sum.toLocaleString('de-DE', { minimumFractionDigits: sum % 1 ? 2 : 0, maximumFractionDigits: 2 }); return k[0] === 'CHF' ? 'CHF ' + n : n + '\u00a0€';
+  }
+  function tkWay(t, time) { var s = String(t.transport || '').split('·').pop().trim(); return [s, time].filter(Boolean).join(' '); }
+  function tkIdx() { for (var i = 0; i < TK.el.ts.length; i++) if (TK.el.ts[i].id === TK.id) return i; return 0; }
+  function tkClick(f) { return function () { if (Date.now() - TK.zu > 280) f(); }; }
+  function tkPlan() {
+    var E = TK.el, n = E.ts.length, W = E.box.clientWidth, sh = $('#twin .sheet'), cs = getComputedStyle(sh), safe = Math.max(0, parseFloat(cs.paddingBottom) - 32) || 0;
+    var frei = sh.clientHeight - E.box.offsetTop, H = Math.max(frei, 536 + safe), L = Math.round(tkClamp(H - 328 - safe, 206, 330)), alt = TK_O + n * TK_Z + 20 + safe;
+    return { n: n, W: W, L: L, H: TK.alle ? Math.max(frei, alt) : H, r: tkClamp(L * .335, 68, 98) };
+  }
+  function tkLage() {
+    var E = TK.el; if (!E) return; var P = tkPlan(), i = tkIdx(), r = P.r, L = P.L, W = P.W, hi = L - 26 - r, lo = r * .5, st = tkClamp(L * .4, 82, 116) / 116, v = TK.ver;
+    E.box.classList.toggle('alle', TK.alle); E.box.style.height = P.H + 'px';
+    E.sky.style.height = L + 'px'; E.sky.style.backgroundColor = TK_H[tkCol(E.ts[tkClamp(Math.round(TK.p), 0, P.n - 1)])];
+    E.bo.style.top = (TK.alle ? L + 90 : L) + 'px'; E.bo.style.height = Math.max(0, P.H - L) + 'px';
+    E.ts.forEach(function (t, k) {
+      var ti = tripInfo(t), d = k - TK.p, a = Math.abs(d), nah = tkClamp(ti.until, 0, 240) / 240, so = E.so[k], z = so.firstChild, re = E.re[k], ph = E.ph[k], y0 = TK_O + TK_Z * k - v, h0 = hi - (hi - lo) * nah;
+      if (TK.alle) so.style.transform = 'translate(48px,' + (y0 + TK_Z / 2) + 'px) scale(' + (0.29 - nah * 0.08) + ')';
+      else so.style.transform = 'translate(' + (W * .415 + d * W * .585) + 'px,' + (L - h0 + Math.min(a, 1.6) * 84) + 'px) scale(' + (r / 100 * (1 - Math.min(a, 1) * .24)) + ')';
+      z.style.top = (TK.alle ? 54 : 50 - Math.max(0, r - h0) / 2 * 100 / r) + 'px'; z.style.opacity = TK.alle ? 1 : Math.max(0, 1 - a * 1.6);
+      E.row[k].style.top = y0 + 'px';
+      E.st[k].style.transform = TK.alle ? 'translate(' + (W - 66) + 'px,' + (y0 + 9) + 'px) scale(.43)' : 'translate(' + (W - 116 * st - 10 + d * W * .78) + 'px,' + (L - 116 * st + 3) + 'px) scale(' + st + ')';
+      E.st[k].style.opacity = TK.alle ? 1 : Math.max(0, 1 - a * 1.5);
+      if (ph) { ph.style.transform = TK.alle ? 'translate(' + (W - 124) + 'px,' + (y0 + 15) + 'px) scale(.44) rotate(-3deg)' : 'translate(' + (W - 126 + d * W * .78) + 'px,14px) scale(' + tkClamp((L - 116 * st - 26) / 92, .7, 1) + ') rotate(4deg)'; ph.style.opacity = TK.alle ? 1 : Math.max(0, 1 - a * 1.5); }
+      re.style.opacity = Math.max(0, 1 - a * 1.7); re.style.transform = 'translateX(' + Math.round(d * 90) + 'px)'; re.style.visibility = a < .6 && !TK.alle ? 'visible' : 'hidden'; re.setAttribute('aria-hidden', String(k !== i || TK.alle));
+      E.pt[k].className = k === i ? 'an' : '';
+    });
+    E.ra.value = String(i); E.ra.setAttribute('aria-valuetext', E.ts[i].name + ', ' + tkDate(E.ts[i], true));
+  }
+  function tkGo(k) { var E = TK.el, i = tkClamp(k, 0, E.ts.length - 1); TK.id = E.ts[i].id; TK.p = i; E.box.classList.remove('zug'); tkLage(); }
+  function tkOpen(k) {
+    var E = TK.el, sh = $('#twin .sheet'), s = sh.scrollTop; TK.id = E.ts[k].id; TK.p = k;
+    if (s > 0) { E.box.classList.add('still'); TK.ver = s; tkLage(); sh.scrollTop = 0; void E.box.offsetHeight; E.box.classList.remove('still'); TK.ver = 0; }
+    TK.alle = false; tkLage(); E.zu.focus({ preventScroll: true });
+  }
+  function tkBack() {
+    if (!S.twin || S.tview !== 'kreis' || TK.alle || !TK.el) return false;
+    var E = TK.el, sh = $('#twin .sheet'), i = tkIdx(); TK.alle = true; tkLage();
+    sh.scrollTop = Math.max(0, E.box.offsetTop + TK_O + (i + 1) * TK_Z + 24 - sh.clientHeight); E.row[i].focus({ preventScroll: true }); return true;
+  }
+  function renderKreis() {
+    var B = $('#twKreis'), ts = tkTrips(), kreis = S.tview === 'kreis';
+    Array.prototype.forEach.call(document.querySelectorAll('#twTabs .vtab'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-v') === S.tview)); });
+    $('#twGrid').hidden = kreis; B.hidden = !kreis; if (!kreis) return;
+    if (!ts.length) { TK.el = null; TK.key = ''; B.className = ''; B.style.height = ''; B.replaceChildren(h('div', { class: 'tempty tk-leer' }, h('b', {}, 'Noch keine Reise mit Datum'), h('span', {}, 'Sobald eine Reise ein Datum hat, erscheint sie hier.'))); return; }
+    var key = JSON.stringify([todayIso(), B.clientWidth, ts.map(function (t) { return [t.id, t.name, t.from, t.to, t.note, t.mit, t.wish, t.booked, t.transport, t.transportCost, t.stay, t.stayCost, t.outTime, t.backTime, (t.hotelImg || '').length, (t.hotelImg || '').slice(-24), stickerSrc(t).length]; })]);
+    if (key === TK.key && TK.el) { tkLage(); return; }
+    TK.key = key;
+    var W = B.clientWidth, t0 = Math.min.apply(null, [dayNum(todayIso())].concat(ts.map(function (t) { return dayNum(tripInfo(t).a); }))), end = Math.max(1, dayNum(tripInfo(ts[ts.length - 1]).b) - t0), px = (W - 48) / end;
+    var E = { box: B, ts: ts };
+    E.sky = h('div', { class: 'tk-sky' });
+    E.so = ts.map(function (t) {
+      var ti = tripInfo(t), rest = dayNum(ti.b) - dayNum(todayIso()), big = ti.now ? 'Jetzt' : ti.until;
+      return h('div', { class: 'tk-so', 'aria-hidden': 'true', style: 'background:' + TK_F[tkCol(t)] }, h('span', {}, h('b', { class: ti.now ? 'w' : null }, String(big)), h('small', {}, ti.now ? (rest ? 'noch ' + rest + (rest === 1 ? ' Tag' : ' Tage') : 'letzter Tag') : ti.until === 1 ? 'Tag' : 'Tage')));
+    });
+    E.row = ts.map(function (t, k) {
+      var no = tkNote(t);
+      return h('button', { class: 'tk-row' + (t.hotelImg ? ' hf' : ''), type: 'button', style: 'height:' + TK_Z + 'px', 'aria-label': t.name + ', ' + tkDate(t) + ', ' + tkStat(t) + ', ' + untilText(tripInfo(t)), onclick: tkClick(function () { tkOpen(k); }) }, h('b', {}, t.name), h('span', {}, tkDate(t)), no ? h('em', {}, no) : null);
+    });
+    E.ph = ts.map(function (t) { return t.hotelImg ? h('div', { class: 'tk-ph', 'aria-hidden': 'true' }, h('img', { src: t.hotelImg, alt: '', decoding: 'async' })) : null; });
+    E.st = ts.map(function (t) { return h('img', { class: 'tk-st', src: stickerSrc(t), alt: '', decoding: 'async' }); });
+    E.re = ts.map(function (t) {
+      var hs = String(t.stay || '').split(' + ').filter(Boolean), f = [['Hinreise', tkWay(t, t.outTime)], ['Rückreise', tkWay(t, t.backTime)], ['Unterkunft', hs.length > 1 ? hs.length + (hs.every(function (x) { return /hotel/i.test(x); }) ? ' Hotels' : ' Unterkünfte') : t.stay || ''], ['Kosten', tkCost(t)]];
+      return h('div', { class: 'tk-re' }, h('h3', {}, t.name), h('div', { class: 'tk-zt' }, h('span', {}, tkDate(t, true)), h('span', {}, h('i', { style: 'background:' + TK_F[tkCol(t)] }), tkStat(t))), h('div', { class: 'tk-no' }, tkNote(t)),
+        h('div', { class: 'tk-fa' }, f.map(function (x) { return h('div', {}, h('small', {}, x[0]), h('b', { class: x[1] ? null : 'o' }, x[1] || 'offen')); })));
+    });
+    E.pt = ts.map(function (t) { var ti = tripInfo(t); return h('i', { style: 'background:' + TK_F[tkCol(t)] + ';left:' + Math.round(((dayNum(ti.a) + dayNum(ti.b)) / 2 - t0) * px) + 'px' }); });
+    var mo = [], step = Math.max(1, Math.ceil(36 / (30.4 * px))), d0 = new Date(t0 * 864e5);
+    for (var k = step; k < 72; k += step) { var m = new Date(Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() + k, 1)), x = (m / 864e5 - t0) * px; if (x > W - 72) break; mo.push(h('span', { style: 'left:' + Math.round(x) + 'px' }, MONTHS[m.getUTCMonth()].slice(0, 3))); }
+    E.ra = h('input', { type: 'range', min: '0', max: String(ts.length - 1), step: '1', 'aria-label': 'Reise auf der Jahreslinie wählen' });
+    E.ra.addEventListener('pointerdown', function (e) { var b = E.ra.getBoundingClientRect(), z = (e.clientX - b.left) / b.width * (W - 48), best = 0; E.pt.forEach(function (p, q) { if (Math.abs(parseFloat(p.style.left) - z) < Math.abs(parseFloat(E.pt[best].style.left) - z)) best = q; }); e.preventDefault(); E.ra.focus({ preventScroll: true }); tkGo(best); try { E.ra.setPointerCapture(e.pointerId); } catch (x2) {} E.ra._z = true; });
+    E.ra.addEventListener('pointermove', function (e) { if (!E.ra._z) return; var b = E.ra.getBoundingClientRect(), z = (e.clientX - b.left) / b.width * (W - 48), best = 0; E.pt.forEach(function (p, q) { if (Math.abs(parseFloat(p.style.left) - z) < Math.abs(parseFloat(E.pt[best].style.left) - z)) best = q; }); if (best !== tkIdx()) tkGo(best); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { E.ra.addEventListener(n, function () { E.ra._z = false; }); });
+    E.ra.addEventListener('input', function () { if (!E.ra._z && +E.ra.value !== tkIdx()) tkGo(+E.ra.value); else E.ra.value = String(tkIdx()); });
+    E.bo = h('div', { class: 'tk-bo' }, E.re, h('button', { class: 'tk-go', type: 'button', onclick: tkClick(function () { openTdet(TK.id); }) }, 'Reise öffnen'), h('div', { class: 'tk-ja' }, E.ra, h('div', { 'aria-hidden': 'true' }, E.pt, mo)));
+    E.zu = h('button', { class: 'tk-zu', type: 'button', onclick: tkClick(tkBack) }); E.zu.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg>'; E.zu.append('Alle Reisen');
+    var leg = h('div', { class: 'tk-leg' }, [['g', 'gebucht'], ['y', 'in Planung'], ['p', 'Wunsch']].map(function (x) { return h('span', {}, h('i', { style: 'background:' + TK_F[x[0]] }), x[1]); }));
+    TK.el = E; if (!ts.some(function (t) { return t.id === TK.id; })) { TK.id = ts[0].id; TK.alle = true; }
+    TK.p = tkIdx(); B.className = 'still' + (TK.alle ? ' alle' : ''); B.replaceChildren.apply(B, [E.sky, leg].concat(E.so, E.row, E.ph.filter(Boolean), E.st, [E.bo, E.zu]));
+    E.re.forEach(function (e) { var n = e.firstChild, w = n.scrollWidth, z = e.clientWidth; if (w > z) n.style.fontSize = Math.max(18, Math.floor(30 * z / w - .5)) + 'px'; });
+    tkLage(); requestAnimationFrame(function () { requestAnimationFrame(function () { B.classList.remove('still'); }); });
+  }
+  (function () {
+    var B = $('#twKreis'), s = null;
+    B.addEventListener('pointerdown', function (e) { if (TK.alle || !TK.el || e.button || e.target.closest('input')) return; s = { x: e.clientX, y: e.clientY, i: tkIdx(), d: 0, id: e.pointerId }; });
+    B.addEventListener('pointermove', function (e) {
+      if (!s || e.pointerId !== s.id) return; var dx = e.clientX - s.x, dy = e.clientY - s.y;
+      if (!s.go) { if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(dy) * 1.2) return; s.go = true; try { B.setPointerCapture(s.id); } catch (x) {} }
+      s.d = dx; B.classList.add('zug'); TK.p = tkClamp(s.i - dx / (B.clientWidth * .585), -.25, TK.el.ts.length - .75); tkLage();
+    });
+    var end = function () { var q = s; s = null; if (!q || !q.go) return; TK.zu = Date.now(); tkGo(Math.abs(q.d) > 40 ? Math.round(q.i - q.d / (B.clientWidth * .585) + (q.d < 0 ? .25 : -.25)) : q.i); };
+    B.addEventListener('pointerup', end); B.addEventListener('pointercancel', end);
+    B.addEventListener('keydown', function (e) { if (TK.alle || !TK.el || e.target === TK.el.ra) return; var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); tkGo(tkIdx() + d); } });
+    Array.prototype.forEach.call(document.querySelectorAll('#twTabs .vtab'), function (b) { b.addEventListener('click', function () { S.tview = b.getAttribute('data-v'); try { localStorage.setItem('dls_tview', S.tview); } catch (e) {} $('#twin .sheet').scrollTop = 0; renderTwin(); }); });
+    window.addEventListener('resize', function () { if (S.twin && S.tview === 'kreis') renderKreis(); });
+  })();
   function openTwin() {
-    S.twin = true; S.animateTw = true; $('#twin').hidden = false; syncLock(); renderTwin();
+    TK.alle = true; S.twin = true; S.animateTw = true; $('#twin').hidden = false; syncLock(); renderTwin();
     $('#twClose').focus({ preventScroll: true });
   }
   function closeTwin() {
@@ -4073,7 +4248,7 @@ body.snapview #shareBtn{display:none!important}
     var ti = tripInfo(t);
     var nn = t.from && t.to ? Math.round((new Date(t.to) - new Date(t.from)) / 864e5) : 0;
     $('#tdKick').textContent = t.wish ? 'Wunschreise' : 'Reise' + (nn ? ' · ' + nn + (nn === 1 ? ' Nacht' : ' Nächte') : '');
-    $('#tdSub').textContent = [t.note, t.wish ? '' : ti.now ? 'gerade unterwegs' : ti.dated && !ti.past ? (ti.until === 0 ? 'heute geht’s los' : 'noch ' + ti.until + (ti.until === 1 ? ' Tag' : ' Tage')) : ''].filter(Boolean).join(' · ');
+    $('#tdSub').textContent = [tkWith(t), t.note, t.wish ? '' : ti.now ? 'gerade unterwegs' : ti.dated && !ti.past ? (ti.until === 0 ? 'heute geht’s los' : 'noch ' + ti.until + (ti.until === 1 ? ' Tag' : ' Tage')) : ''].filter(Boolean).join(' · ');
     renderTz(t);
     $('#tdState').textContent = dr ? 'Claude zeichnet den Sticker, das kann etwa eine halbe Minute dauern …' : '';
     var info = $('#tdInfo'); info.replaceChildren();
@@ -7098,7 +7273,7 @@ body.snapview #shareBtn{display:none!important}
     else if (S.hf) closeHform(); else if (S.hdet) closeHdet(); else if (S.hwin) closeHwin();
     else if (S.lwin) closeLwin();
     else if (S.vdet) closeVdet(); else if (S.vwin) closeVwin();
-    else if (S.tf) closeTform(); else if (S.tdet) closeTdet(); else if (S.tcal) closeTcal(); else if (S.twin) closeTwin();
+    else if (S.tf) closeTform(); else if (S.tdet) closeTdet(); else if (S.tcal) closeTcal(); else if (S.twin) { if (!tkBack()) closeTwin(); }
     else if (S.ed) closeEditor(); else if (S.win) closeWin(false); else if (S.swin) closeSwin();
   });
 
