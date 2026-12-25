@@ -50,6 +50,7 @@ python3 test/ui_reisen.py    # Playwright, Reisen-Fenster: Übersicht, Wischen, 
 - Reisen kommen auch aus dem Reiseplaner des Users: Felder wie im Formular, dazu `mit` (mit wem). Der Reiseplaner gilt immer als richtig.
 - **Reiseplaner als eigene Seite** (Button `#twPlan` im Reisen-Fenster, kein Post-it): App `reiseplaner.html`, wird **gebaut** aus `dev/reiseplaner.html` (dieselbe Quelle wie das Claude-Artefakt „Reiseplaner“) + `dev/src/planer_host.js` mit `python3 dev/src/build_planer.py`. Zurück führt zu `./#reisen` (öffnet das Reisen-Fenster).
   - Gemeinsamer Stand für App und Claude-Artefakt: `docs` Pfad `planer/plan` = `{rev, state}`; beide Seiten gleichen beim Öffnen, Zurückkehren und nach jeder Änderung ab (Drei-Wege-Abgleich `mix`/`planSync` in der Planer-Quelle). `planer/sync` = Zuordnung Planer-Reise -> `trips/<id>`.
+  - Die zwei Ansichten heißen **Planer-Modus** (eintragen, intern `normal`) und **Handy-Modus** (nachschauen, intern `handy`). Zwölf Designs in `DES`; „Linie“ und „Tiefe“ haben einen eigenen Aufbau (`NEU()`, `reiseN`, `tagN`, Stil `.neu`), die übrigen nutzen `tripView`. Am Handy: Schrift ab 13 px, Tippflächen ab 44 px, Tagesplan so weit oben wie möglich.
   - Jede Änderung am Planer in `dev/reiseplaner.html` machen, bauen **und** im Artefakt „Reiseplaner“ veröffentlichen (Adresse nicht ins Repo schreiben: der Plan ist dort öffentlich lesbar).
   - Im DailyLife-Artefakt öffnet der Button den Planer über die Adresse im Dokument `lists/planer`.
 - Flaggen: `FLAG_SVG`, `flagCode`, `cuisineIcon`.
