@@ -1531,6 +1531,13 @@ html.intro-on #hubs { visibility: hidden; }
 /* Reisen: Gesamtübersicht mit Tageskreisen, daraus Wischansicht je Reise. Farbe zeigt nur den Status. */
 #twTabs { margin: 2px 0 10px; }
 #twTabs .vtab { min-height: 44px; }
+/* Button zur eigenen Seite „Reiseplaner“ */
+#twTabs:has(.tw-plan:not([hidden])) { grid-template-columns: 1fr 1fr 1.35fr; }
+#twTabs:has(.tw-plan:not([hidden])) .vtab { padding: 8px 6px; }
+.tw-plan { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 8px 8px 8px 12px; border-radius: 12px; background: #5B1526; color: #F7E8C4; font: 700 14px/1.1 var(--sans, system-ui); text-decoration: none; white-space: nowrap; box-shadow: 0 6px 12px -8px rgba(91, 21, 38, .8); -webkit-tap-highlight-color: transparent; }
+.tw-plan[hidden] { display: none; }
+.tw-plan:active { transform: scale(.97); }
+.tw-plan:focus-visible { outline: 2px solid #5B1526; outline-offset: 2px; }
 #twGrid[hidden], #twKreis[hidden] { display: none; }
 #twKreis { --k: cubic-bezier(.22, .8, .24, 1); position: relative; overflow: hidden; margin: 0 -14px calc(-32px - env(safe-area-inset-bottom, 0px)); color: #26324B; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #twKreis button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -1601,7 +1608,7 @@ body.snapview #shareBtn{display:none!important}
   function cleanup() { if (intro.parentNode) intro.remove(); root.classList.remove('intro-on'); }
   function done() { cleanup(); window.dlsIntroBusy = false; window.dispatchEvent(new Event('dls-intro-done')); }
   window.dlsSkipIntro = function () { started = true; done(); };
-  if (/^#s=/.test(location.hash) || !ball.animate) { cleanup(); return; }
+  if (/^#(s=|reisen$)/.test(location.hash) || !ball.animate) { cleanup(); return; }
   document.getElementById('inImg').src = BALL;
   root.classList.add('intro-on');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1891,7 +1898,7 @@ body.snapview #shareBtn{display:none!important}
       <button type="button" class="ibtn acc" id="twAdd" aria-label="Reise hinzufügen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       <button type="button" class="ibtn" id="twClose" aria-label="Schließen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
-    <div class="vtabs" id="twTabs" role="group" aria-label="Ansicht der Reisen"><button type="button" class="vtab" data-v="kreis" aria-pressed="true">Übersicht</button><button type="button" class="vtab" data-v="liste" aria-pressed="false">Liste</button></div>
+    <div class="vtabs" id="twTabs" role="group" aria-label="Ansicht der Reisen"><button type="button" class="vtab" data-v="kreis" aria-pressed="true">Übersicht</button><button type="button" class="vtab" data-v="liste" aria-pressed="false">Liste</button><a class="tw-plan" id="twPlan" hidden>Reiseplaner<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></div>
     <div id="twKreis"></div>
     <div class="tgrid" id="twGrid"></div>
     <section class="wish" aria-label="Wunschliste">
@@ -4225,6 +4232,17 @@ body.snapview #shareBtn{display:none!important}
   function openTwin() {
     TK.alle = true; S.twin = true; S.animateTw = true; $('#twin').hidden = false; syncLock(); renderTwin();
     $('#twClose').focus({ preventScroll: true });
+  }
+  /* Reiseplaner: eigene Seite. App: reiseplaner.html, Claude-Artefakt: Adresse aus dem Dokument lists/planer */
+  function planerZeigen(url, neu) {
+    var a = $('#twPlan'); if (!url || !S.canEdit || S.viewer) return;
+    a.href = url; if (neu) { a.target = '_blank'; a.rel = 'noopener'; } a.hidden = false;
+  }
+  /* Zurück aus dem Reiseplaner: Reisen gleich wieder öffnen */
+  function planerZurueck() {
+    if (location.hash !== '#reisen') return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (!S.twin) openTwin();
   }
   function closeTwin() {
     S.twin = false; $('#twin').hidden = true; syncLock();
@@ -7584,7 +7602,7 @@ body.snapview #shareBtn{display:none!important}
     try {
       var j = JSON.parse(await f.text()), docs = j && j.docs, ok = {};
       if (!docs || typeof docs !== 'object') throw new Error('format');
-      Object.keys(docs).forEach(function (k) { if (/^(items|trips|places|wines|hikes|entries|lists)\/[A-Za-z0-9_\-.~:@+]+$/.test(k) || k === 'pub/layout') if (docs[k] && typeof docs[k] === 'object') ok[k] = docs[k]; });
+      Object.keys(docs).forEach(function (k) { if (/^(items|trips|places|wines|hikes|entries|lists|planer)\/[A-Za-z0-9_\-.~:@+]+$/.test(k) || k === 'pub/layout') if (docs[k] && typeof docs[k] === 'object') ok[k] = docs[k]; });
       var n = Object.keys(ok).length; if (!n) throw new Error('leer');
       $('#acImport').disabled = true; msg.textContent = 'Importiere 0 von ' + n + ' …';
       await db.importDocs(ok, function (d, t) { msg.textContent = 'Importiere ' + d + ' von ' + t + ' …'; });
@@ -7594,6 +7612,7 @@ body.snapview #shareBtn{display:none!important}
   });
   $('#acLogout').addEventListener('click', async function () {
     try { await SB.auth.signOut(); } catch (x) {}
+    try { Object.keys(localStorage).forEach(function (k) { if (/^(planer-|reiseplaner-)/.test(k)) localStorage.removeItem(k); }); } catch (x) {}
     location.reload();
   });
 
@@ -7674,6 +7693,7 @@ body.snapview #shareBtn{display:none!important}
     db.collection('items').orderBy('createdAt', 'desc').onSnapshot(function (snap) { setItems(docsOf(snap)); S.loaded = true; afterLoad(); render(); });
     try { watchLayout(); } catch (x) {}
     try { watchList(); } catch (x) {}
+    planerZeigen('reiseplaner.html'); planerZurueck();
     aiInit();
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && db && !S.pf && !S.rf && !S.tf) db.reload().catch(function () {}); });
   }

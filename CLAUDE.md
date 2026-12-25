@@ -47,7 +47,11 @@ python3 test/ui_reisen.py    # Playwright, Reisen-Fenster: Übersicht, Wischen, 
 - Fenster: `#swin` Shopping, `#twin` Reisen, `#rwin` Restaurants/Bars, `#vwin` Weine (Reiter `#vwTabs`, `S.wlist`), `#hwin` Wanderungen, `#cwin` eigene Kategorien.
 - Shopping: gekaufte Artikel haben `bought:true`/`boughtAt` und liegen im Archiv (`#arch`, `archBtn`, `buyItem`); `openItems()` = nicht gekauft. Langes Drücken auf einen Artikel öffnet `openItemSheet` (verschieben, Stern, gekauft). Feste, auch leere Kategorien: `layout.shopCats` (Standard `Parfüme`).
 - Reisen (`#twin`): zwei Ansichten über `#twTabs` (`S.tview` = `kreis` | `liste`, gemerkt in `localStorage` `dls_tview`). `kreis` = Gesamtübersicht mit Tageskreisen, Stadt-Sticker und eigenem Hotelfoto (`hotelImg`), Antippen öffnet die Wischansicht (`renderKreis`, `tk*`-Funktionen, Zustand `TK`, Stil `.tk-*`). `liste` = bisherige Ansicht (`renderTlist`). Farben nur für den Status: Grün gebucht, Gelb in Planung, Rosa Wunsch.
-- Reisen kommen auch aus dem Reiseplaner des Users (Claude-Artefakt, schreibt bei jeder Änderung direkt in `docs`): Felder wie im Formular, dazu `mit` (mit wem). Der Reiseplaner gilt immer als richtig.
+- Reisen kommen auch aus dem Reiseplaner des Users: Felder wie im Formular, dazu `mit` (mit wem). Der Reiseplaner gilt immer als richtig.
+- **Reiseplaner als eigene Seite** (Button `#twPlan` im Reisen-Fenster, kein Post-it): App `reiseplaner.html`, wird **gebaut** aus `dev/reiseplaner.html` (dieselbe Quelle wie das Claude-Artefakt „Reiseplaner“) + `dev/src/planer_host.js` mit `python3 dev/src/build_planer.py`. Zurück führt zu `./#reisen` (öffnet das Reisen-Fenster).
+  - Gemeinsamer Stand für App und Claude-Artefakt: `docs` Pfad `planer/plan` = `{rev, state}`; beide Seiten gleichen beim Öffnen, Zurückkehren und nach jeder Änderung ab (Drei-Wege-Abgleich `mix`/`planSync` in der Planer-Quelle). `planer/sync` = Zuordnung Planer-Reise -> `trips/<id>`.
+  - Jede Änderung am Planer in `dev/reiseplaner.html` machen, bauen **und** im Artefakt „Reiseplaner“ veröffentlichen (Adresse nicht ins Repo schreiben: der Plan ist dort öffentlich lesbar).
+  - Im DailyLife-Artefakt öffnet der Button den Planer über die Adresse im Dokument `lists/planer`.
 - Flaggen: `FLAG_SVG`, `flagCode`, `cuisineIcon`.
 - Zustand in `S`, Rendering über `render()`, `h()` als DOM-Helfer.
 
