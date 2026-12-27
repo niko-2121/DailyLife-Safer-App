@@ -16,7 +16,8 @@ Jede Design- oder Funktionsänderung kommt in **beide** Versionen, gleiches Layo
      - Tabelle `docs(user_id, path, data jsonb)` mit RLS (`supabase-setup.sql`)
      - Tabelle `shares` + Funktion `get_share(sid)` für eingefrorene Kategorie-Links `#s=<id>` (`supabase/shares.sql`, vom User am 9.11.2026 auszuführen)
      - Edge Function `claude` (`supabase/functions/claude/`, Secrets ANTHROPIC_API_KEY, ALLOWED_EMAILS) für Claude-Funktionen in der App. Am 24.12.2026 nicht deployt.
-     - Edge Function `linkinfo` (`supabase/functions/linkinfo/`, optional Secret GOOGLE_MAPS_KEY + ALLOWED_EMAILS): füllt Restaurant-/Bar- und Shopping-Formular aus einem Link und liefert dem Weinkeller Seite und Flaschenbild (`window.dlsLink`, `rfFromLinks`, `urlFromLink`). Nur App; im Artefakt sind die Felder ausgeblendet (kein Internetzugriff). Vom User zu deployen.
+     - Edge Function `linkinfo` (`supabase/functions/linkinfo/`, optional Secret GOOGLE_MAPS_KEY + ALLOWED_EMAILS): füllt Restaurant-/Bar- und Shopping-Formular aus einem Link und liefert dem Weinkeller Seite und Flaschenbild (`window.dlsLink`, `rfFromLinks`, `urlFromLink`). Nur App; im Artefakt sind die Felder ausgeblendet (kein Internetzugriff). Seit 27.12.2026 deployt (`verify_jwt` an).
+     - Erweiterung `http` und `keller_netz.hole(url, 'seite'|'bild')` (`supabase/keller-netz.sql`), seit 27.12.2026 eingerichtet, nur für den Projektinhaber aufrufbar (Weinkeller im Artefakt).
    - Neue Konten starten leer; Startaufbau in `START_LAYOUT`; die Daten des Users bleiben privat.
    - Aus der Cloud-Umgebung ist Supabase und github.io meist nicht erreichbar (Proxy-Allowlist). Pages-Status über `gh run list` prüfen.
 
@@ -63,5 +64,5 @@ python3 test/ui_reisen.py    # Playwright, Reisen-Fenster: Übersicht, Wischen, 
 - Zustand in `S`, Rendering über `render()`, `h()` als DOM-Helfer.
 
 ## Offene Punkte (Stand 9.11.2026)
-- `shares`/`get_share` ist in Supabase eingerichtet (am 24.12.2026 geprüft). Die Edge Functions `claude` und `linkinfo` waren da noch NICHT deployt (404).
+- `shares`/`get_share` ist in Supabase eingerichtet (am 24.12.2026 geprüft). Die Edge Function `linkinfo` läuft seit 27.12.2026, `claude` ist noch NICHT deployt (404).
 - Neue Einträge aus der App (z. B. „Crest nylon windbreaker“, „Ohrring Anni“, „Restaurant Bindella“) sind noch nicht im Artefakt; dafür braucht es einen vollständigen Export aus der App (Konto → Sicherung herunterladen).
