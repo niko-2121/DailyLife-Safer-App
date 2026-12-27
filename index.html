@@ -1692,6 +1692,38 @@ html.intro-on #hubs { visibility: hidden; }
 .tuer img { position: absolute; display: block; max-width: none; }
 /* „Jetzt“ und „Heute“ auf der Bordkarte */
 .j-stub b.wort { font-size: clamp(19px, 5.6vw, 25px); line-height: 1.1; }
+/* ---------- Startseite: Restaurants = kleiner Tisch, Bars = Regalfach mit Messingschild ---------- */
+#hubs .hub.j.j-rest, #hubs .hub.j.j-bar { min-height: 214px; padding: 0; border-radius: 2px; overflow: visible; clip-path: none; }
+#hubs .hub.j.j-rest { background: #F7CFAE; }
+#hubs .hub.j.j-bar { background: #1B100A; }
+#hubs .hub.j.jg.j-bar.right { min-height: 168px; }
+#hubs .hub.j.j-rest::before, #hubs .hub.j.j-rest::after, #hubs .hub.j.j-bar::before, #hubs .hub.j.j-bar::after { display: none; }
+.hub.j > .jt, .hub.j > .jb { position: absolute !important; inset: 0; border-radius: 2px; }
+.jt { overflow: hidden; color: #26324B; background-color: #F7CFAE; background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, .13) 0 1px, rgba(255, 255, 255, 0) 1px 3px), repeating-linear-gradient(90deg, rgba(150, 80, 30, .05) 0 1px, rgba(255, 255, 255, 0) 1px 3px); box-shadow: inset 0 0 0 1px rgba(150, 80, 30, .1); }
+.jt-n { position: absolute; z-index: 1; left: 13px; right: 6px; top: 46px; font: 400 21px/1.02 "Archivo Black", var(--jdisp); letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jt-n.long { font-size: 16px; }
+.jt-c { position: absolute; z-index: 1; left: 14px; top: 72px; font: 400 13px/1 var(--jtype); }
+.jt-t { position: absolute; inset: 0; pointer-events: none; }
+.jt-t img { position: absolute; display: block; max-width: none; aspect-ratio: 1; height: auto; }
+/* hoher Zettel neben Bars und Weine */
+.tall .jt-t .p0 { width: 74%; left: -7%; top: 19.3%; } .tall .jt-t .p1 { width: 79%; right: -14%; top: 35.2%; } .tall .jt-t .p2 { width: 72%; left: -9%; top: 53%; }
+.tall .jt-t .p3 { width: 57%; right: -3%; top: 65%; } .tall .jt-t .p4 { width: 58%; left: 2%; top: 75%; }
+.tall .jt[data-n="1"] .p0 { width: 124%; left: -12%; top: 32%; }
+.tall .jt[data-n="2"] .p0 { width: 92%; left: -9%; top: 23%; } .tall .jt[data-n="2"] .p1 { width: 96%; right: -14%; top: 55%; }
+.tall .jt[data-n="3"] .p0 { width: 84%; left: -8%; top: 20%; } .tall .jt[data-n="3"] .p1 { width: 88%; right: -15%; top: 40%; } .tall .jt[data-n="3"] .p2 { width: 82%; left: -6%; top: 62%; }
+.tall .jt[data-n="4"] .p3 { width: 66%; right: -4%; top: 72%; }
+/* Zettel ohne Nachbarn darunter: zwei Teller unten */
+.hub:not(.tall) .jt-t img:nth-child(n+3) { display: none; }
+.hub:not(.tall) .jt-t .p0 { width: 132px; left: -12px; bottom: -14px; } .hub:not(.tall) .jt-t .p1 { width: 126px; right: -34px; bottom: 6px; }
+.hub.wide:not(.tall) .jt-t .p0 { width: 186px; left: auto; right: 78px; bottom: -36px; } .hub.wide:not(.tall) .jt-t .p1 { width: 176px; right: -34px; bottom: 16px; }
+.jb { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35); }
+.jb > img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 60%; border-radius: 2px; }
+.jb-w { position: absolute; left: 0; right: 0; bottom: -7px; display: flex; justify-content: center; }
+.jb-s { display: inline-flex; align-items: baseline; gap: 8px; max-width: 94%; padding: 5px 14px 7px; border-radius: 3px; background: linear-gradient(180deg, #F0D08A, #D9AE5C 45%, #BF8F3E); box-shadow: inset 0 1px 0 rgba(255, 246, 214, .9), inset 0 -1px 0 rgba(90, 55, 10, .5), 0 2px 5px rgba(0, 0, 0, .55); color: #2A1806; font: 400 19px/1 "Archivo Black", var(--jdisp); }
+.jb-s span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jb-s i { font: 500 15px/1 Archivo, "Helvetica Neue", Helvetica, sans-serif; }
+.jb-l { position: absolute; left: 8px; right: 8px; top: 46%; text-align: center; font: 400 13px/1.3 var(--jtype); color: #FFF1DC; text-shadow: 0 1px 3px #000; }
+.zb { position: absolute; z-index: 2; left: 4px; top: 18px; } .wk .zb { top: 34px; }
 .hright{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:none}
 .app-share{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 13px var(--body);cursor:pointer;white-space:nowrap;box-shadow:0 6px 16px -10px rgba(0,0,0,.35)}
 .app-share:active{transform:scale(.96)}
@@ -3846,7 +3878,7 @@ body.snapview #shareBtn{display:none!important}
     renderAddMenu();
     if (!S.viewer && !hl.length) hubs.append(h('p', { class: 'hint' }, 'Alle Kategorien sind entfernt. Über das Plus kannst du sie wieder hinzufügen.'));
     hl.forEach(function (x) {
-      if (!S.viewer && S.share[x[0]]) { var k = x[1].querySelector('.j-kick, .hub-kicker'); if (k) k.append(h('span', { class: 'hub-shared' }, 'Geteilt')); }
+      if (!S.viewer && S.share[x[0]]) { var k = x[1].querySelector('.j-kick, .hub-kicker, .zb'); if (k) k.append(h('span', { class: 'hub-shared' }, 'Geteilt')); }
       if (!S.viewer && S.canEdit && CATN && CATN[x[0]]) x[1].append(catShareIcon(x[0]));
       hubs.append(x[1]);
     });
@@ -7294,8 +7326,21 @@ body.snapview #shareBtn{display:none!important}
     var list = kindPlaces(kind), n = list.length, g = n ? cuisineGroups(list).size : 0;
     var count = kind === 'bar' ? (n ? n + (n === 1 ? ' Bar' : ' Bars') : 'Noch keine Bar') : (n ? n + (n === 1 ? ' Ort' : ' Orte') + ' · ' + g + (g === 1 ? ' Küche' : ' Küchen') : 'Noch kein Ort');
     var hk = kind === 'bar' ? 'bar' : 'rest';
-    var body = h('span', { class: 'j-in' }, jHead(hk, count), n ? jMenu(list) : h('span', { class: 'j-empty' }, kind === 'bar' ? '+ Erste Bar eintragen' : '+ Erstes Restaurant eintragen'), kind === 'bar' ? h('span', { class: 'j-strike', 'aria-hidden': 'true' }) : null);
-    return jHub(hk, hubName(hk) + ', ' + count, function () { openRwin(null, kind === 'bar' ? 'bar' : undefined); }, body);
+    var auf = function () { openRwin(null, kind === 'bar' ? 'bar' : undefined); }, name = hubName(hk), body;
+    if (kind === 'bar') {
+      /* Bars: ein Fach aus dem Regal mit Messingschild */
+      body = h('span', { class: 'jb' }, h('span', { class: 'zb' }), h('img', { src: BILD + 'regal/' + (n ? 'bar' : 'leer') + '.webp', alt: '', decoding: 'async', draggable: 'false' }),
+        h('span', { class: 'jb-w' }, h('span', { class: 'jb-s' }, h('span', {}, name), n ? h('i', {}, String(n)) : null)), n ? null : h('span', { class: 'jb-l' }, '+ Erste Bar eintragen'));
+    } else {
+      /* Restaurants: kleiner gedeckter Tisch mit den Küchen, die am meisten Orte haben */
+      var gr = cuisineGroups(list), bilder = [];
+      rwNames(gr).forEach(function (k) { var b = tellerVon(k); if (b !== 'weiteres' && bilder.indexOf(b) < 0) bilder.push(b); });
+      if (!bilder.length) bilder = ['weiteres'];
+      bilder = bilder.slice(0, 5);
+      body = h('span', { class: 'jt', 'data-n': String(bilder.length) }, h('span', { class: 'zb' }), h('span', { class: 'jt-n' + (name.length > 12 ? ' long' : '') }, name), h('span', { class: 'jt-c' }, n ? n + (n === 1 ? ' Ort' : ' Orte') : '+ Erstes eintragen'),
+        h('span', { class: 'jt-t' }, bilder.map(function (b, q) { return h('img', { class: 'p' + q, src: BILD + 'teller/' + b + '.webp', alt: '', decoding: 'async', draggable: 'false' }); })));
+    }
+    return jHub(hk, name + ', ' + count, auf, body);
   }
   function jShop() {
     var items = openItems(), n = items.length, cats = groupsOf().size;
@@ -7308,7 +7353,7 @@ body.snapview #shareBtn{display:none!important}
   }
   function jWine() {
     var n = allWines().length, count = n ? n + (n === 1 ? ' Flasche' : ' Flaschen') : 'Noch kein Wein';
-    return jHub('wine', hubName('wine') + ', ' + count, openWeine, h('span', { class: 'wk' }, h('span', { class: 'wk-t' }, hubName('wine')), h('span', { class: 'wk-n' }, count)));
+    return jHub('wine', hubName('wine') + ', ' + count, openWeine, h('span', { class: 'wk' }, h('span', { class: 'zb' }), h('span', { class: 'wk-t' }, hubName('wine')), h('span', { class: 'wk-n' }, count)));
   }
   /* Antippen: Die Tür auf dem Zettel wächst auf den ganzen Bildschirm, dahinter beginnt der Weinkeller. */
   var TUER = null;
