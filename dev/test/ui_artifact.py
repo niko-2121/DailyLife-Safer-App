@@ -19,7 +19,15 @@ dark='dark' in sys.argv
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
     pg=b.new_context(viewport={'width':390,'height':844},device_scale_factor=1,color_scheme='dark' if dark else 'light').new_page(); errs=[]; pg.on('pageerror',lambda e:errs.append(str(e)))
-    pg.route('**/*',lambda r: r.fulfill(body=full,content_type='text/html') if r.request.url.endswith('/index.html') else r.abort())
+    def weg(r):
+        u=r.request.url
+        if u.endswith('/index.html'): return r.fulfill(body=full,content_type='text/html')
+        f=D+'../'+u.split('test.local/')[-1]
+        if 'test.local/bilder/' in u:
+            if os.path.exists(f): return r.fulfill(body=open(f,'rb').read(),content_type='image/webp')
+            errs.append('Bild fehlt: '+u)
+        r.abort()
+    pg.route('**/*',weg)
     pg.goto('http://test.local/index.html'); pg.evaluate("s=>{sessionStorage.setItem('mockdb',JSON.stringify(s));localStorage.clear()}",seed); pg.reload(); pg.wait_for_timeout(1800); pg.evaluate('window.dlsSkipIntro&&window.dlsSkipIntro()')
     pg.screenshot(path=D+'build/n_home.png',full_page=True)
     print('icons',pg.locator('.j-share').count())
@@ -29,5 +37,12 @@ with sync_playwright() as p:
     pg.locator('#vwTabs .vtab[data-l=try]').click(); pg.wait_for_timeout(500); pg.screenshot(path=D+'build/n_wine2.png')
     pg.locator('#vwGrid > *').first.click(); pg.wait_for_timeout(600); pg.screenshot(path=D+'build/n_wdet.png')
     pg.locator('#vdAct button').first.click(); pg.wait_for_timeout(800); pg.screenshot(path=D+'build/n_wine3.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
+    # Restaurants (Tisch) und Bars (Regal)
+    for hub,was in (('rest','.tl'),('bar','.fach')):
+        pg.locator('.hub[data-hub=%s]'%hub).click(); pg.wait_for_timeout(900); pg.screenshot(path=D+'build/n_%s.png'%hub)
+        pg.locator('#rwin '+was).first.click(); pg.wait_for_timeout(600); pg.screenshot(path=D+'build/n_%s_auf.png'%hub)
+        assert pg.locator('#rwin .ort').count()>0; pg.locator('#rwBack').click(); pg.wait_for_timeout(200)
+        pg.locator('#rwFind').click(); pg.locator('#rwSearch').fill('a'); pg.wait_for_timeout(200); assert pg.locator('#rwin .karte').count()==1
+        pg.locator('#rwClose').click(); pg.wait_for_timeout(300)
     pg.locator('.hub[data-hub=rest] .j-share').click(); pg.wait_for_timeout(700); pg.screenshot(path=D+'build/n_share.png')
     print(errs); b.close()

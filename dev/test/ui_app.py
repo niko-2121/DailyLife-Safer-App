@@ -20,7 +20,7 @@ def handler(r):
         if name=='config.jsX': return r.fulfill(body="window.DLS_CONFIG={supabaseUrl:'https://abcdefghijkl.supabase.co',supabaseKey:'sb_publishable_xxxxxxxxxxxxxxxxxxxxxxxx'};",content_type='application/javascript')
         p=site+name
         if os.path.exists(p):
-            ct={'html':'text/html','js':'application/javascript','png':'image/png','webmanifest':'application/manifest+json'}[name.rsplit('.',1)[1]]
+            ct={'html':'text/html','js':'application/javascript','png':'image/png','webmanifest':'application/manifest+json','webp':'image/webp'}[name.rsplit('.',1)[1]]
             return r.fulfill(body=open(p,'rb').read(),content_type=ct)
     return r.abort()
 dark='dark' in sys.argv
