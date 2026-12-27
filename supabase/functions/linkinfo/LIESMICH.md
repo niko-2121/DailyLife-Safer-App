@@ -1,6 +1,6 @@
 # Daten per Link (Google Maps und Shops)
 
-Liest aus einem Link Name, Preis, Bild (Shops) bzw. Name, Ort, Küche, Bewertung, Preis und Foto (Google Maps).
+Liest aus einem Link Name, Preis, Bild (Shops), liefert dem Weinkeller Seite und Flaschenbild (`seite`, `bild`) bzw. Name, Ort, Küche, Bewertung, Preis und Foto (Google Maps).
 
 1. Supabase → Edge Functions → Deploy a new function → Via Editor → Name `linkinfo` → Inhalt von `index.ts` einfügen → Deploy.
    Shop-Links sowie Name und Ort aus Google-Maps-Links gehen damit schon.

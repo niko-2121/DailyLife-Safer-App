@@ -3814,7 +3814,7 @@ body.snapview #shareBtn{display:none!important}
   $('#amClose').addEventListener('click', function () { closeMenu(); });
   $('#amenu').addEventListener('click', function (e) { if (e.target === this) closeMenu(); });
   $('#prodAdd').addEventListener('click', function () { openPform('item'); });
-  $('#wineAdd').addEventListener('click', function () { openPform('wine'); });
+  $('#wineAdd').addEventListener('click', function () { if (!zumKeller(true)) openPform('wine'); });
   $('#hikeAdd').addEventListener('click', function () { openHform(null); });
   $('#tripAdd').addEventListener('click', function () { closeMenu(true); });
   $('#restAdd').addEventListener('click', function () { closeMenu(true); });
@@ -6411,6 +6411,17 @@ body.snapview #shareBtn{display:none!important}
     if (!n) { g.append(h('div', { class: 'tempty' }, h('b', {}, S.wlist === 'fav' ? 'Noch keine Lieblingsweine' : 'Die Probierliste ist leer'), h('span', {}, S.canEdit && !S.viewer ? 'Tippe oben auf das Plus. Ein Foto, ein Screenshot oder nur der Name genügt.' : 'Hier erscheinen die Weine, sobald welche eingetragen sind.'))); return; }
     list.forEach(function (w, i) { g.append(wineCard(w, i)); });
   }
+  /* Weinkeller: eigene Seite hinter der Kategorie „Weine“. App: weinkeller/, Claude-Artefakt: Adresse aus dem Dokument lists/keller.
+     Wer nur eine geteilte Liste ansieht, bekommt weiter das Fenster #vwin. */
+  S.keller = null;
+  function kellerZeigen(url, neu) { if (url && S.canEdit && !S.viewer) S.keller = { url: url, neu: !!neu }; }
+  function zumKeller(add) {
+    if (!S.keller || !S.canEdit || S.viewer) return false;
+    var u = S.keller.url + (add ? '#neu' : '');
+    if (!S.keller.neu) { location.href = u; return true; }
+    var a = h('a', { href: u, target: '_blank', rel: 'noopener', hidden: '' }); document.body.append(a); a.click(); a.remove(); return true;
+  }
+  function openWeine() { if (!zumKeller()) openVwin(); }
   function openVwin() { S.vwin = true; $('#vwin').hidden = false; syncLock(); renderVwin(); $('#vwin .sheet').scrollTop = 0; $('#vwClose').focus({ preventScroll: true }); }
   function closeVwin() { S.vwin = false; $('#vwin').hidden = true; syncLock(); }
   $('#vwClose').addEventListener('click', closeVwin);
@@ -7122,7 +7133,7 @@ body.snapview #shareBtn{display:none!important}
     var count = n ? n + (n === 1 ? ' Flasche' : ' Flaschen') + (nl ? ' · ' + nl + (nl === 1 ? ' Land' : ' Länder') : '') : 'Noch kein Wein';
     var oval = ys.length ? h('span', { class: 'j-oval' }, Math.min.apply(null, ys) === Math.max.apply(null, ys) ? String(ys[0]) : Math.min.apply(null, ys) + '–' + Math.max.apply(null, ys)) : null;
     var bt = h('span', { class: 'j-bottles' }, list.slice(0, 3).map(function (w) { return wineImg(w, 'j-bottle'); }));
-    return jHub('wine', hubName('wine') + ', ' + count, openVwin, h('span', { class: 'j-in' }, jHead('wine', count), oval, n ? bt : h('span', { class: 'j-empty' }, '+ Ersten Wein eintragen')));
+    return jHub('wine', hubName('wine') + ', ' + count, openWeine, h('span', { class: 'j-in' }, jHead('wine', count), oval, n ? bt : h('span', { class: 'j-empty' }, '+ Ersten Wein eintragen')));
   }
   function jHike() {
     var list = allHikes(), n = list.length, done = list.filter(function (x) { return x.done; }).length, top = Math.max.apply(null, [0].concat(list.map(function (x) { return +x.peak || 0; })));
@@ -7451,6 +7462,34 @@ body.snapview #shareBtn{display:none!important}
       .map(function (o) { if (typeof o.category !== 'string' || !o.category) o.category = 'Sonstiges'; return o; });
   }
 
+  /* Weine aus dem Weinkeller: Kurzfassung wines/<id> aus der gemeinsamen Tabelle übernehmen (nur Artefakt) */
+  var KL = { mcp: null, lauf: false, at: 0 };
+  async function kellerListe(k) {
+    if (!/^[0-9a-f-]{36}$/.test(k.uid || '') || !/^[a-z]{20}$/.test(k.projekt || '') || !db || S.viewer) return;
+    if (!KL.an) { KL.an = true; document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && Date.now() - KL.at > 4000) kellerListe(k); }); }
+    if (KL.lauf) return; KL.lauf = true; KL.at = Date.now();
+    try {
+      KL.mcp = KL.mcp || await window.claude.use('mcp'); if (!KL.mcp) return;
+      var U = " from public.docs where user_id='" + k.uid + "' and path like 'wines/%'";
+      var sql = async function (q) {
+        var x = await KL.mcp.callTool('Supabase', 'execute_sql', { project_id: k.projekt, query: q }, { cache: false }), t = x && x.payload != null ? x.payload : ((x && x.content || []).find(function (c) { return c.type === 'text'; }) || {}).text;
+        if (t && typeof t === 'object') t = t.result != null ? t.result : JSON.stringify(t); t = String(t == null ? '' : t); try { var j = JSON.parse(t); if (typeof j.result === 'string') t = j.result; } catch (e) {}
+        var m = /<untrusted-data-[^>]*>\s*(\[[\s\S]*\])\s*<\/untrusted-data/.exec(t); return JSON.parse(m ? m[1] : t);
+      };
+      var L = await sql("select substr(path,7) as id,coalesce((data->>'kstand')::numeric,0) as s,coalesce(data->>'weg','')='true' as weg" + U + " and (data ? 'keller' or data ? 'weg')");
+      for (var i = 0; i < 40 && !PS.src.wines; i++) await wait(150);
+      if (!PS.src.wines) return;
+      var hier = {}; S.wines.forEach(function (w) { hier[w.id] = w; });
+      for (var n = 0; n < L.length; n++) {
+        var r = L[n], w = hier[r.id]; if (!/^[\w-]{1,60}$/.test(r.id)) continue;
+        if (r.weg === true) { if (w) await db.doc('wines/' + r.id).delete(); continue; }
+        if (w && +w.kstand === +r.s && w.keller) continue;
+        var z = (await sql("select data" + U + " and path='wines/" + r.id + "'"))[0], d = z && (typeof z.data === 'string' ? JSON.parse(z.data) : z.data);
+        if (d && typeof d.name === 'string' && d.name) await db.doc('wines/' + r.id).set(d);
+      }
+    } catch (e) { console.warn('Weinliste', e && (e.code || e.message)); }
+    finally { KL.lauf = false; }
+  }
   /* ---------- Speicher in Supabase: gleiche Schnittstelle wie zuvor, Daten pro angemeldeter Person ---------- */
   var SB = null, UID = null, EMAIL = '';
   function supaDb(sb, uid) {
@@ -7506,7 +7545,7 @@ body.snapview #shareBtn{display:none!important}
     async function load() {
       var all = {}, from = 0, step = 200;
       for (;;) {
-        var r = await sb.from('docs').select('path,data').eq('user_id', uid).order('path').range(from, from + step - 1);
+        var r = await sb.from('docs').select('path,data').eq('user_id', uid).not('path', 'like', 'kellerbild/%').order('path').range(from, from + step - 1);
         if (r.error) throw r.error;
         (r.data || []).forEach(function (row) { all[row.path] = row.data; });
         if (!r.data || r.data.length < step) break;
@@ -7693,7 +7732,7 @@ body.snapview #shareBtn{display:none!important}
     db.collection('items').orderBy('createdAt', 'desc').onSnapshot(function (snap) { setItems(docsOf(snap)); S.loaded = true; afterLoad(); render(); });
     try { watchLayout(); } catch (x) {}
     try { watchList(); } catch (x) {}
-    planerZeigen('reiseplaner.html'); planerZurueck();
+    planerZeigen('reiseplaner.html'); planerZurueck(); kellerZeigen('weinkeller/');
     aiInit();
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && db && !S.pf && !S.rf && !S.tf) db.reload().catch(function () {}); });
   }

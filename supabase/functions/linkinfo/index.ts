@@ -143,6 +143,25 @@ async function product(start: URL) {
   return { ok: true, ...d, image: d.image ? await image(d.image, url.href, { ...HEAD, Referer: url.origin + "/" }) : "" };
 }
 
+/* ---------- Weinkeller: Seite und Bild im Rohzustand, ausgewertet wird im Keller ---------- */
+export function schlank(html: string) {
+  return html.replace(/<!--[\s\S]*?-->/g, "").replace(/<(style|svg|noscript|template)\b[\s\S]*?<\/\1>/gi, "")
+    .replace(/<script\b(?![^>]*application\/ld\+json)[\s\S]*?<\/script>/gi, "").replace(/\s(class|style|on\w+)=("[^"]*"|'[^']*')/gi, "").replace(/[ \t\r\n]{2,}/g, " ").slice(0, 700_000);
+}
+async function seite(start: URL) {
+  const { url, res } = await follow(start, HEAD);
+  if (!res) return { ok: false, error: "unreachable" };
+  const type = res.headers.get("content-type") ?? "";
+  if (!res.ok || !/html/i.test(type)) { await res.body?.cancel(); return { ok: false, error: res.ok ? "no_page" : "blocked" }; }
+  const cs = (type.match(/charset=["']?([\w-]+)/i) ?? [])[1] ?? "utf-8", bytes = await readCapped(res, 4_000_000);
+  let html: string; try { html = new TextDecoder(cs).decode(bytes); } catch { html = new TextDecoder().decode(bytes); }
+  return { ok: true, url: url.href, html: schlank(html) };
+}
+async function bild(u: URL) {
+  const b = await image(u.href, undefined, { ...HEAD, Referer: u.origin + "/" });
+  return b ? { ok: true, bild: b } : { ok: false, error: "image" };
+}
+
 /* ---------- Google Maps ---------- */
 const plus = (v: string) => { try { return decodeURIComponent(v.replace(/\+/g, " ")).trim(); } catch { return v.replace(/\+/g, " ").trim(); } };
 export function parseMaps(u: URL) {
@@ -214,6 +233,6 @@ Deno.serve(async (req) => {
   if (!url) return json({ ok: false, error: "bad_url" }, 400);
   const allowed = (Deno.env.get("ALLOWED_EMAILS") ?? "").toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
   const key = allowed.includes((user.email ?? "").toLowerCase()) ? Deno.env.get("GOOGLE_MAPS_KEY") ?? "" : "";
-  try { return json(body.kind === "place" ? await place(url, url.href, key) : await product(url)); }
+  try { return json(body.kind === "place" ? await place(url, url.href, key) : body.kind === "seite" ? await seite(url) : body.kind === "bild" ? await bild(url) : await product(url)); }
   catch (e) { console.error("linkinfo", String(e)); return json({ ok: false, error: "unreachable" }); }
 });

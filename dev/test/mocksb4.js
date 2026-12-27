@@ -21,6 +21,7 @@
         select: function(){ mode='select'; return b; },
         eq: function(k,v){ filt.push([k,v]); return b; },
         order: function(){ return b; },
+        not: function(){ return b; },
         range: function(a,z){ rng=[a,z]; return b; },
         upsert: function(p){ mode='upsert'; payload=Array.isArray(p)?p:[p]; return b; },
         delete: function(){ mode='delete'; return b; },

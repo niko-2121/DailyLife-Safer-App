@@ -53,7 +53,7 @@
     async function load() {
       var all = {}, from = 0, step = 200;
       for (;;) {
-        var r = await sb.from('docs').select('path,data').eq('user_id', uid).order('path').range(from, from + step - 1);
+        var r = await sb.from('docs').select('path,data').eq('user_id', uid).not('path', 'like', 'kellerbild/%').order('path').range(from, from + step - 1);
         if (r.error) throw r.error;
         (r.data || []).forEach(function (row) { all[row.path] = row.data; });
         if (!r.data || r.data.length < step) break;
@@ -240,7 +240,7 @@
     db.collection('items').orderBy('createdAt', 'desc').onSnapshot(function (snap) { setItems(docsOf(snap)); S.loaded = true; afterLoad(); render(); });
     try { watchLayout(); } catch (x) {}
     try { watchList(); } catch (x) {}
-    planerZeigen('reiseplaner.html'); planerZurueck();
+    planerZeigen('reiseplaner.html'); planerZurueck(); kellerZeigen('weinkeller/');
     aiInit();
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && db && !S.pf && !S.rf && !S.tf) db.reload().catch(function () {}); });
   }
