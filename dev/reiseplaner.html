@@ -680,6 +680,13 @@ body:is([data-d=linie],[data-d=tiefe]) .tab.tab small,body:is([data-d=linie],[da
 
 /* Google-Maps-Knopf bei Restaurants und Bars */
 .kf{display:grid;gap:10px}.kf .btn.mapb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;text-decoration:none}.kf .mapb svg.i{width:20px;height:20px;color:inherit}.kf p{margin:-4px 0 0}
+/* Abhaken: Ring links vom Eintrag, im Handy-Modus rechts in der Zeile */
+.abh{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 6px;align-items:center}.abh>*{min-width:0}
+.abk{appearance:none;border:0;background:none;padding:0;margin:-7px;width:44px;height:44px;display:grid;place-items:center;color:inherit;cursor:pointer;position:relative;z-index:1;-webkit-tap-highlight-color:transparent}
+.abk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.abk circle{opacity:.45}.abk path{opacity:0}
+.abk[aria-checked=true] circle{fill:#1f8a5b;stroke:#1f8a5b;opacity:1}.abk[aria-checked=true] path{stroke:#fff;stroke-width:2.2;opacity:1}.abk:focus-visible{outline:2px solid currentColor;outline-offset:-6px;border-radius:50%}
+.abh.fertig>:last-child{opacity:.5}.abh{transition:opacity .15s}
+#handy .ze.ze{grid-template-columns:66px minmax(0,1fr) auto auto}#handy .li.oz .ze.ze{grid-template-columns:0 minmax(0,1fr) auto auto}#handy .ze .abk{align-self:center;margin:-11px -10px -11px 2px}#handy .ze.fertig>time,#handy .ze.fertig>div{opacity:.5}
 </style>
 </head>
 <body>
@@ -735,7 +742,9 @@ const cTrip=(o,i)=>{const t={id:str(o.id,20)||uid(),draft:false,color:COL[o.colo
  food:arr(o.food).slice(0,60).map(c=>({...cF(c),ref:str(c.ref,20)||uid(),label:str(c.label,80),art:str(c.art,60),url:url(c.url),loc:str(c.loc,80),desc:str(c.desc,120)})),days:arr(o.days).slice(0,30).map(cDay),mode:TM[o.mode]?o.mode:'',motif:str(o.motif,12),st:STA[o.st]?o.st:'plan'};if(o.mode==null){const a=t.out.air.trim();if(/^(auto|mietwagen)$/i.test(a)){t.mode='car';t.out.air='';if(/^auto$/i.test(t.back.air.trim()))t.back.air=''}else if(/^(bahn|zug|sbb|db|ice|tgv)\b/i.test(a))t.mode='train';else if(hasLeg(t.out)||num(t.flightCost))t.mode='plane'}fill(t);return t};
 const nD=t=>{const a=pd(t.start),b=pd(t.end);return a&&b&&b>=a?Math.min(MAX,diff(b,a)+1):0};
 const fill=t=>{while(t.days.length<nD(t))t.days.push(day0())};
-const load=s=>({v:2,cur:'',tage:TAGE[s?.tage]?s.tage:'karten',design:['register','minimal','tafel','plakat','netz','pur','hotel','galerie','klar','pass','linie','tiefe'].includes(s?.design)?s.design:'plakat',scale:Math.min(1.4,Math.max(.7,num(s?.scale)||1)),trips:arr(s?.trips).filter(t=>!t.draft&&pd(t.start)&&pd(t.end)).slice(0,40).map(cTrip)});
+const load=s=>hakRein({v:2,cur:'',tage:TAGE[s?.tage]?s.tage:'karten',design:['register','minimal','tafel','plakat','netz','pur','hotel','galerie','klar','pass','linie','tiefe'].includes(s?.design)?s.design:'plakat',scale:Math.min(1.4,Math.max(.7,num(s?.scale)||1)),trips:arr(s?.trips).filter(t=>!t.draft&&pd(t.start)&&pd(t.end)).slice(0,40).map(cTrip)},s?.haken);
+/* Abgehakt: S.haken[Eintrag] = Zeitpunkt in ms, negativ = Haken wieder entfernt. Hin- und Rückreise: o-<Reise>, b-<Reise>. Das iPhone-Widget schreibt in dasselbe Feld. */
+const hakRein=(o,x)=>{const da=new Set(o.trips.flatMap(t=>['o-'+t.id,'b-'+t.id,...t.days.flatMap(d=>d.slots.flatMap(q=>q.alts.map(a=>a.uid)))]));o.haken={};if(x&&typeof x==='object'&&!Array.isArray(x))for(const k in x)if(da.has(k)&&Number.isFinite(x[k])&&x[k])o.haken[k]=Math.trunc(x[k]);return o};
 let S=load(null),cur='',cat='',DB=null,lock=false,sync='',dirty=false,busy=false,timer,last='',remote=null;
 const HOST=window.PLANER_HOST||null,OFF='Auf diesem Gerät gespeichert. Wird übertragen, sobald du online bist.';
 try{if(!HOST)S=load(JSON.parse(localStorage.getItem(LS)));cur=localStorage.getItem(LSC)||''}catch{}
@@ -914,6 +923,10 @@ const block=(i,multi)=>{const N=NEU(),L=S.design==='linie';if(i.type==='tr'&&!mu
   ic(t?i.mode:i.type==='food'&&isBar(i)?'bar':i.type),h('div',{class:'x'},h('strong',{lang:'de'},t?N?(MODE[i.mode]||i.label)+(hs?' '+hs:''):i.route.trim()||i.label:nm(i)),m&&h('div',{class:'s'},m),ub?h('em',{class:'ub'},ub):null,i.type==='hotel'&&!multi&&num(i.nights)>1?h('div',{class:'moon','aria-hidden':'true'},Array.from({length:Math.min(14,num(i.nights)||1)},()=>h('i'))):null),
   t&&num(i.price)?h('span',{class:'pr'},eur(num(i.price))):null,i.tr.length?h('div',{class:'chips'},i.tr.map(chip)):null,
   multi?h('div',{class:'ft'},h('span',{},i.sel?'Gewählt':'Wählen'),h('button',{class:'more',type:'button','aria-label':nm(i)+' bearbeiten',onclick(e){e.stopPropagation();editItem(i.uid)}},ic('more'))):null)};
+const abg=id=>(S.haken[id]||0)>0;
+const hakB=(id,name)=>{const z=()=>{b.setAttribute('aria-checked',String(abg(id)));b.closest('.abh,.ze')?.classList.toggle('fertig',abg(id))},b=h('button',{type:'button',class:'abk',role:'checkbox','data-h':id,'aria-checked':String(abg(id)),'aria-label':name+' erledigt',onclick(e){e.stopPropagation();if(lock)return;S.haken[id]=Date.now()*(abg(id)?-1:1);save();z()}},svgEl('','0 0 24 24','<circle cx="12" cy="12" r="10"/><path d="m7.500 12.300 3 3 6-6.300"/>'));return b};
+const mitH=(t,id,name,e)=>!e||t.st==='wish'?e:h('div',{class:'abh'+(abg(id)?' fertig':'')},hakB(id,name),e);
+const legName=(t,x)=>TM[t.mode||'plane'][x];
 const zeit=i=>i.von||i.bis?[i.von||'',i.bis?h('span',{},i.von?i.bis:'bis '+i.bis):null]:null;
 const group=(g,label)=>g.length===1?block(g[0]):h('div',{class:'alts'},h('div',{class:'ah'},h('span',{},label),h('span',{},pick(g)?'':'Noch offen')),h('div',{class:'ar'},g.map(x=>block(x,true))));
 
@@ -1014,7 +1027,7 @@ const zeitN=a=>{const von=a.von||(a.type==='tr'?hStrecke(a.route)[1]:'');return 
 const zrN=(z,e,mz)=>h('div',{class:'zr'+(mz?' mz':'')},h('div',{class:'zt'},z),e);
 const legN=(t,l,txt)=>hasLeg(l)&&zrN(zeitN({von:l.dep,bis:l.arr,route:''}),h('div',{class:'b tr leg1',...press(()=>tripForm(t))},ic(t.mode||'plane'),h('div',{class:'x'},h('strong',{},txt+(l.to?' nach '+place(l.to):'')),h('div',{class:'s'},[S.design==='linie'&&l.arr?'bis '+l.arr:'',l.air].filter(Boolean).join(', ')))));
 const tagN=(t,i,x,list)=>{const D=t.days[i],n=nD(t),M=TM[t.mode||'plane'];
- return h('div',{class:'dm'},i===0&&legN(t,t.out,M.a),list,i===n-1&&legN(t,t.back,M.b),
+ return h('div',{class:'dm'},i===0&&mitH(t,'o-'+t.id,M.a,legN(t,t.out,M.a)),list,i===n-1&&mitH(t,'b-'+t.id,M.b,legN(t,t.back,M.b)),
   D.hotels.length?zrN(h('span',{},'Nacht'),group(D.hotels,'Varianten'),D.hotels.length>1):x?x.h?zrN(h('span',{},'Nacht'),h('div',{class:'b hotel',...press(()=>editItem(x.h.uid))},ic('hotel'),h('div',{class:'x'},h('strong',{},nm(x.h)),h('div',{class:'s'},x.k+'. Nacht')))):zrN(h('span',{},'Nacht'),h('button',{class:'b hotel leer',type:'button',onclick:()=>addSheet(i,'hotel')},ic('hotel'),h('div',{class:'x'},h('strong',{},x.open?'Hotelwahl noch offen':'Unterkunft hinzufügen')))):null)};
 const kopfN=(t,c,td)=>{const M=TM[t.mode||'plane'],L=S.design==='linie',z=l=>l.dep||l.arr?[l.dep||'offen',l.arr].filter(Boolean).join(' – '):'offen',tg=()=>{standOpen=!standOpen;render();$('stand')?.focus({preventScroll:true})};
  const f=h('div',{class:'fk'},hasLeg(t.out)&&h('div',{},h('span',{},M.a),h('b',{},z(t.out))),hasLeg(t.back)&&h('div',{},h('span',{},M.b),h('b',{},z(t.back))),L?null:h('button',{type:'button',id:'stand','aria-expanded':String(standOpen),onclick:tg},h('span',{},'Kosten',ic('chev')),h('b',{},c.sum?eur(c.sum):'offen')));
@@ -1066,13 +1079,13 @@ const zeitplan=(t,seg)=>{const eng=innerWidth<=760,n=nD(t),M=TM[t.mode||'plane']
  seg.forEach(q=>out.push(h('button',{class:'zh'+(q.x.h?'':' no')+(q.n>1?' mn2':''),type:'button',style:{'grid-row':`${2+q.i*2}/span ${q.n*2-1}`,'--mr':3+q.i*2},onclick:()=>q.x.h?editItem(q.x.h.uid):addSheet(q.i,'hotel')},ic('hotel'),h('span',{},q.x.h?nm(q.x.h):q.x.open?'Hotelwahl offen':'Unterkunft offen',h('span',{},pl(q.n,'Nacht','Nächte'))))));
  return[h('div',{class:'zp'},out),R.flat().some(x=>x.ca)?h('p',{class:'zg'},'Gestrichelt: noch ohne Uhrzeit, grob eingeordnet.'):null]};
 const tripView=t=>{const M=TM[t.mode||'plane'],c=cost(t),n=nD(t),ns=nights(t),td=todos(t),N=NEU(),eng=ENG(),V=ansicht();
- const days=[];for(let i=0;i<n;i++){if(N)ueber(t.days[i]);const D=t.days[i],x=ns[i],hasZ=D.slots.some(s=>s.alts.some(zeit)),list=h('div',{class:'list'},D.slots.map(s=>{const g=group(s.alts,'Alternativen'),e=N?zrN(zeitN(pick(s.alts)||s.alts.find(zeit)||s.alts[0]),g,s.alts.length>1):hasZ?h('div',{class:'zr'},h('div',{class:'zt'},zeit(pick(s.alts)||s.alts.find(zeit)||s.alts[0])),g):g;e.dataset.slot=s.uid;return e}));
+ const days=[];for(let i=0;i<n;i++){if(N)ueber(t.days[i]);const D=t.days[i],x=ns[i],hasZ=D.slots.some(s=>s.alts.some(zeit)),list=h('div',{class:'list'},D.slots.map(s=>{const g=group(s.alts,'Alternativen'),e=N?zrN(zeitN(pick(s.alts)||s.alts.find(zeit)||s.alts[0]),g,s.alts.length>1):hasZ?h('div',{class:'zr'},h('div',{class:'zt'},zeit(pick(s.alts)||s.alts.find(zeit)||s.alts[0])),g):g,p=pick(s.alts)||s.alts[0],w=mitH(t,p.uid,short(nm(p)),e);w.dataset.slot=s.uid;return w}));
   const fl=(l,txt,e)=>hasLeg(l)&&h('div',{class:'fl'+(e?' e':'')},ic(t.mode||'plane'),h('span',{},h('b',{},txt+(l.to?' nach '+place(l.to):'')),h('br'),[l.dep,l.arr].filter(Boolean).join(' – ')));
   const note=h('textarea',{class:'note',id:'n-'+t.id+'-'+i,rows:'1',placeholder:'Notiz','aria-label':'Notiz für '+dL(t,i),oninput(){D.note=note.value;save()}});note.value=D.note;
   const zu=D.zu&&V!=='blatt',ps=D.slots.map(q=>pick(q.alts)||q.alts[0]),nr=ps.filter(p=>p.type!=='tr').length,vo=ps.map(p=>p.von||p.bis).filter(Boolean).sort()[0],bi=ps.map(p=>p.bis||p.von).filter(Boolean).sort().at(-1),lg=i===0&&hasLeg(t.out)?t.out:i===n-1&&hasLeg(t.back)?t.back:null;
   const sum=h('p',{class:'dsum'},[lg?(i===0?M.a:M.b)+(lg.dep?' '+lg.dep:''):'',nr?pl(nr,'Programmpunkt','Programmpunkte'):'Noch frei',vo?vo+(bi&&bi!==vo?' – '+bi:'')+' Uhr':'',x&&x.h?nm(x.h):''].filter(Boolean).map(q=>h('span',{},q)));
   const hd=[h('b',{},dOf(t,i).getDate()),h('span',{class:'dn'},df(dOf(t,i),{weekday:'long'})),h('span',{class:'s'},df(dOf(t,i),{month:'long'}))];
-  const col=h('article',{class:zu?'zu':null,hidden:V==='blatt'&&i!==Math.min(blatt[t.id]||0,n-1)},V==='blatt'?h('div',{class:'dh'},hd):h('button',{class:'dh',type:'button',id:'d-'+t.id+'-'+i,'aria-expanded':String(!zu),title:zu?'Tag ausklappen':'Tag einklappen',onclick(){D.zu=!D.zu;save();render()}},hd,ic('chev')),zu?sum:null,N?h('div',{class:'dc',hidden:zu},tagN(t,i,x,list),h('div',{class:'fu'+(D.note.trim()?' vn':'')},h('button',{class:'add',type:'button',onclick:()=>addSheet(i)},'Hinzufügen'),note)):h('div',{class:'dc',hidden:zu},h('div',{class:'dm'},i===0&&fl(t.out,M.a),list,h('button',{class:'add',type:'button',onclick:()=>addSheet(i)},'+ Hinzufügen'),i===n-1&&fl(t.back,M.b,true)),h('div',{class:'ds'},
+  const col=h('article',{class:zu?'zu':null,hidden:V==='blatt'&&i!==Math.min(blatt[t.id]||0,n-1)},V==='blatt'?h('div',{class:'dh'},hd):h('button',{class:'dh',type:'button',id:'d-'+t.id+'-'+i,'aria-expanded':String(!zu),title:zu?'Tag ausklappen':'Tag einklappen',onclick(){D.zu=!D.zu;save();render()}},hd,ic('chev')),zu?sum:null,N?h('div',{class:'dc',hidden:zu},tagN(t,i,x,list),h('div',{class:'fu'+(D.note.trim()?' vn':'')},h('button',{class:'add',type:'button',onclick:()=>addSheet(i)},'Hinzufügen'),note)):h('div',{class:'dc',hidden:zu},h('div',{class:'dm'},i===0&&mitH(t,'o-'+t.id,M.a,fl(t.out,M.a)),list,h('button',{class:'add',type:'button',onclick:()=>addSheet(i)},'+ Hinzufügen'),i===n-1&&mitH(t,'b-'+t.id,M.b,fl(t.back,M.b,true))),h('div',{class:'ds'},
    D.hotels.length||x?h('div',{class:'night'},h('span',{class:'s'},'Übernachtung'),D.hotels.length?group(D.hotels,'Varianten'):x.h?h('div',{class:'ghost'},ic('hotel'),nm(x.h)+', '+x.k+'. Nacht'):h('button',{class:'add',type:'button',onclick:()=>addSheet(i,'hotel')},x.open?'Hotelwahl noch offen':'+ Unterkunft')):null,note)));dnd(col,list,i);days.push(col)}
  const inp=h('input',{type:'range',id:'scale',min:String(klMin()*100),max:'140',step:'5',value:Math.round(groesse()*100),'aria-label':'Größe der Bausteine',oninput(){S.scale=inp.value/100;document.documentElement.style.setProperty('--s',S.scale);save()}});
  const paid=t.flightCost.trim()!=='',tile=(cl,ico,v,txt,l)=>h('div',{class:'tile '+cl,style:{'flex-grow':c.sum?Math.max(.3,v/c.sum):1}},ic(ico),h('div',{},h('b',{},txt),h('span',{},l)));
@@ -1112,13 +1125,13 @@ const hFakten=t=>{const M=t.mode?TM[t.mode]:null,off=['offen','noch wählen'],c=
  const k=!c.sum?['offen','noch nichts eingetragen']:[eur(c.sum),ns.some(n=>n.h&&!num(n.h.price))?'ohne Unterkunft':[c.fl?(M?M.n:'Anreise')+' '+eur(c.fl):'',c.ho?'Hotel '+eur(c.ho):'',c.tr?'vor Ort '+eur(c.tr):''].filter(Boolean).join(', ')];
  k[1]=k[1].replace(/ €/g,'\u00a0€');return[[M?M.a:'Hinreise',bein(t.out)],[M?M.b:'Rückreise',bein(t.back)],['Unterkunft',u],['Kosten',k]]};
 const hPunkte=(t,i)=>{const M=TM[t.mode||'plane'],D=t.days[i],n=nD(t),x=nights(t)[i],r=[];
- const fahrt=(l,b)=>hasLeg(l)&&r.push({z:l.dep,b:l.to.trim()?(t.mode==='car'?'Fahrt':M.n)+' nach '+place(l.to):b,s:[l.air.trim(),l.arr?'an '+l.arr:''].filter(Boolean).join(', ')});
- if(i===0)fahrt(t.out,M.a);
- for(const s of D.slots){const p=pick(s.alts),q=p||s.alts[0];if(!p){r.push({z:q.von,b:s.alts.map(o=>short(nm(o))).join(' oder '),s:'noch entscheiden',o:1});continue}
+ const fahrt=(l,b,k)=>hasLeg(l)&&r.push({k:k+t.id,z:l.dep,b:l.to.trim()?(t.mode==='car'?'Fahrt':M.n)+' nach '+place(l.to):b,s:[l.air.trim(),l.arr?'an '+l.arr:''].filter(Boolean).join(', ')});
+ if(i===0)fahrt(t.out,M.a,'o-');
+ for(const s of D.slots){const p=pick(s.alts),q=p||s.alts[0];if(!p){r.push({k:q.uid,z:q.von,b:s.alts.map(o=>short(nm(o))).join(' oder '),s:'noch entscheiden',o:1});continue}
   let z=p.von,b=short(nm(p));const e=[];if(p.type==='tr'){const[a,u]=hStrecke(p.route);b=(MODE[p.mode]||p.label)+(a?' '+a:'');z=z||u}
   if(p.bis)e.push('bis '+p.bis);if(p.type==='food'&&p.art)e.push(p.art);p.tr.forEach(o=>{const[a,u]=hStrecke(o.route);e.push([MODE[o.mode]||o.label,a,u].filter(Boolean).join(' '))});
-  r.push({z,b,s:e.join(', '),u:p.type==='food'?karteL(p,t).u:p.url})}
- if(i===n-1&&n>1||i===0&&n===1)fahrt(t.back,M.b);
+  r.push({k:p.uid,z,b,s:e.join(', '),u:p.type==='food'?karteL(p,t).u:p.url})}
+ if(i===n-1&&n>1||i===0&&n===1)fahrt(t.back,M.b,'b-');
  const leer=!r.length;if(leer)r.push({z:'',b:'Noch nichts geplant',o:1});
  if(x)r.push({z:'Nacht',b:x.h?nm(x.h):x.open?'Hotel noch wählen':'Unterkunft offen',o:!x.h});return r};
 const hPlan=()=>{const t=Y.ts[yi()],E=Y.el;if(!t||!E)return;const n=nD(t);Y.tag=klemm(Y.tag,0,n-1);const P=hPunkte(t,Y.tag),x=E.tg.scrollLeft,neu=E.tg.dataset.t!==t.id;
@@ -1126,7 +1139,7 @@ const hPlan=()=>{const t=Y.ts[yi()],E=Y.el;if(!t||!E)return;const n=nD(t);Y.tag=
  E.tg.replaceChildren(...t.days.slice(0,n).map((_,i)=>h('button',{type:'button','aria-pressed':String(i===Y.tag),'aria-label':df(dOf(t,i),{weekday:'long',day:'numeric',month:'long'}),onclick:hKlick(()=>{Y.tag=i;Y.frei=true;hPlan()})},h('span',{},wd(dOf(t,i))),h('b',{},dOf(t,i).getDate()))));
  const b=E.tg.children[Y.tag];E.tg.scrollLeft=neu?0:x;const l=b.offsetLeft-E.tg.offsetLeft;if(l-24<E.tg.scrollLeft||l+b.offsetWidth+24>E.tg.scrollLeft+E.tg.clientWidth)E.tg.scrollLeft=l-E.tg.clientWidth/2+b.offsetWidth/2;
  E.li.className='li'+(P.some(q=>q.z)?'':' oz');E.li.scrollTop=0;const no=t.days[Y.tag].note.trim();
- E.li.replaceChildren(...P.map(q=>h('div',{class:'ze'},h('time',{},q.z||''),h('div',{},h('b',{class:q.o?'o':null},q.b),q.s?h('small',{},q.s):null),q.u?h('a',{href:q.u,target:'_blank',rel:'noopener noreferrer'},/maps/i.test(q.u)?'Karte':'Link'):null)),...(no?[h('p',{class:'no'},no)]:[]))};
+ Y.hk=JSON.stringify(S.haken);E.li.replaceChildren(...P.map(q=>h('div',{class:'ze'+(q.k&&abg(q.k)&&t.st!=='wish'?' fertig':'')},h('time',{},q.z||''),h('div',{},h('b',{class:q.o?'o':null},q.b),q.s?h('small',{},q.s):null),q.u?h('a',{href:q.u,target:'_blank',rel:'noopener noreferrer'},/maps/i.test(q.u)?'Karte':'Link'):h('i'),q.k&&t.st!=='wish'?hakB(q.k,q.b):null)),...(no?[h('p',{class:'no'},no)]:[]))};
 const hKlick=f=>()=>{if(Date.now()-Y.zu<280)return;f()};
 const hGeh=(k,sp)=>{const i=klemm(k,0,Y.ts.length-1),t=Y.ts[i];if(!t)return;if(t.id!==Y.id){Y.id=t.id;Y.frei=true;Y.tag=0}Y.p=i;Y.el.box.classList.remove('zug');hPlan();hLage()};
 const hAuf=a=>{const t=Y.ts[yi()];Y.auf=a;if(a){Y.frei=true;const q=diff(today(),pd(t.start));Y.tag=q>0&&q<nD(t)?q:0;hPlan()}hLage();(a?Y.el.hz:Y.el.tp).focus({preventScroll:true})};
@@ -1161,7 +1174,7 @@ const hBau=()=>{const B=$('handy'),ts=Y.ts;B.className='';
  E.ja=h('div',{class:'ja'},E.ra,h('div',{'aria-hidden':'true'},h('u',{style:{left:Math.round(diff(heut,t0)*px)+'px'}}),E.pt,mo));
  E.tg=h('div',{class:'tg',role:'group','aria-label':'Tag wählen'});E.li=h('div',{class:'li'});E.pl=h('div',{class:'pl'},E.tg,E.li);
  Y.el=E;Y.breit=B.clientWidth;Y.p=yi();B.classList.add('zug');B.replaceChildren(E.hi,E.de,E.hk,E.hz,...E.re,E.tp,E.ja,E.pl);for(const e of E.re){const n=e.firstChild,w=n.scrollWidth;if(w>W)n.style.fontSize=Math.max(22,Math.floor(46*W/w-.5))+'px'}hPlan();hLage();requestAnimationFrame(()=>requestAnimationFrame(()=>B.classList.remove('zug')))};
-const hRender=()=>{Y.ts=sorted();if(!Y.ts.some(t=>t.id===Y.id)){Y.id=nextOf(Y.ts)?.id||'';Y.auf=false;Y.alle=true;Y.tag=0}const k=JSON.stringify([S.trips,+today(),lock&&!Y.ts.length]);if(k!==Y.key||!Y.el&&Y.ts.length){Y.key=k;hBau()}else hLage()};
+const hRender=()=>{Y.ts=sorted();if(!Y.ts.some(t=>t.id===Y.id)){Y.id=nextOf(Y.ts)?.id||'';Y.auf=false;Y.alle=true;Y.tag=0}const k=JSON.stringify([S.trips,+today(),lock&&!Y.ts.length]);if(k!==Y.key||!Y.el&&Y.ts.length){Y.key=k;hBau()}else{if(Y.hk!==JSON.stringify(S.haken))hPlan();hLage()}};
 const setModus=m=>{if(m===modus)return;modus=m;try{localStorage.setItem(LSM,m)}catch{}close();
  if(m==='handy'){const t=T()||nextOf(sorted());Object.assign(Y,{id:t?.id||'',alle:!T(),auf:false,tag:0,frei:false,key:''})}else if(Y.frei&&S.trips.some(t=>t.id===Y.id)){cur=Y.alle?'':Y.id;cat='';try{localStorage.setItem(LSC,cur)}catch{}}
  render();scrollTo(0,0);if(m==='normal')document.querySelector('.tab[aria-current]')?.scrollIntoView({inline:'center',block:'nearest'})};
@@ -1344,11 +1357,13 @@ const hostStart=async()=>{lock=true;sync='Plan wird geladen';render();zurueck(HO
  const K='planer-'+x.uid;let L=null;try{L=JSON.parse(localStorage.getItem(K))}catch{}try{if(L?.state)S=load(JSON.parse(L.state));pB=L?.b||null}catch{}
  const lege=j=>{try{localStorage.setItem(K,JSON.stringify({state:j,b:pB}))}catch{}};DB={set:async d=>lege(d.state)};RM={...x.plan,merk:async()=>lege(JSON.stringify(S))};app=x;
  x.orte().then(o=>{setOrte(o);if(T()&&!$('dlg').open)render()}).catch(()=>{});
- if(L?.state){lock=false;tidy();sync='Gespeichert';render()}let ok=false;try{ok=await planSync()}catch{}lock=false;tidy();if(dirty||busy)return;sync=ok?'Gespeichert':OFF;render();appSoon(300)};
+ if(L?.state){lock=false;tidy();sync='Gespeichert';render()}let ok=false;try{ok=await planSync()}catch{}lock=false;tidy();if(hakAn()){render();return}if(dirty||busy)return;sync=ok?'Gespeichert':OFF;render();appSoon(300)};
 
 /* ---------- Direkt in die Übersicht: Adresse mit #planer (Tipp auf das iPhone-Widget) ---------- */
-const zumPlaner=()=>{if(location.hash!=='#planer')return false;modus='normal';cur='';cat='';ebAuf=false;try{history.replaceState(null,'',location.pathname+location.search)}catch{}return true};
-zumPlaner();window.addEventListener('hashchange',()=>{if(zumPlaner()){close();render();scrollTo(0,0)}});
+/* #planer,<Eintrag>.<1|0>.<Zeit> bringt Haken mit, die das Widget noch nicht übertragen konnte */
+let hakNeu=[];const hakAn=()=>{let n=0;const L=load({...S,haken:Object.fromEntries(hakNeu)}).haken;hakNeu=[];for(const k in L)if(Math.abs(L[k])>Math.abs(S.haken[k]||0)){S.haken[k]=L[k];n++}if(n)save();return n};
+const zumPlaner=()=>{if(!/^#planer(,|$)/.test(location.hash))return false;const jetzt=Date.now()+6e4;hakNeu=location.hash.split(',').slice(1,41).map(x=>/^([\w-]{1,30})\.([01])\.([0-9a-z]{6,9})$/.exec(x)).filter(Boolean).map(m=>[m[1],Math.min(jetzt,parseInt(m[3],36))*(m[2]==='1'?1:-1)]);modus='normal';cur='';cat='';ebAuf=false;try{history.replaceState(null,'',location.pathname+location.search)}catch{}return true};
+zumPlaner();window.addEventListener('hashchange',()=>{if(zumPlaner()){close();if(!lock)hakAn();render();scrollTo(0,0)}});
 
 /* ---------- Start: gespeicherten Plan laden, bis dahin nicht bearbeitbar ---------- */
 const start=async()=>{if(HOST)return hostStart();if(!window.claude?.use){setSync('Nur auf diesem Gerät gespeichert');render();return}
