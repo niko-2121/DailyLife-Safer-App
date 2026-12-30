@@ -1435,6 +1435,10 @@ const hostStart=async()=>{lock=true;sync='Plan wird geladen';render();zurueck(HO
  x.orte().then(o=>{setOrte(o);if(T()&&!$('dlg').open)render()}).catch(()=>{});
  if(L?.state){lock=false;tidy();sync='Gespeichert';render()}let ok=false;try{ok=await planSync()}catch{}lock=false;tidy();if(dirty||busy)return;sync=ok?'Gespeichert':OFF;render();appSoon(300)};
 
+/* ---------- Direkt in die Übersicht: Adresse mit #planer (Tipp auf das iPhone-Widget) ---------- */
+const zumPlaner=()=>{if(location.hash!=='#planer')return false;modus='normal';cur='';cat='';ebAuf=false;try{history.replaceState(null,'',location.pathname+location.search)}catch{}return true};
+zumPlaner();window.addEventListener('hashchange',()=>{if(zumPlaner()){close();render();scrollTo(0,0)}});
+
 /* ---------- Start: gespeicherten Plan laden, bis dahin nicht bearbeitbar ---------- */
 const start=async()=>{if(HOST)return hostStart();if(!window.claude?.use){setSync('Nur auf diesem Gerät gespeichert');render();return}
  lock=true;sync='Plan wird geladen';render();const w=setTimeout(()=>setSync('Plan noch nicht geladen. Bitte Verbindung prüfen.'),10000);
