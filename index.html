@@ -7838,6 +7838,7 @@ body.snapview #shareBtn{display:none!important}
       if (AU.mode === 'login') {
         r = await SB.auth.signInWithPassword({ email: email, password: pw });
         if (r.error) authMsg(/confirm/i.test(r.error.message) ? 'Bitte bestätige zuerst deine E-Mail-Adresse über den Link im Postfach.' : 'E-Mail oder Passwort stimmt nicht.');
+        else { var ziel = null; try { ziel = sessionStorage.getItem('dls_ziel'); sessionStorage.removeItem('dls_ziel'); } catch (x) {} if (ziel === 'planer') { location.href = 'reiseplaner.html#planer'; return; } }
       } else if (AU.mode === 'signup') {
         r = await SB.auth.signUp({ email: email, password: pw, options: { emailRedirectTo: appUrl() } });
         if (r.error) authMsg(/registered|exists/i.test(r.error.message) ? 'Für diese E-Mail gibt es schon ein Konto. Melde dich an.' : 'Konto konnte nicht erstellt werden: ' + r.error.message);

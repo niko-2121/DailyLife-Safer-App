@@ -56,13 +56,19 @@
     var u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = o.filename; document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
     return { status: 'saved' };
   }
+  /* Anderes Konto: nur auf diesem Gerät abmelden, nach der Anmeldung geht es zurück in den Planer (siehe supa.js) */
+  async function wechseln() {
+    try { await SB.auth.signOut({ scope: 'local' }); } catch (e) {}
+    try { localStorage.removeItem('planer-' + UID); sessionStorage.setItem('dls_ziel', 'planer'); } catch (e) {}
+    location.href = './';
+  }
   window.PLANER_HOST = {
     zurueck: './#reisen', sichern: sichern,
     start: async function () {
       await da(); if (!window.supabase) throw new Error('offline');
       SB = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
       var s = await SB.auth.getSession(), u = s && s.data && s.data.session && s.data.session.user; if (!u) return null;
-      UID = u.id; return { uid: UID, plan: plan, orte: orte, liste: liste, schreib: schreib, ref: ref };
+      UID = u.id; return { uid: UID, mail: u.email || '', wechseln: wechseln, plan: plan, orte: orte, liste: liste, schreib: schreib, ref: ref };
     }
   };
 })();

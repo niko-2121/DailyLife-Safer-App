@@ -754,13 +754,19 @@ html:not([data-m=handy]) #modus .pdf{margin-top:calc(3px + env(safe-area-inset-t
     var u = URL.createObjectURL(f), a = document.createElement('a'); a.href = u; a.download = o.filename; document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
     return { status: 'saved' };
   }
+  /* Anderes Konto: nur auf diesem Gerät abmelden, nach der Anmeldung geht es zurück in den Planer (siehe supa.js) */
+  async function wechseln() {
+    try { await SB.auth.signOut({ scope: 'local' }); } catch (e) {}
+    try { localStorage.removeItem('planer-' + UID); sessionStorage.setItem('dls_ziel', 'planer'); } catch (e) {}
+    location.href = './';
+  }
   window.PLANER_HOST = {
     zurueck: './#reisen', sichern: sichern,
     start: async function () {
       await da(); if (!window.supabase) throw new Error('offline');
       SB = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
       var s = await SB.auth.getSession(), u = s && s.data && s.data.session && s.data.session.user; if (!u) return null;
-      UID = u.id; return { uid: UID, plan: plan, orte: orte, liste: liste, schreib: schreib, ref: ref };
+      UID = u.id; return { uid: UID, mail: u.email || '', wechseln: wechseln, plan: plan, orte: orte, liste: liste, schreib: schreib, ref: ref };
     }
   };
 })();
@@ -1019,7 +1025,7 @@ const legs=t=>{const L=(n,l)=>hasLeg(l)&&h('div',{class:'leg'},h('span',{},n,l.a
 const when=t=>{const a=diff(pd(t.start),today()),b=diff(pd(t.end),today());return b<0?'Vergangen':a>1?'in '+a+' Tagen':a===1?'morgen':a===0?'heute':'läuft gerade'};
 const foot=()=>h('div',{class:'foot'},h('div',{class:'fs',role:'status'},h('span',{id:'sync'},sync),appLine()),h('button',{class:'lnk',type:'button',onclick:designSheet},'Design ändern'));
 const base=()=>{const ts=sorted(),nx=ts.length?(x=>pd(x.end)>=today()?x:undefined)(nextOf(ts)):undefined;
- if(!ts.length)return[h('div',{class:'band'},h('div',{class:'in'},h('div',{},h('h1',{},'Wohin geht es?'),h('p',{},'Lege deine erste Reise mit Stadt und Zeitraum an.'),h('div',{class:'act'},h('button',{class:'btn',type:'button',onclick:()=>tripForm()},'Neue Reise'))))),h('div',{class:'in'},foot())];
+ if(!ts.length)return[h('div',{class:'band'},h('div',{class:'in'},h('div',{},h('h1',{},'Wohin geht es?'),h('p',{},'Lege deine erste Reise mit Stadt und Zeitraum an.'),h('div',{class:'act'},h('button',{class:'btn',type:'button',onclick:()=>tripForm()},'Neue Reise'))))),h('div',{class:'in'},HOST&&app?.mail&&!lock?h('div',{id:'konto',style:{display:'grid',gap:'14px','justify-items':'start',padding:'22px 0'}},h('p',{style:{margin:0,'overflow-wrap':'anywhere'}},'Fehlen deine Reisen? Du bist hier angemeldet als '+app.mail+'. Deine Reisen gehören vielleicht zu einem anderen Konto.'),h('button',{class:'btn',type:'button',onclick:()=>app.wechseln()},'Anderes Konto verwenden')):null,foot())];
  const t=nx||ts.at(-1),a=pd(ts[0].start),z=ts.reduce((m,x)=>pd(x.end)>m?pd(x.end):m,a),mo=[];
  for(let d=new Date(a.getFullYear(),a.getMonth(),1);d<=z&&mo.length<12;d=new Date(d.getFullYear(),d.getMonth()+1,1))mo.push(d);
  const cal=d=>{const n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),off=(d.getDay()+6)%7,c=['M','D','M','D','F','S','S'].map(x=>h('i',{},x));for(let i=0;i<off;i++)c.push(h('span'));
@@ -1429,7 +1435,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* In der App DailyLife: gleiche Seite, Daten aus dem Konto der angemeldeten Person */
 const hostStart=async()=>{lock=true;sync='Plan wird geladen';render();zurueck(HOST.zurueck,async e=>{e.preventDefault();close();clearTimeout(timer);await flush();if(app)await Promise.race([(async()=>{for(let n=0;n<20&&(appRun||dirty||busy);n++)await new Promise(r=>setTimeout(r,80));await appSync()})(),new Promise(r=>setTimeout(r,2200))]).catch(()=>{});location.href=HOST.zurueck});
  let x=null;try{x=await HOST.start()}catch{}
- if(!x){$('tabs').replaceChildren();$('main').hidden=false;$('handy').hidden=true;$('main').replaceChildren(h('div',{class:'in',style:{'padding-top':'40px',display:'grid',gap:'18px','justify-items':'start'}},h('p',{},'Bitte melde dich zuerst in DailyLife an.'),h('a',{class:'btn',href:'./',style:{'text-decoration':'none',display:'inline-flex','align-items':'center'}},'Zur Anmeldung')));return}
+ if(!x){$('tabs').replaceChildren();$('main').hidden=false;$('handy').hidden=true;$('main').replaceChildren(h('div',{class:'in',style:{'padding-top':'40px',display:'grid',gap:'18px','justify-items':'start'}},h('p',{},'Bitte melde dich zuerst in DailyLife an.'),h('a',{class:'btn',href:'./',onclick:()=>{try{sessionStorage.setItem('dls_ziel','planer')}catch{}},style:{'text-decoration':'none',display:'inline-flex','align-items':'center'}},'Zur Anmeldung')));return}
  const K='planer-'+x.uid;let L=null;try{L=JSON.parse(localStorage.getItem(K))}catch{}try{if(L?.state)S=load(JSON.parse(L.state));pB=L?.b||null}catch{}
  const lege=j=>{try{localStorage.setItem(K,JSON.stringify({state:j,b:pB}))}catch{}};DB={set:async d=>lege(d.state)};RM={...x.plan,merk:async()=>lege(JSON.stringify(S))};app=x;
  x.orte().then(o=>{setOrte(o);if(T()&&!$('dlg').open)render()}).catch(()=>{});
