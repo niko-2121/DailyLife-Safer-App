@@ -121,7 +121,7 @@
       } else if (AU.mode === 'newpw') {
         r = await SB.auth.updateUser({ password: pw });
         if (r.error) authMsg('Speichern hat nicht geklappt: ' + r.error.message);
-        else { toast('Neues Passwort gespeichert.'); authMode('login'); startApp(r.data.user); }
+        else { toast('Neues Passwort gespeichert.'); authMode('login'); if (started) authShow(false); else startApp(r.data.user); }
       }
     } catch (x) { authMsg('Keine Verbindung. Bist du online?'); }
     finally { AU.busy = false; $('#auGo').disabled = false; }
@@ -129,7 +129,7 @@
 
   /* Konto-Blatt: Sicherung, Import, Abmelden */
   function openAcct() { $('#acEmail').textContent = EMAIL; $('#acct').hidden = false; S.acct = true; syncLock(); }
-  function closeAcct() { $('#acct').hidden = true; S.acct = false; syncLock(); }
+  function closeAcct() { acPwAuf(false); $('#acct').hidden = true; S.acct = false; syncLock(); }
   $('#shareBtn').addEventListener('click', function (e) { e.stopImmediatePropagation(); openAcct(); }, true);
   $('#acClose').addEventListener('click', closeAcct);
   $('#acct').addEventListener('click', function (e) { if (e.target === this) closeAcct(); });
@@ -157,6 +157,20 @@
       msg.textContent = n + ' Einträge importiert.'; toast('Import fertig.');
     } catch (x) { msg.textContent = x && x.message === 'format' || x && x.message === 'leer' ? 'Die Datei enthält keine DailyLife-Einträge.' : 'Import fehlgeschlagen: ' + (x && x.message || 'unbekannt'); }
     finally { $('#acImport').disabled = false; }
+  });
+  /* Neues Passwort für das angemeldete Konto, ohne E-Mail */
+  function acPwAuf(on) { $('#acPwF').hidden = !on; $('#acPw').setAttribute('aria-expanded', String(on)); $('#acPw1').value = ''; if (on) { $('#acPwU').value = EMAIL; $('#acMsg').textContent = ''; $('#acPw1').focus(); } }
+  $('#acPw').addEventListener('click', function () { acPwAuf($('#acPwF').hidden); });
+  $('#acPwF').addEventListener('submit', async function (e) {
+    e.preventDefault(); var msg = $('#acMsg'), b = $('#acPwGo'), pw = $('#acPw1').value, r; if (b.disabled) return;
+    if (pw.length < 8) { msg.textContent = 'Das Passwort braucht mindestens 8 Zeichen.'; return; }
+    b.disabled = true; msg.textContent = 'Wird gespeichert …';
+    try {
+      r = await SB.auth.updateUser({ password: pw });
+      if (!r.error) { acPwAuf(false); msg.textContent = 'Neues Passwort gespeichert für ' + EMAIL + '.'; }
+      else msg.textContent = r.error.code === 'same_password' ? 'Das ist schon dein aktuelles Passwort. Du kannst dich damit anmelden.' : r.error.code === 'weak_password' ? 'Das Passwort ist zu einfach. Nimm ein längeres.' : 'Speichern hat nicht geklappt: ' + r.error.message;
+    } catch (x) { msg.textContent = 'Keine Verbindung. Bist du online?'; }
+    finally { b.disabled = false; }
   });
   $('#acLogout').addEventListener('click', async function () {
     try { await SB.auth.signOut(); } catch (x) {}

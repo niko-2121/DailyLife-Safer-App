@@ -46,8 +46,14 @@ rep('<!-- Teilen -->','''<!-- Konto -->
     <div class="mrows" style="margin-top:12px">
       <button type="button" class="mrow" id="acExport"><span class="mrow-ic" style="background:#2E9E5B"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></svg></span><span><span class="mrow-t">Sicherung herunterladen</span><span class="mrow-d">Alle Einträge als Datei</span></span></button>
       <button type="button" class="mrow" id="acImport"><span class="mrow-ic" style="background:#3B82C4"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19h14"/></svg></span><span><span class="mrow-t">Daten importieren</span><span class="mrow-d">Sicherung oder Export-Datei einlesen</span></span></button>
+      <button type="button" class="mrow" id="acPw" aria-expanded="false"><span class="mrow-ic" style="background:#B07A1E"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z"/></svg></span><span><span class="mrow-t">Passwort ändern</span><span class="mrow-d">Das alte Passwort brauchst du nicht</span></span></button>
       <button type="button" class="mrow" id="acLogout"><span class="mrow-ic" style="background:#56667A"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l-4-4 4-4M6 12h10"/></svg></span><span><span class="mrow-t">Abmelden</span></span></button>
     </div>
+    <form id="acPwF" class="form" novalidate hidden style="margin-top:12px">
+      <input type="text" id="acPwU" autocomplete="username" readonly tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
+      <label class="fld"><span class="lbl">Neues Passwort</span><input id="acPw1" type="password" autocomplete="new-password" placeholder="mindestens 8 Zeichen"></label>
+      <button type="submit" class="btn primary" id="acPwGo">Passwort speichern</button>
+    </form>
     <input type="file" id="acFile" accept="application/json,.json" hidden>
     <p class="small" id="acMsg" role="status" style="margin-top:10px"></p>
     <div class="row"><button type="button" class="btn primary" id="acClose">Fertig</button></div>
