@@ -30,7 +30,7 @@ with sync_playwright() as p:
     pg.route('**/*',weg)
     pg.goto('http://test.local/index.html'); pg.evaluate("s=>{sessionStorage.setItem('mockdb',JSON.stringify(s));localStorage.clear()}",seed); pg.reload(); pg.wait_for_timeout(1800); pg.evaluate('window.dlsSkipIntro&&window.dlsSkipIntro()')
     pg.screenshot(path=D+'build/n_home.png',full_page=True)
-    print('icons',pg.locator('.j-share').count())
+    assert pg.locator('.hub.hr .raum').count()>=6
     pg.locator('.hub[data-hub=shop]').click(); pg.wait_for_timeout(900); pg.screenshot(path=D+'build/n_shop.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
     pg.locator('.hub[data-hub=wine]').click(); pg.wait_for_timeout(900); pg.screenshot(path=D+'build/n_wine1.png')
     print(pg.evaluate("document.getElementById('vwTitle').textContent"))
@@ -44,5 +44,5 @@ with sync_playwright() as p:
         assert pg.locator('#rwin .ort').count()>0; pg.locator('#rwBack').click(); pg.wait_for_timeout(200)
         pg.locator('#rwFind').click(); pg.locator('#rwSearch').fill('a'); pg.wait_for_timeout(200); assert pg.locator('#rwin .karte').count()==1
         pg.locator('#rwClose').click(); pg.wait_for_timeout(300)
-    pg.locator('.hub[data-hub=rest] .j-share').click(); pg.wait_for_timeout(700); pg.screenshot(path=D+'build/n_share.png')
+    pg.locator('#shareBtn').click(); pg.wait_for_timeout(700); pg.screenshot(path=D+'build/n_share.png')
     print(errs); b.close()

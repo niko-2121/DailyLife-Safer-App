@@ -34,9 +34,8 @@ rep_opt("  function stickerSrc(t) { return svgUrl(t.svg || fallbackSticker(t.nam
 # Sticker: zuerst Bibliothek, ohne Claude still auf Ersatz
 rep_opt("    var svg = null, tried = false, why = '';\n    if (typeof sample === 'function') {","    var svg = libSticker(t.name) || null, tried = false, why = '';\n    if (!svg && typeof sample === 'function') {")
 rep("    if (!svg) { svg = fallbackSticker(t.name); toast(tried ? (why || 'Der Sticker konnte nicht gezeichnet werden.') + ' Ein einfacher Ersatz ist eingesetzt.' : 'Claude steht hier nicht zur Verfügung. Ein einfacher Sticker ist eingesetzt.'); }","    if (!svg) { svg = fallbackSticker(t.name); if (tried) toast((why || 'Der Sticker konnte nicht gezeichnet werden.') + ' Ein einfacher Ersatz ist eingesetzt.'); }")
-# App teilen
-rep('    <div class="hbtns">','    <div class="hright"><div class="hbtns">')
-rep('    </div>\n  </header>','    </div>\n    <button type="button" class="app-share" id="appShare"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>App teilen</button></div>\n  </header>')
+# Teilen-Knopf (neben Konto und Plus)
+rep('<span>Konto</span></button>','<span>Konto</span></button>\n      <button type="button" class="map-btn" id="appShare" aria-label="Teilen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.5 12 3.5l4 4"/><path d="M6 11H5v9h14v-9h-1"/></svg><span>Teilen</span></button>')
 # account sheet + auth screen html
 rep('<!-- Teilen -->','''<!-- Konto -->
 <div class="win" id="acct" hidden>
@@ -128,7 +127,7 @@ window.dispatchEvent(new Event('sb-ready'));
 i=s.index('</style>')+len('</style>')
 css=s[:i]; rest=s[i:]
 css=css.replace("<style>","<style>\nhtml{-webkit-text-size-adjust:100%}\n",1)
-css=css.replace("</style>",".hright{display:flex;flex-direction:column;align-items:flex-end;gap:10px;flex:none}\n.app-share{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 13px var(--body);cursor:pointer;white-space:nowrap;box-shadow:0 6px 16px -10px rgba(0,0,0,.35)}\n.app-share:active{transform:scale(.96)}\n.app-share{background:var(--jcard,var(--surface));color:var(--jink,var(--ink));border:1.5px solid var(--jink,var(--line));box-shadow:3px 3px 0 var(--jline,transparent);font-family:var(--jtype,var(--body))}\nhtml body{padding-top:calc(env(safe-area-inset-top, 0px) + 22px)}\nbody.snapview #shareBtn{display:none!important}\n</style>",1)
+css=css.replace("</style>","html body{padding-top:calc(env(safe-area-inset-top, 0px) + 22px)}\nbody.snapview #shareBtn{display:none!important}\n</style>",1)
 out=head+css+'\n</head>\n<body>\n'+rest.strip()+'''
 <script>
 if ('serviceWorker' in navigator) window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

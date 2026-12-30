@@ -1,6 +1,8 @@
-# Startseiten-Entwürfe (30.12.2026), nur Bilder, noch nicht in der App
-- **Haus** (vom User gewählt, zweite Fassung): `haus_scene.py pct=100 spp=64 out=final.png [kopf=1|3] [reg=y0-y1]` mit `bpy==5.2.6` (Python 3.13, dazu scipy, pillow). 390×1650 pt, gerendert in 3-facher Auflösung. `kopf=1` = Überschrift in Messing eingelassen, `kopf=3` = reine Gravur; Schrift Forum. `reg` rendert nur einen Streifen.
-  - `haus_bilder.py` bereitet freigestellte Produkt- und Flaschenfotos auf (`ob/*.png`) und leitet aus dem Umriss jeder Flasche einen 3D-Körper ab (`wein.json`). `haus_tex.py` malt den Einkaufszettel. `haus.js <bild> <ziel>` setzt die Beschriftung.
-  - Idee für die Umsetzung: leere Räume als fertige Bilder, Produkte, Flaschen (Lagerbestand aus `keller/*`), Zahlen, Reise und Zettel live darüber. Landschaft im Reise-Raum je nach Ziel (Berge, See, Meer, Stadt).
-- **Grundriss**: `plan.js` (SVG, Linienzeichnung), nicht gewählt.
-- Zahlen und Ziele in den Skripten sind erfunden. Echte Daten und Produktbilder des Users nicht ins Repo legen.
+# Startseite „Haus“ (seit 30.12.2026 in der App und im Artefakt)
+Die Räume sind mit Blender gerenderte leere Bilder; Produkte, Flaschen, Zahlen, Reise und Zettel legt die Seite live darüber.
+- `haus_scene.py pct=100 spp=64 out=x.png kopf=3 leer=1 [shop=a|b] [ziel=winter|see|meer|stadt|wander] [rest=tisch|leer] [reg=y0-y1]` mit `bpy==5.2.6` (Python 3.13, dazu scipy, pillow, contourpy). 390×1650 pt, 3-fache Auflösung. `kopf=3` = Gravur (eingebaut), `kopf=1` = Messing. Braucht die Schrift Forum als `forum.ttf` und `leerzettel.png` (930×450, cremeweiß) im Arbeitsordner. Ohne `leer=1` mit Produkten (`i_1..5.png`, `w_1..5`, siehe `haus_bilder.py`, `haus_tex.py`).
+- `haus_nur.py <Abschnitte> …` baut nur einzelne Abschnitte und ist deshalb viel schneller, z. B. `haus_nur.py Reisen leer=1 ziel=see reg=1196-1406 out=z_see.png`. Abschnitte: Kopf, Shopping, Restaurants, Bars, Weine, Reisen, Einkaufszettel; `XX wand=1 reg=0-400` = nur Putz.
+- Streifen für `haus_schnitt.py`: kopf 50-228, wand 0-400, shopa/shopb 226-468, mitte (Restaurants,Bars,Weine) 548-1112, leer (Restaurants rest=leer) 548-854, z_<ziel> 1196-1406, liste 1486-1586. Danach `haus_schnitt.py <Ordner> ../../bilder/haus`.
+- `haus_lage.py` rechnet die Plätze der Dinge in Prozent aus.
+- `plan.js` (Grundriss, nicht gewählt), `haus.js` (Beschriftung der Entwurfsbilder).
+- Echte Daten und Produktbilder des Users nicht ins Repo legen.

@@ -252,6 +252,9 @@
     db.collection('entries').orderBy('createdAt', 'desc').onSnapshot(function (snap) { S.entries = docsOf(snap).filter(function (o) { return typeof o.title === 'string' && o.title && typeof o.cat === 'string'; }); render(); });
     db.collection('hikes').orderBy('createdAt', 'desc').onSnapshot(function (snap) { S.hikes = docsOf(snap).filter(function (o) { return typeof o.name === 'string' && o.name; }); render(); });
     db.collection('wines').orderBy('createdAt', 'desc').onSnapshot(function (snap) { S.wines = docsOf(snap).filter(function (o) { return typeof o.name === 'string' && o.name; }); render(); });
+    /* Lagerbestand aus dem Weinkeller für die Flaschen auf der Startseite */
+    window.dlsLagerMerken = null;
+    db.collection('keller').onSnapshot(function (snap) { var o = {}; docsOf(snap).forEach(function (w) { var n = Math.floor(+w.stock || 0); if (n > 0 && !w.weg) o[String(w.dl || w.id).replace(/[^\w-]/g, '')] = n; }); lagerSetzen(o); });
     db.collection('items').orderBy('createdAt', 'desc').onSnapshot(function (snap) { setItems(docsOf(snap)); S.loaded = true; afterLoad(); render(); });
     try { watchLayout(); } catch (x) {}
     try { watchList(); } catch (x) {}
@@ -307,10 +310,11 @@
     else if (AU.mode !== 'newpw') { authShow(true); authMode('login'); }
   })();
 
-  /* App teilen: Link kopieren und Teilen-Menü öffnen */
+  /* Teilen-Knopf: Auswahl der Kategorien, zuletzt der Link zur App selbst */
   (function () {
     var b = document.getElementById('appShare'); if (!b) return;
-    b.addEventListener('click', function () {
+    b.addEventListener('click', function () { if (S.viewer || !S.canEdit) appLink(); else openCatSheet({ kind: 'teilen', app: appLink }); });
+    function appLink() {
       var url = location.origin + location.pathname.replace(/index\.html$/, '');
       var copied = false;
       try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { copied = true; }, function () {}); } catch (e) {}
@@ -320,6 +324,6 @@
       } else {
         setTimeout(function () { toast(copied ? 'Link kopiert. Du kannst ihn jetzt versenden.' : 'Link: ' + url); }, 120);
       }
-    });
+    }
   })();
 
