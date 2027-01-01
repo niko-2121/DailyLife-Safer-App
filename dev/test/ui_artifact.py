@@ -27,7 +27,7 @@ with sync_playwright() as p:
         if u.endswith('/index.html'): return r.fulfill(body=full,content_type='text/html')
         f=D+'../'+u.split('test.local/')[-1]
         if 'test.local/bilder/' in u:
-            if os.path.exists(f): return r.fulfill(body=open(f,'rb').read(),content_type='image/webp')
+            if os.path.exists(f): return r.fulfill(body=open(f,'rb').read(),content_type='application/json' if f.endswith('.json') else 'image/webp')
             errs.append('Bild fehlt: '+u)
         r.abort()
     pg.route('**/*',weg)
@@ -40,8 +40,8 @@ with sync_playwright() as p:
     pg.locator('#vwTabs .vtab[data-l=try]').click(); pg.wait_for_timeout(500); pg.screenshot(path=D+'build/n_wine2.png')
     pg.locator('#vwGrid > *').first.click(); pg.wait_for_timeout(600); pg.screenshot(path=D+'build/n_wdet.png')
     pg.locator('#vdAct button').first.click(); pg.wait_for_timeout(800); pg.screenshot(path=D+'build/n_wine3.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
-    # Restaurants (Tisch) und Bars (runde Nischen, unten der Tresen)
-    for hub,was in (('rest','.tl'),('bar','.nis')):
+    # Restaurants (Samtnischen) und Bars (runde Nischen, unten der Tresen)
+    for hub,was in (('rest','.sn'),('bar','.nis')):
         pg.locator('.hub[data-hub=%s]'%hub).click(); pg.wait_for_timeout(900); pg.screenshot(path=D+'build/n_%s.png'%hub)
         if hub=='bar': assert pg.evaluate("document.querySelector('#rwin .tresen img').naturalWidth>0||location.protocol==='about:'") and pg.locator('#rwin .nis.gross').count()==1
         pg.locator('#rwin '+was).first.click(); pg.wait_for_timeout(600); pg.screenshot(path=D+'build/n_%s_auf.png'%hub)

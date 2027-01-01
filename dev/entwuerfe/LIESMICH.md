@@ -16,3 +16,14 @@ Die Räume sind mit Blender gerenderte leere Bilder; Produkte, Flaschen, Zahlen,
 - `shopping/plan.py`: Lage der Fächer auf vier Seiten (a–d), Kamera und `lage()` = Punkt im Raum -> Punkt auf der Seite.
 - `shopping/schrank.py s=a k=3 spp=30 out=a.png` rendert eine Seite leerer Fächer (gleiche Blender-Umgebung wie die Bars; im Ordner mit `bar_lib.py`, `plan.py` und `forum.ttf` starten). Dazu `s=box` (Uhrenbox mit Deckel), `boxleer` (ohne Kissen), `kissen` (k=6), `buegel`, `lade`. Die Uhrenfächer einzeln: `s=a nur=uhr-klein,uhr-halb out=ua.png` und `s=b nur=uhr-breit out=ub.png`, sonst überstrahlt ihr Licht die Nachbarn. Eine Seite braucht etwa 3 Minuten, zum Probieren k=1.3 spp=10.
 - `shopping/schnitt.py <Ordner> ../../../bilder/shop` schneidet alles zu, macht aus `weinkeller/assets/oak.jpg` die Nussbaum-Kachel `holz.webp` und schreibt `fach.js`. Diese Zeile (`var FACH`: Größen und Stellplätze in 1/390 der Breite) ersetzt die gleichnamige in `schweberegal.html`.
+
+# Start „Die Tür“ (seit 1.1.2027 in der App und im Artefakt)
+Gleiche Blender-Umgebung wie die Bars, im Ordner mit `bar_lib.py` und `kam.py` starten.
+- `start/tuer.py f=0-0 k=3 spp=24 out=g/still_%03d.png` (geschlossene Tür), `f=1-12 k=3 spp=16 rand=154,514,236,598 out=g/sch_%03d.png` (nur die Scheibe), `f=13-83 k=2 spp=10 out=g/t_%03d.png` (Film mit durchsichtiger Öffnung, etwa 20 Sekunden je Bild). Zum Probieren `t=.42 k=1 spp=8 out=x.png`.
+- `start/tuer_schnitt.py g ../../bilder/tuer` packt `zu.webp` und die vier Pakete `film-0..3.json`, `start/aeste.py` zeichnet die Blätterschatten.
+- `kam.py` = Kamerafahrt und Lage der Startseite; dieselbe Rechnung steht im Start-Skript von `schweberegal.html`. Immer beide ändern.
+- Nicht gewählt: „Die Bögen“ und „Haus bei Nacht“.
+
+# Restaurants „Abend“ (seit 1.1.2027 in der App und im Artefakt)
+- `restaurant/raum.py k=4.5 spp=64 out=rest.png` = Raum auf der Startseite (`bilder/haus/rest.webp`, 504×894, Rundbogen wie in `haus_schnitt.py`). Ersetzt den Abschnitt Restaurants aus `haus_scene.py`.
+- `restaurant/nische.py m=nische k=2.7 spp=36 out=fin/nische.png` (Samtnische, Blick 50 Grad von oben wie die Teller) und `m=tisch k=3 spp=36 out=fin/tisch.png` (naher Tisch für die geöffnete Küche), danach `restaurant/rest_schnitt.py fin/ ../../bilder/rest`.
