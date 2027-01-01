@@ -15,9 +15,9 @@ def handler(r):
     return r.abort()
 docs=[('places/p%d'%i,{'name':n,'cuisine':c,'city':'Zürich','kind':k,'createdAt':i}) for i,(n,c,k) in enumerate([('Sole','Italienisch','rest'),('Sushi Mo','Japanisch','rest'),('Bar Nord','Cocktailbar','bar')])]
 docs=[{'user_id':'u-0-11','path':k,'data':d} for k,d in docs+[('items/'+k,d) for k,d in artikel().items()]]
-def seite(p,vw,vh,dsf=1,schritte=True,**k):
+def seite(p,vw,vh,dsf=1,schritte=True,daten=None,**k):
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox']); ctx=b.new_context(viewport={'width':vw,'height':vh},device_scale_factor=dsf,service_workers='block',**k); pg=ctx.new_page(); pg.F=[]; pg.on('pageerror',lambda e:pg.F.append(str(e))); pg.route('**/*',handler)
-    pg.goto('http://test.local/index.html'); pg.evaluate("d=>{localStorage.clear();localStorage.setItem('mock_users',JSON.stringify({'ich@test.ch':{pw:'x',id:'u-0-11'}}));localStorage.setItem('mock_user',JSON.stringify({id:'u-0-11',email:'ich@test.ch'}));localStorage.setItem('mock_docs',JSON.stringify(d))}",docs)
+    pg.goto('http://test.local/index.html'); pg.evaluate("d=>{localStorage.clear();localStorage.setItem('mock_users',JSON.stringify({'ich@test.ch':{pw:'x',id:'u-0-11'}}));localStorage.setItem('mock_user',JSON.stringify({id:'u-0-11',email:'ich@test.ch'}));localStorage.setItem('mock_docs',JSON.stringify(d))}",docs if daten is None else daten)
     if schritte: pg.add_init_script("window.__q=[];window.__ts=1000;window.requestAnimationFrame=function(f){__q.push(f);return __q.length};window.__schritt=function(ms){window.__ts+=ms;var q=__q;__q=[];q.forEach(function(f){f(__ts)})}")
     pg.reload(); pg.wait_for_timeout(1800); return b,pg
 def zustand(pg): return pg.evaluate("()=>({intro:!!document.getElementById('intro'),inert:document.querySelector('.wrap').inert,tr:document.querySelector('.wrap').style.transform,hubs:document.querySelectorAll('#hubs > .hub').length})")
@@ -40,4 +40,7 @@ if __name__=='__main__':
             for name,ohne,kw in (('ohne Film',True,{}),('weniger Bewegung',False,{'reduced_motion':'reduce'}),('echtes Tempo',False,{})):
                 OHNE=ohne; b,pg=seite(p,390,844,schritte=False,**kw); pg.locator('#inTor').click(); pg.wait_for_function("()=>!document.getElementById('intro')",timeout=15000); z=zustand(pg); print(name,z,pg.F); assert not z['tr'] and not z['inert'] and not pg.F
                 pg.locator('.hub').filter(has_text='Restaurants').first.click(); pg.wait_for_timeout(300); assert pg.locator('#rwin .sn').count()==2; b.close()
-            OHNE=False; b,pg=seite(p,390,844,schritte=False); pg.goto('http://test.local/index.html#reisen'); pg.reload(); pg.wait_for_timeout(1500); assert not zustand(pg)['intro'] and pg.locator('#twin').is_visible(); print('#reisen ok'); b.close()
+            # leeres Konto: die Hinweise „+ … eintragen“ dürfen nicht durch die geschlossene Tür scheinen (Bild mit und ohne Startseite gleich)
+            OHNE=False; b,pg=seite(p,390,844,schritte=False,daten=[]); assert pg.locator('.hr-leer').count()>1; x=pg.screenshot(animations='disabled'); pg.evaluate("document.querySelector('.wrap').style.visibility='hidden'"); y=pg.screenshot(animations='disabled')
+            d=ImageChops.difference(Image.open(io.BytesIO(x)).convert('L'),Image.open(io.BytesIO(y)).convert('L')).point(lambda v:255 if v>12 else 0).getbbox(); print('leeres Konto, durchscheinend:',d); assert d is None; b.close()
+            b,pg=seite(p,390,844,schritte=False); pg.goto('http://test.local/index.html#reisen'); pg.reload(); pg.wait_for_timeout(1500); assert not zustand(pg)['intro'] and pg.locator('#twin').is_visible(); print('#reisen ok'); b.close()
