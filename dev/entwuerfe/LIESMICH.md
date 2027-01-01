@@ -6,3 +6,7 @@ Die Räume sind mit Blender gerenderte leere Bilder; Produkte, Flaschen, Zahlen,
 - `haus_lage.py` rechnet die Plätze der Dinge in Prozent aus.
 - `plan.js` (Grundriss, nicht gewählt), `haus.js` (Beschriftung der Entwurfsbilder).
 - Echte Daten und Produktbilder des Users nicht ins Repo legen.
+
+# Bars-Fenster (seit 1.1.2027 in der App und im Artefakt)
+- `bar_etiketten.py` zeichnet die erfundenen Flaschenetiketten (`l_*.png`), danach `bar_scene.py ding=gross|bier|wein|cafe|pub|club|sommer|cocktail|tresen|knopf|messing px=900 spp=60 out=fin/bier.png` (gleiche Blender-Umgebung; `gross` und `tresen` mit px=1170, Knöpfe px=180). Je Bild 1–3 Minuten, zum Probieren px=420 spp=14.
+- `bar_schnitt.py fin/ ../../bilder/bar` schneidet alles zu: weicher Rand, Lichtschein im Ton der Wand, Wandkachel aus `bilder/haus/wand.webp`.

@@ -37,9 +37,10 @@ with sync_playwright() as p:
     pg.locator('#vwTabs .vtab[data-l=try]').click(); pg.wait_for_timeout(500); pg.screenshot(path=D+'build/n_wine2.png')
     pg.locator('#vwGrid > *').first.click(); pg.wait_for_timeout(600); pg.screenshot(path=D+'build/n_wdet.png')
     pg.locator('#vdAct button').first.click(); pg.wait_for_timeout(800); pg.screenshot(path=D+'build/n_wine3.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
-    # Restaurants (Tisch) und Bars (Regal)
-    for hub,was in (('rest','.tl'),('bar','.fach')):
+    # Restaurants (Tisch) und Bars (runde Nischen, unten der Tresen)
+    for hub,was in (('rest','.tl'),('bar','.nis')):
         pg.locator('.hub[data-hub=%s]'%hub).click(); pg.wait_for_timeout(900); pg.screenshot(path=D+'build/n_%s.png'%hub)
+        if hub=='bar': assert pg.evaluate("document.querySelector('#rwin .tresen img').naturalWidth>0||location.protocol==='about:'") and pg.locator('#rwin .nis.gross').count()==1
         pg.locator('#rwin '+was).first.click(); pg.wait_for_timeout(600); pg.screenshot(path=D+'build/n_%s_auf.png'%hub)
         assert pg.locator('#rwin .ort').count()>0; pg.locator('#rwBack').click(); pg.wait_for_timeout(200)
         pg.locator('#rwFind').click(); pg.locator('#rwSearch').fill('a'); pg.wait_for_timeout(200); assert pg.locator('#rwin .karte').count()==1

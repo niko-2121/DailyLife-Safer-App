@@ -1398,7 +1398,6 @@ html.intro-on #hubs { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { #twKreis, #twKreis * { transition: none !important; } }
 /* ---------- Restaurants: gedeckter Tisch · Bars: Regal mit Messingschildern (ganzer Bildschirm) ---------- */
 #rwin { --u: calc(min(100vw, 460px) / 390); --st: env(safe-area-inset-top, 0px); --tuch: #F7CFAE; --nah: rgba(110, 55, 15, .55); padding: 0; align-items: stretch; background: none; }
-#rwin.isbar { --tuch: #DCD0F7; --nah: rgba(60, 35, 100, .5); }
 #rwin .sheet { position: relative; width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; padding: 0 0 calc(28px + env(safe-area-inset-bottom, 0px)); overflow: hidden auto; border: 0; border-radius: 0; box-shadow: none;
   color: #26324B; color-scheme: light; font-family: Archivo, "Helvetica Neue", Helvetica, sans-serif; background-color: var(--tuch); }
 #rwin:not(.isbar) .sheet { background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, .13) 0 1px, rgba(255, 255, 255, 0) 1px 3px), repeating-linear-gradient(90deg, rgba(150, 80, 30, .05) 0 1px, rgba(255, 255, 255, 0) 1px 3px); }
@@ -1416,7 +1415,7 @@ html.intro-on #hubs { visibility: hidden; }
 #rwin .rw-bar > .rw-b { order: 2; } #rwin .rw-bar > #rwBack { order: 0; }
 #rwin .rw-b:active { transform: scale(.94); }
 #rwin .rw-b.plus, #rwin .rw-b[aria-pressed="true"] { background: #26324B; color: #fff; }
-#rwin .rw-b:focus-visible, #rwin .tl:focus-visible, #rwin .fach:focus-visible { outline: 2.5px solid #26324B; outline-offset: 2px; }
+#rwin .rw-b:focus-visible, #rwin .tl:focus-visible { outline: 2.5px solid #26324B; outline-offset: 2px; }
 #rwin .rw-top { position: relative; z-index: 2; padding: calc(21px + var(--st)) 160px 0 18px; }
 #rwin #rwTitle { margin: 0; font: 800 min(29px, calc(29 * var(--u)))/1.04 Archivo, "Helvetica Neue", Helvetica, sans-serif; font-stretch: 112%; letter-spacing: -.02em; color: #26324B; overflow-wrap: anywhere; hyphens: auto; }
 #rwin .rw-sub { display: flex; align-items: center; flex-wrap: wrap; gap: 0 12px; margin: 5px -140px 0 0; font-size: 16px; line-height: 1.35; }
@@ -1447,19 +1446,7 @@ html.intro-on #hubs { visibility: hidden; }
 @keyframes hinstellen { from { transform: translateY(-9px) scale(1.05); opacity: 0; } }
 @media (prefers-reduced-motion: no-preference) { .tisch.neu .tl img { animation: hinstellen .34s cubic-bezier(.3, 1.2, .5, 1) backwards; animation-delay: calc(var(--i) * 22ms); } }
 
-/* Regal */
-.regal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 20px; padding-bottom: 15px; background: #1B100A; box-shadow: 0 -10px 24px -10px rgba(50, 25, 80, .45), 0 14px 22px -10px rgba(50, 25, 80, .55); }
-.fach { position: relative; display: block; width: 100%; aspect-ratio: 1; margin: 0; padding: 0; border: 0; background: #1B100A; color: #2A1806; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.fach.breit { grid-column: 1 / -1; aspect-ratio: 2; }
-.fach.leer { cursor: default; }
-.fach img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.fach:active:not(.leer) img { filter: brightness(1.16); }
-.schild-w { position: absolute; left: 0; right: 0; bottom: -7px; z-index: 2; display: flex; justify-content: center; }
-.schild, #rwin.isbar.offen #rwTitle { display: inline-flex; align-items: baseline; gap: 7px; max-width: 94%; padding: 4px 11px 5px; border-radius: 3px; background: linear-gradient(180deg, #F0D08A 0%, #D9AE5C 45%, #BF8F3E 100%); box-shadow: inset 0 1px 0 rgba(255, 246, 214, .9), inset 0 -1px 0 rgba(90, 55, 10, .5), 0 2px 5px rgba(0, 0, 0, .55); color: #2A1806; font-size: 15px; line-height: 1.15; font-weight: 700; }
-.schild span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.schild i { font-style: normal; font-weight: 500; }
-
-/* Geöffnet: großer Teller oder Regalfach, darunter die Karte */
+/* Geöffnet: großer Teller oder Nische, darunter die Karte */
 #rwHero { position: absolute; z-index: 3; pointer-events: none; max-width: none; }
 #rwHero[hidden] { display: none; }
 #rwin:not(.isbar) #rwHero { width: calc(326 * var(--u)); height: calc(326 * var(--u)); right: calc(-82 * var(--u)); top: calc(-4px + var(--st)); }
@@ -1470,13 +1457,6 @@ html.intro-on #hubs { visibility: hidden; }
 #rwin.offen .citysel { display: none; }
 #rwin.offen #rwBody { margin-top: 22px; }
 #rwin.offen .karte { padding-top: max(20px, calc(261 * var(--u) - 178px)); }
-#rwin.isbar #rwHero { left: 0; top: 0; z-index: 0; width: 100%; height: calc(236 * var(--u) + var(--st)); object-fit: cover; object-position: 50% 78%; box-shadow: 0 12px 20px -10px rgba(50, 25, 80, .6); }
-#rwin.isbar.offen .rw-top { min-height: 0; padding: calc(236 * var(--u) + var(--st) - 24px) 14px 0; text-align: center; }
-#rwin.isbar.offen #rwTitle { width: auto; padding: 6px 16px 8px; font-size: 22px; font-stretch: 112%; }
-#rwin.isbar.offen .rw-sub { width: auto; justify-content: center; margin: 12px 0 0; }
-#rwin.isbar.offen .rw-sub br { display: none; }
-#rwin.isbar.offen #rwBody { margin-top: 14px; }
-#rwin.isbar.offen .karte { padding-top: 14px; }
 .karte { position: relative; z-index: 1; width: min(560px, 100% - 28px); margin: 0 auto; padding: 14px 18px 10px; border-radius: 3px; background: #fff; box-shadow: 0 1px 2px rgba(110, 55, 15, .25), 0 18px 34px -14px var(--nah); }
 .karte section + section { margin-top: 20px; }
 .k-head { position: relative; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; }
@@ -1487,12 +1467,10 @@ html.intro-on #hubs { visibility: hidden; }
 #rwin .rsort-b[aria-pressed="true"] { color: #26324B; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 #rwin .ort { grid-template-columns: 54px minmax(0, 1fr) auto; gap: 14px; width: calc(100% + 16px); margin: 0 -8px; padding: 9px 8px; color: #26324B; border: 0; border-bottom: 1px solid #ECE6DF; }
 #rwin .ort:last-child { border-bottom: 0; }
-#rwin.isbar .ort { border-color: #E6E1F0; }
 #rwin .ort:hover, #rwin .ort:focus-visible { background: rgba(38, 50, 75, .04); }
 .o-foto { display: block; width: 54px; height: 54px; overflow: hidden; border-radius: 50%; background: color-mix(in srgb, var(--tuch) 60%, #fff); }
 .o-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .o-foto .ersatz { transform: scale(1.12); }
-.o-foto .ersatz.nische { object-position: 50% 70%; transform: scale(1.5); }
 .o-name { display: block; font-size: 17px; line-height: 1.2; font-weight: 600; overflow-wrap: anywhere; }
 .o-sub { display: flex; flex-wrap: wrap; gap: 0 11px; margin-top: 1px; font-size: 14px; line-height: 1.35; color: #5C6374; }
 .o-note { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 14px; line-height: 1.35; color: #5C6374; }
@@ -1592,6 +1570,67 @@ body::after { content: ""; position: fixed; left: 0; right: 0; top: 0; height: e
 .reorder .hub.hr { animation: wig .5s ease-in-out infinite alternate; outline-color: rgba(90, 70, 40, .7); outline-offset: 5px; }
 @media (prefers-reduced-motion: reduce) { .reorder .hub.hr { animation: none; } }
 @media (prefers-contrast: more) { .hr-z { color: #211D1A; } }
+/* ---------- Bars: derselbe grüne Raum wie auf der Startseite ---------- */
+#rwin.isbar { --tuch: #122D24; --creme: #F3E9D9; --sand: #CBBFA9; --gold: #E6C083; --linie: linear-gradient(rgba(0, 8, 5, .5), rgba(0, 8, 5, .4) 50%, rgba(255, 238, 212, .15) 50%); }
+#rwin.isbar .sheet { display: flex; flex-direction: column; padding-bottom: 0; color: var(--creme); color-scheme: dark; font-family: HausText, "Helvetica Neue", Helvetica, sans-serif;
+  background: linear-gradient(158deg, rgba(150, 205, 170, .13), rgba(150, 205, 170, 0) 46%) 0 0 / 100% 760px no-repeat local, url(bilder/bar/wand.webp) 50% 0 / 390px 390px local, var(--tuch); }
+#rwin.isbar .rw-bar::before { background: linear-gradient(rgba(10, 26, 20, .35), rgba(10, 26, 20, .35)), url(bilder/bar/wand.webp) 50% 0 / 390px 390px, var(--tuch); box-shadow: 0 1px 0 rgba(0, 8, 5, .5), 0 2px 0 rgba(255, 238, 212, .10), 0 14px 20px -12px rgba(0, 8, 5, .8); }
+#rwin.isbar .rw-b { isolation: isolate; background: none; box-shadow: none; color: var(--creme); }
+#rwin.isbar .rw-b::before { content: ""; position: absolute; z-index: -1; left: -8px; top: -8px; width: 60px; height: 60px; background: url(bilder/bar/knopf.webp) 0 0 / 100% 100%; }
+#rwin.isbar .rw-b.plus::before { background-image: url(bilder/bar/knopf-messing.webp); }
+#rwin.isbar .rw-b svg { stroke-width: 1.6; }
+#rwin.isbar .rw-b.plus { color: #2A1C0A; } #rwin.isbar .rw-b.plus svg { width: 25px; height: 25px; }
+#rwin.isbar .rw-b[aria-pressed="true"] { color: var(--gold); }
+#rwin.isbar .rw-b:focus-visible, #rwin.isbar .nis:focus-visible { outline-color: var(--creme); }
+#rwin.isbar .rw-mini { font: 400 23px/44px Haus, serif; }
+#rwin.isbar .rw-top { flex: none; padding-top: calc(15px + var(--st)); }
+#rwin.isbar #rwTitle { font: 400 min(46px, calc(46 * var(--u)))/1 Haus, serif; font-stretch: normal; letter-spacing: 0; color: var(--creme); text-shadow: 0 1px 0 rgba(0, 8, 5, .55); }
+#rwin.isbar .rw-sub { margin-top: 3px; color: var(--sand); }
+#rwin.isbar .citysel { color: var(--creme); } #rwin.isbar .citysel b { font-weight: 400; } #rwin.isbar .citysel svg { stroke-width: 1.8; }
+#rwin.isbar .citysel:focus-within, #rwin.isbar .rsearch:focus-within { box-shadow: 0 0 0 1.5px var(--creme); }
+#rwin.isbar .rsearch { flex: none; margin: 10px 18px 6px; border-radius: 24px; background: rgba(4, 18, 13, .55); color: var(--sand); box-shadow: inset 0 1px 2px rgba(0, 8, 5, .6), 0 1px 0 rgba(255, 238, 212, .16); }
+#rwin.isbar .rsearch input { color: var(--creme); } #rwin.isbar .rsearch input::placeholder { color: var(--sand); opacity: 1; }
+#rwin.isbar #rwBody, #rwin.isbar #rwRes { display: flex; flex-direction: column; flex: 1 0 auto; }
+
+/* runde Nischen mit Lichtring, die größte Art oben */
+.nischen { position: relative; z-index: 1; flex: 1 0 auto; display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; margin-top: calc(-26 * var(--u)); overflow: hidden; }
+#rwin.sucht .nischen { margin-top: calc(-10 * var(--u)); }
+.nis { --g: 208; --b: 195; flex: none; width: calc(var(--b) * var(--u)); margin: 0 0 calc(4 * var(--u)); padding: 0 0 4px; border: 0; border-radius: 20px; background: none; color: var(--creme); font-family: inherit; text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nis.gross { --g: 400; --b: 390; margin-bottom: calc(-4 * var(--u)); }
+.nis img { display: block; width: calc(var(--g) * var(--u)); height: calc(var(--g) * var(--u)); max-width: none; margin: 0 calc((var(--b) - var(--g)) / 2 * var(--u)) calc((var(--g) * -.134 + 12) * var(--u)); pointer-events: none; transition: filter .2s; }
+.nis:active img { filter: brightness(1.14); }
+.nis-n, .nis-z { position: relative; display: block; }
+.nis-n { padding: 0 8px; font: 400 min(23px, calc(23 * var(--u)))/1.1 Haus, serif; overflow-wrap: anywhere; hyphens: auto; }
+.nis.gross .nis-n { font-size: min(32px, calc(32 * var(--u))); }
+.nis-z { margin-top: 2px; font-size: 15px; line-height: 1.35; color: var(--sand); font-variant-numeric: tabular-nums; }
+.nis.gross .nis-z { font-size: 16px; }
+.tresen { flex: none; margin-top: calc(-34 * var(--u)); padding-bottom: env(safe-area-inset-bottom, 0px); background: linear-gradient(transparent 60%, #0B0B07 60%); pointer-events: none; -webkit-mask: linear-gradient(transparent, #000 min(64px, 30%)); mask: linear-gradient(transparent, #000 min(64px, 30%)); }
+.tresen img { display: block; width: 100%; height: auto; aspect-ratio: 1170 / 818; }
+#rwin.isbar .rw-leer { flex: 1 0 auto; padding: 0 30px 20px; } #rwin.isbar .rw-leer img { display: block; width: calc(330 * var(--u)); margin: calc(-20 * var(--u)) auto calc(-24 * var(--u)); } #rwin.isbar .rw-leer p { margin: 0; }
+@keyframes angehen { from { opacity: .15; filter: brightness(.35); } }
+@media (prefers-reduced-motion: no-preference) { .nischen.neu .nis img { animation: angehen .5s ease-out backwards; animation-delay: calc(var(--i) * 55ms); } }
+
+/* geöffnete Art: ihre Nische oben, die Liste direkt auf der Wand */
+#rwin.isbar #rwHero { z-index: 0; left: 50%; top: calc(var(--st) - 20 * var(--u)); width: calc(312 * var(--u)); height: calc(312 * var(--u)); transform: translateX(-50%); }
+#rwin.isbar.offen .rw-top { min-height: 0; padding: calc(262 * var(--u) + var(--st)) 20px 0; text-align: center; }
+#rwin.isbar.offen #rwTitle { width: auto; font-size: min(40px, calc(40 * var(--u))); } #rwin.isbar.offen #rwTitle.lang { font-size: min(33px, calc(33 * var(--u))); font-stretch: normal; }
+#rwin.isbar.offen .rw-sub { width: auto; justify-content: center; margin: 7px 0 0; } #rwin.isbar.offen .rw-sub br { display: none; }
+#rwin.isbar.offen #rwBody { margin-top: 20px; }
+#rwin.isbar .karte, #rwin.isbar.offen .karte { width: min(560px, 100% - 40px); padding: 8px 0 calc(30px + env(safe-area-inset-bottom, 0px)); border-radius: 0; background: none; box-shadow: none; }
+#rwin.isbar .karte section + section { margin-top: 30px; }
+#rwin.isbar .k-head { padding-bottom: 5px; background: var(--linie) 0 100% / 100% 2px no-repeat; }
+#rwin.isbar .k-head h3 { font: 400 25px/1.2 Haus, serif; } #rwin.isbar .k-head h3 span { font: 400 16px/1 HausText, sans-serif; color: var(--sand); }
+#rwin.isbar .rsort-b { color: var(--sand); font-size: 15px; font-weight: 400; } #rwin.isbar .rsort-b[aria-pressed="true"] { color: var(--creme); font-weight: 400; text-decoration-color: var(--gold); text-decoration-thickness: 1.5px; }
+#rwin.isbar .ort { padding: 12px 8px; color: var(--creme); border: 0; border-radius: 0; background: var(--linie) 8px 100% / calc(100% - 16px) 2px no-repeat; }
+#rwin.isbar .ort:last-child { background-image: none; }
+#rwin.isbar .ort:hover, #rwin.isbar .ort:focus-visible { background-color: rgba(255, 238, 212, .05); }
+#rwin.isbar .ort.picked { background-color: rgba(230, 192, 131, .16); } #rwin.isbar .rr-check { border-color: var(--sand); } #rwin.isbar .picked .rr-check { border-color: var(--gold); background-color: var(--gold); }
+#rwin.isbar .o-foto { background: #0B1F18; box-shadow: 0 0 0 1.5px rgba(230, 192, 131, .62), 0 5px 12px rgba(0, 8, 5, .5); }
+#rwin.isbar .o-foto .ersatz { transform: scale(1.38); }
+#rwin.isbar .o-name { font-size: 18px; font-weight: 400; } #rwin.isbar .o-sub, #rwin.isbar .o-note { font-size: 15px; color: var(--sand); } #rwin.isbar .o-note.warn { color: #FFB9AC; font-weight: 400; }
+#rwin.isbar .o-my { font: 400 28px/1 Haus, serif; color: var(--gold); }
+#rwin.isbar .rempty { color: var(--creme); }
+@media (prefers-contrast: more) { #rwin.isbar { --sand: #E9DFCC; } }
 html body{padding-top:calc(env(safe-area-inset-top, 0px) + 22px)}
 body.snapview #shareBtn{display:none!important}
 </style>
@@ -5124,7 +5163,7 @@ body.snapview #shareBtn{display:none!important}
     if (/club|disco|karaoke|tanz/.test(n)) return 'club';
     return 'bar';
   }
-  function katBild(name, bar) { return BILD + (bar ? 'regal/' + nischeVon(name) : 'teller/' + tellerVon(name)) + '.webp'; }
+  function katBild(name, bar) { return BILD + (bar ? 'bar/' + nischeVon(name) : 'teller/' + tellerVon(name)) + '.webp'; }
   function rwGroups(all) {
     if (rwKind() !== 'bar') return cuisineGroups(all);
     var so = all.filter(function (p) { return p.summer; }), m = cuisineGroups(all.filter(function (p) { return !p.summer; }));
@@ -5162,16 +5201,17 @@ body.snapview #shareBtn{display:none!important}
     });
     return box;
   }
-  function regalEl(groups) {
-    var names = rwNames(groups), box = h('div', { class: 'regal' }), half = 0;
-    names.forEach(function (name, i) {
-      var n = groups.get(name).length, breit = i === 0 && nischeVon(name) === 'bar';
-      if (!breit) half++;
-      box.append(katKnopf('fach' + (breit ? ' breit' : ''), name, n, true, null, [
-        h('img', { src: breit ? BILD + 'regal/bar-breit.webp' : katBild(name, true), alt: '', width: breit ? '1120' : '840', height: breit ? '560' : '840', decoding: 'async', draggable: 'false' }),
-        h('span', { class: 'schild-w' }, h('span', { class: 'schild' }, h('span', {}, name), h('i', {}, String(n))))]));
+  /* Bars: runde Nischen in der grünen Wand, die größte Art oben, unten der Tresen. */
+  function barBild(name, gross) { return gross && nischeVon(name) === 'bar' ? BILD + 'bar/gross.webp' : katBild(name, true); }
+  function tresenEl() { return h('div', { class: 'tresen', 'aria-hidden': 'true' }, h('img', { src: BILD + 'bar/tresen.webp', alt: '', width: '1170', height: '818', decoding: 'async', draggable: 'false' })); }
+  function nischenEl(groups) {
+    var box = h('div', { class: 'nischen' + (S.animateRw ? ' neu' : '') });
+    rwNames(groups).forEach(function (name, i) {
+      var n = groups.get(name).length;
+      box.append(katKnopf('nis' + (i ? '' : ' gross'), name, n, true, '--i:' + i, [
+        h('img', { src: barBild(name, !i), alt: '', width: '900', height: '900', decoding: 'async', draggable: 'false' }),
+        h('span', { class: 'nis-n' }, name), h('span', { class: 'nis-z' }, rwUnit(n, true))]));
     });
-    if (half % 2) box.append(h('div', { class: 'fach leer', 'aria-hidden': 'true' }, h('img', { src: BILD + 'regal/leer.webp', alt: '', decoding: 'async' })));
     return box;
   }
   function ortRow(p, showCuisine) {
@@ -5221,7 +5261,7 @@ body.snapview #shareBtn{display:none!important}
       return;
     }
     var groups = rwGroups(all);
-    res.replaceChildren(rwKind() === 'bar' ? regalEl(groups) : tischEl(groups));
+    if (rwKind() === 'bar') res.replaceChildren(nischenEl(groups), tresenEl()); else res.replaceChildren(tischEl(groups));
   }
   function barsTile() {
     return jPlaces('bar');
@@ -5265,14 +5305,14 @@ body.snapview #shareBtn{display:none!important}
     if (c) {
       var list = groups.get(c), n = list.length, my = list.filter(function (p) { return +p.myRating; }).length, stadt = cityGet() === 'all' ? '' : ' in ' + $('#rwCityT').textContent;
       $('#rwCount').replaceChildren(rwUnit(n, bar) + stadt + (my ? ', ' : ''), my ? h('br') : '', my ? (my === n ? 'alle' : my) + ' hast du ' + (bar ? 'besucht' : 'probiert') : '');
-      var src = bar && nischeVon(c) === 'bar' ? BILD + 'regal/bar-breit.webp' : katBild(c, bar);
+      var src = bar ? barBild(c, true) : katBild(c);
       if (hero.getAttribute('src') !== src) hero.src = src;
       hero.hidden = false;
       body.replaceChildren(karteEl(list, c === SOMMER));
     } else {
       hero.hidden = true; $('#rwCount').textContent = rwUnit(all.length, bar);
       if (!all.length) {
-        body.replaceChildren(h('div', { class: 'rw-leer' }, h('img', { src: BILD + (bar ? 'regal/leer' : 'teller/weiteres') + '.webp', alt: '' }), h('p', {}, (bar ? 'Noch keine Bar eingetragen.' : 'Noch kein Restaurant eingetragen.') + (S.canEdit ? ' Tippe oben auf das Plus.' : ''))));
+        body.replaceChildren(h('div', { class: 'rw-leer' }, h('img', { src: BILD + (bar ? 'bar/bar' : 'teller/weiteres') + '.webp', alt: '' }), h('p', {}, (bar ? 'Noch keine Bar eingetragen.' : 'Noch kein Restaurant eingetragen.') + (S.canEdit ? ' Tippe oben auf das Plus.' : ''))), bar ? tresenEl() : '');
       } else {
         if (!$('#rwSearch') || $('#rwSearch').getAttribute('data-k') !== S.rwin.kind) {
           var inp = h('input', { id: 'rwSearch', 'data-k': S.rwin.kind, type: 'search', placeholder: bar ? 'Bar, Art oder Ort suchen' : 'Restaurant, Küche oder Ort suchen', autocomplete: 'off', 'aria-label': 'Durchsuchen', enterkeyhint: 'search' });

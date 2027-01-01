@@ -1,7 +1,8 @@
 /* Offline-Zwischenspeicher: immer zuerst die neueste Version aus dem Netz, sonst die gespeicherte. */
-const CACHE = 'dls-v7';
+const CACHE = 'dls-v8';
 const SHELL = ['./', 'index.html', 'reiseplaner.html', 'weinkeller/', 'config.js', 'stickers.js', 'manifest.webmanifest', 'icon-192.png?v=4', 'apple-touch-icon.png?v=4']
-  .concat(['wand', 'kopf', 'knopf', 'knopf-messing', 'shop-a', 'shop-b', 'rest', 'bar', 'leer', 'wein', 'wander', 'liste', 'reise-winter', 'reise-see', 'reise-meer', 'reise-stadt'].map(n => 'bilder/haus/' + n + '.webp'));
+  .concat(['wand', 'kopf', 'knopf', 'knopf-messing', 'shop-a', 'shop-b', 'rest', 'bar', 'leer', 'wein', 'wander', 'liste', 'reise-winter', 'reise-see', 'reise-meer', 'reise-stadt'].map(n => 'bilder/haus/' + n + '.webp'))
+  .concat(['wand', 'knopf', 'knopf-messing', 'gross', 'bar', 'bierbar', 'weinbar', 'cafe', 'pub', 'club', 'sommer', 'tresen'].map(n => 'bilder/bar/' + n + '.webp'));
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
