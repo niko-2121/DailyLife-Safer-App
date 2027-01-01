@@ -1,6 +1,7 @@
 from playwright.sync_api import sync_playwright
 import json,glob,sys
 import os
+from waren import artikel, pruefen
 D=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 mock=open(D+'test/mock2.js').read()
 full='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>'+mock+open(D+'schweberegal.html',encoding='utf8').read()+'</body></html>'
@@ -15,6 +16,8 @@ for i,(n,c) in enumerate([('Tignanello','Italien'),('Sassicaia','Italien'),('Dé
 for i,(n,c,k) in enumerate([('Bindella','Italienisch','rest'),('Sushi Mo','Japanisch','rest'),('Kronenhalle Bar','Bar','bar')]): seed['places/q%d'%i]={'name':n,'cuisine':c,'city':'Zürich','kind':k,'createdAt':400+i}
 seed['trips/bud']={'name':'Budapest','from':'2026-12-04','to':'2026-12-06','booked':'all','svg':'','createdAt':99}
 for i,n in enumerate(['Paris','London','Wien','Prag','Oslo','Lissabon','Athen']): seed['trips/w%d'%i]={'name':n,'svg':'','wish':True,'createdAt':200+i}
+for k in [k for k in seed if k.startswith('items/') or k=='pub/layout']: seed.pop(k)
+for k,v in artikel().items(): seed['items/'+k]=v
 dark='dark' in sys.argv
 with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
@@ -31,7 +34,7 @@ with sync_playwright() as p:
     pg.goto('http://test.local/index.html'); pg.evaluate("s=>{sessionStorage.setItem('mockdb',JSON.stringify(s));localStorage.clear()}",seed); pg.reload(); pg.wait_for_timeout(1800); pg.evaluate('window.dlsSkipIntro&&window.dlsSkipIntro()')
     pg.screenshot(path=D+'build/n_home.png',full_page=True)
     assert pg.locator('.hub.hr .raum').count()>=6
-    pg.locator('.hub[data-hub=shop]').click(); pg.wait_for_timeout(900); pg.screenshot(path=D+'build/n_shop.png'); pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
+    pruefen(pg,D+'build/n_%s.png')
     pg.locator('.hub[data-hub=wine]').click(); pg.wait_for_timeout(900); pg.screenshot(path=D+'build/n_wine1.png')
     print(pg.evaluate("document.getElementById('vwTitle').textContent"))
     pg.locator('#vwTabs .vtab[data-l=try]').click(); pg.wait_for_timeout(500); pg.screenshot(path=D+'build/n_wine2.png')

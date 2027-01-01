@@ -11,7 +11,8 @@ Die Räume sind mit Blender gerenderte leere Bilder; Produkte, Flaschen, Zahlen,
 - `bar_etiketten.py` zeichnet die erfundenen Flaschenetiketten (`l_*.png`), danach `bar_scene.py ding=gross|bier|wein|cafe|pub|club|sommer|cocktail|tresen|knopf|messing px=900 spp=60 out=fin/bier.png` (gleiche Blender-Umgebung; `gross` und `tresen` mit px=1170, Knöpfe px=180). Je Bild 1–3 Minuten, zum Probieren px=420 spp=14.
 - `bar_schnitt.py fin/ ../../bilder/bar` schneidet alles zu: weicher Rand, Lichtschein im Ton der Wand, Wandkachel aus `bilder/haus/wand.webp`.
 
-# Shopping-Fenster: zwei Entwürfe (1.1.2027, noch nicht eingebaut, der User wählt)
-- Entwurf 1 „Räume“: helle Putzwand, ein eigener Raum je Kategorie (`e=1`, geöffnete Kategorie `e=3`). Entwurf 2 „Ankleide“: Einbauschrank aus Nussbaum mit Licht (`e=2`, geöffnet `e=4`).
-- `shopping/laden.py e=1 k=3 spp=30 reg=100-1320 out=x.png` rendert die leeren Räume (`e=2` reg=128-1054, `e=3` reg=110-350, `e=4` reg=132-406; im Ordner mit `bar_lib.py` und `plan.py` starten, zum Probieren k=1.3 spp=8). `plan.py`: Maße der Räume, Stellplätze und `lage()` = Punkt im Raum -> Punkt auf der Seite. Die fertigen leeren Räume liegen als `.webp` daneben.
-- Die Produkte legt die Seite wie auf der Startseite live darüber (Kleidung hängt an der Stange, Rest steht auf den Podesten, Geschenke bleiben eingepackt).
+# Shopping-Fenster „Ankleide“ (seit 1.1.2027 in der App und im Artefakt)
+- Einbauschrank aus Nussbaum, ein beleuchtetes Fach je Kategorie, dazu die Uhrenbox aus Alcantara. Der verworfene Entwurf 1 „Räume“ liegt nur noch im Git-Verlauf (Commit a7763a3).
+- `shopping/plan.py`: Lage der Fächer auf vier Seiten (a–d), Kamera und `lage()` = Punkt im Raum -> Punkt auf der Seite.
+- `shopping/schrank.py s=a k=3 spp=30 out=a.png` rendert eine Seite leerer Fächer (gleiche Blender-Umgebung wie die Bars; im Ordner mit `bar_lib.py`, `plan.py` und `forum.ttf` starten). Dazu `s=box` (Uhrenbox mit Deckel), `boxleer` (ohne Kissen), `kissen` (k=6), `buegel`, `lade`. Die Uhrenfächer einzeln: `s=a nur=uhr-klein,uhr-halb out=ua.png` und `s=b nur=uhr-breit out=ub.png`, sonst überstrahlt ihr Licht die Nachbarn. Eine Seite braucht etwa 3 Minuten, zum Probieren k=1.3 spp=10.
+- `shopping/schnitt.py <Ordner> ../../../bilder/shop` schneidet alles zu, macht aus `weinkeller/assets/oak.jpg` die Nussbaum-Kachel `holz.webp` und schreibt `fach.js`. Diese Zeile (`var FACH`: Größen und Stellplätze in 1/390 der Breite) ersetzt die gleichnamige in `schweberegal.html`.
